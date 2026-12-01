@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react'
-import { ArrowRight, CheckCircle2, Lock, Loader2 } from 'lucide-react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { ArrowRight, CheckCircle2, Lock, Loader2, Users } from 'lucide-react'
 import { openChobby } from '@/components/chobby/ChobbyChat'
-import { submitSignup, trackEvent } from '@/lib/metrics'
+import { fetchWaitlistCount, submitSignup, trackEvent } from '@/lib/metrics'
 import chobbyMascot from '@/assets/chobby-mascot.png'
 
 type Status = 'idle' | 'loading' | 'success' | 'error'
@@ -10,6 +10,17 @@ export function SignupCta() {
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState<Status>('idle')
   const [message, setMessage] = useState('')
+  const [waitlistCount, setWaitlistCount] = useState<number | null>(null)
+
+  useEffect(() => {
+    let alive = true
+    void fetchWaitlistCount().then((count) => {
+      if (alive) setWaitlistCount(count)
+    })
+    return () => {
+      alive = false
+    }
+  }, [])
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -33,6 +44,9 @@ export function SignupCta() {
           : `You're in! We'll email ${value} as soon as your invite is ready.`
       )
       setEmail('')
+      if (!result.duplicate) {
+        setWaitlistCount((count) => (count === null ? count : count + 1))
+      }
       void trackEvent('signup_submit', { source: 'landing-cta' })
     } else {
       setStatus('error')
@@ -48,10 +62,18 @@ export function SignupCta() {
 
         <div className="relative grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-[9px] font-semibold text-white/85 ring-1 ring-white/20">
-              <Lock className="h-2.5 w-2.5" />
-              No Credit Card Required
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-[9px] font-semibold text-white/85 ring-1 ring-white/20">
+                <Lock className="h-2.5 w-2.5" />
+                No Credit Card Required
+              </span>
+              {waitlistCount !== null && waitlistCount > 0 && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-[9px] font-semibold text-white/85 ring-1 ring-white/20">
+                  <Users className="h-2.5 w-2.5" />
+                  {waitlistCount.toLocaleString('en-US')} joined the waitlist
+                </span>
+              )}
+            </div>
             <h2 className="mt-4 max-w-[440px] text-[30px] font-extrabold leading-[1.12] tracking-[-0.025em] text-white md:text-[40px]">
               Ready to Make Your Next Decision?
             </h2>
@@ -84,18 +106,18 @@ export function SignupCta() {
                 />
                 <button
                   type="submit"
-                  onClick={() => void trackEvent('cta_click', { label: 'Sign Up Now' })}
+                  onClick={() => void trackEvent('cta_click', { label: 'Claim Now' })}
                   disabled={status === 'loading'}
                   className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-white px-5 text-[12px] font-bold text-primary transition-colors hover:bg-[#f7f2ff] disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {status === 'loading' ? (
                     <>
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      Signing up...
+                      Claiming...
                     </>
                   ) : (
                     <>
-                      Sign Up Now
+                      Claim Now
                       <ArrowRight className="h-3.5 w-3.5" />
                     </>
                   )}
@@ -112,7 +134,11 @@ export function SignupCta() {
                   <span className="font-medium text-[#ffe1e1]">{message}</span>
                 ) : (
                   <span className="text-white/60">
-                    Join the waitlist — free during beta, unsubscribe anytime.
+                    {waitlistCount && waitlistCount > 0
+                      ? `Join ${waitlistCount.toLocaleString('en-US')} ${
+                          waitlistCount === 1 ? 'person' : 'people'
+                        } already on the pre-launch list — free during beta.`
+                      : 'Be first on the pre-launch list — free during beta, unsubscribe anytime.'}
                   </span>
                 )}
               </div>

@@ -29,3 +29,8 @@ dist-ssr
 # Supabase credentials for the admin console
 .env
 .env.local
+
+# Test artifacts
+test-results
+playwright-report
+coverage
