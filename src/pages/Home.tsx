@@ -210,7 +210,7 @@ export function Home() {
         <div className="pointer-events-none absolute -right-40 -top-40 h-[520px] w-[520px] rounded-full bg-[#efe4ff] opacity-70 blur-[110px]" />
         <div className="pointer-events-none absolute -left-32 top-24 h-[360px] w-[360px] rounded-full bg-[#f1e8ff] opacity-60 blur-[100px]" />
 
-        <div className="relative mx-auto grid w-full max-w-[1180px] items-start gap-14 lg:grid-cols-[1fr_1.02fr] lg:gap-10">
+        <div className="relative mx-auto grid w-full max-w-[1180px] grid-cols-1 items-start gap-14 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.02fr)] lg:gap-10">
           {/* Left copy */}
           <div className="max-w-[440px]">
             <span className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.13em] text-primary">
@@ -218,7 +218,7 @@ export function Home() {
               AI-Powered Decision Support
             </span>
 
-            <h1 className="mt-6 text-[42px] font-extrabold leading-[1.05] tracking-[-0.03em] text-ink sm:text-[50px] lg:text-[56px]">
+            <h1 className="mt-6 text-[34px] font-extrabold leading-[1.05] tracking-[-0.03em] text-ink sm:text-[44px] lg:text-[56px]">
               <span className="block">Make</span>
               <span className="block text-primary">Better Decisions,</span>
               <span className="block">With Confidence.</span>
@@ -274,7 +274,7 @@ export function Home() {
               <p className="mt-4 text-[8.5px] font-bold uppercase tracking-[0.14em] text-muted/80">
                 Criteria &amp; Importance Weights
               </p>
-              <div className="mt-2 grid grid-cols-4 gap-2">
+              <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {criteria.map((c) => (
                   <div
                     key={c.label}
@@ -330,7 +330,7 @@ export function Home() {
                 ))}
               </div>
 
-              <div className="mt-4 flex items-center justify-between border-t border-[#f4eefb] pt-3">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#f4eefb] pt-3">
                 <span className="flex items-center gap-1.5 text-[9px] text-muted">
                   <Sparkles className="h-3 w-3 text-primary" />
                   AI Trade-off explanation ready

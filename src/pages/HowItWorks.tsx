@@ -281,7 +281,7 @@ export function HowItWorks() {
             <span className="font-medium text-primary">How It Works</span>
           </nav>
 
-          <div className="mt-10 grid items-center gap-12 lg:grid-cols-[1.05fr_1fr]">
+          <div className="mt-10 grid grid-cols-1 items-center gap-12 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f1e7ff] px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
                 <Sparkles className="h-3 w-3" />

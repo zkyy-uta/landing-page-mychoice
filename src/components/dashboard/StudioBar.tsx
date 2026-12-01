@@ -52,6 +52,27 @@ export function StudioBar({ active }: { active: StudioSection }) {
           </Link>
         </div>
       </div>
+
+      {/* Section tabs on small screens: the desktop nav is hidden below lg, so the
+          studio pages need their own scrollable switcher. */}
+      <div className="border-t border-[#f4eefb] bg-white lg:hidden">
+        <nav className="mx-auto flex w-full max-w-[1180px] items-center gap-1 overflow-x-auto px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {links.map((item) => (
+            <Link
+              key={item.key}
+              to={item.href}
+              className={cn(
+                'shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[11.5px] transition-colors',
+                active === item.key
+                  ? 'bg-[#f4ecfd] font-semibold text-primary'
+                  : 'text-muted hover:bg-[#faf7ff] hover:text-ink'
+              )}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+      </div>
     </header>
   )
 }

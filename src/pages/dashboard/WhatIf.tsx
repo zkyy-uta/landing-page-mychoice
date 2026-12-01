@@ -150,7 +150,7 @@ export function WhatIf() {
           </span>
         </div>
 
-        <div className="mt-4 grid gap-4 lg:grid-cols-[1.05fr_1fr]">
+        <div className="mt-4 grid grid-cols-1 gap-4 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
           {/* Controls */}
           <div className="rounded-2xl border border-line bg-white p-4 md:p-5">
             <div className="flex items-center justify-between">
@@ -212,7 +212,7 @@ export function WhatIf() {
                         value={value}
                         aria-label={`${shortName(criterion)} weight`}
                         onChange={(event) => update(criterion.id, Number(event.target.value))}
-                        className="h-1 w-full cursor-pointer appearance-none rounded-full bg-[#efe7f8] accent-primary"
+                        className="h-1 min-w-0 w-full cursor-pointer appearance-none rounded-full bg-[#efe7f8] accent-primary"
                       />
                       <span className="w-10 shrink-0 text-right text-[8px] text-muted">
                         {share.toFixed(0)}% share

@@ -127,7 +127,7 @@ export function About() {
             <span className="font-medium text-primary">About</span>
           </nav>
 
-          <div className="mt-10 grid items-center gap-12 lg:grid-cols-[1.05fr_1fr]">
+          <div className="mt-10 grid grid-cols-1 items-center gap-12 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
             <div>
               <span className="inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.18em] text-primary">
                 <span className="h-1.5 w-1.5 rounded-full bg-primary" />
@@ -142,7 +142,7 @@ export function About() {
                 comparisons, personalized priorities, and AI-assisted insights.
               </p>
 
-              <div className="mt-7 grid max-w-[460px] grid-cols-3 gap-2.5">
+              <div className="mt-7 grid max-w-[460px] grid-cols-1 gap-2.5 min-[380px]:grid-cols-3">
                 {heroStats.map((stat) => (
                   <div
                     key={stat.label}
