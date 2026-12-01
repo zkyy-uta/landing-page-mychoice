@@ -353,7 +353,6 @@ export function ChobbyChat() {
       <button
         type="button"
         onClick={() => (open ? setOpen(false) : openChobby())}
-        aria-label={open ? 'Close Chobby chat' : 'Chat with Chobby, your MyChoice support assistant'}
         aria-expanded={open}
         className={cn(
           'fixed bottom-5 right-5 z-[60] flex items-center gap-2.5 rounded-full border border-line bg-white py-1.5 pl-1.5 pr-4 shadow-[0_18px_40px_-18px_rgba(76,29,149,0.5)] transition-all hover:-translate-y-0.5 hover:shadow-[0_22px_45px_-18px_rgba(76,29,149,0.6)]',

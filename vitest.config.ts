@@ -18,7 +18,15 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html'],
-      include: ['src/lib/**/*.ts', 'src/data/sawStudio.ts', 'src/admin/format.ts'],
+      include: [
+        'src/lib/**/*.ts',
+        'src/data/sawStudio.ts',
+        'src/data/decisionDatasets.ts',
+        'src/admin/format.ts',
+        'src/admin/useAsync.ts',
+        'src/admin/notifications.ts',
+        'src/admin/ui.tsx',
+      ],
     },
   },
 })
