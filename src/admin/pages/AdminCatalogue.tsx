@@ -133,10 +133,9 @@ type SuggestionGroup = {
   key: string
   label: string
   names: Set<string>
-  users: number
+  userIds: Set<string>
   decisions: number
   lastUsed: string | null
-  atributKey: string
 }
 
 /** Lower-case words only, so “Quality Camera” and “quality camera” compare equal. */
@@ -145,6 +144,14 @@ function normalizeName(value: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
+}
+
+/** The app stores some criteria in English, while the catalogue uses “harga”. */
+const CRITERION_ALIASES: Record<string, string> = { price: 'harga', cost: 'harga' }
+
+function knownCriterionKey(value: string): string {
+  const key = normalizeName(value)
+  return CRITERION_ALIASES[key] ?? key
 }
 
 function editDistance(a: string, b: string): number {
@@ -229,41 +236,38 @@ export function AdminCatalogue() {
     [pilihan, activeSub]
   )
 
+  // A name is a suggestion when the sub category has no criteria with that name or attribute key.
+  const knownCriterionNames = useMemo(() => {
+    const known = new Set<string>()
+    subKriteria.forEach((row) => {
+      known.add(knownCriterionKey(row.nama_kriteria))
+      known.add(knownCriterionKey(row.atribut_key.replace(/_/g, ' ')))
+    })
+    return known
+  }, [subKriteria])
+
   const suggestionSource = useAsyncData<CriterionUsage[]>(
     () =>
       activeSub
-        ? fetchCriterionUsage(activeSub.id_sub_kategori)
+        ? fetchCriterionUsage(activeSub.nama_sub_kategori)
         : Promise.resolve([] as CriterionUsage[]),
-    [activeSub?.id_sub_kategori]
+    [activeSub?.nama_sub_kategori]
   )
 
   const suggestionGroups = useMemo<SuggestionGroup[]>(() => {
     const usage = suggestionSource.data ?? []
     if (!activeSub || usage.length === 0) return []
 
-    const byId = new Map(kriteria.map((row) => [row.id_kriteria, row]))
-    const supported = new Set<string>()
-    subPilihan.forEach((option) => {
-      Object.entries(option.atribut ?? {}).forEach(([key, value]) => {
-        if (String(value).trim()) supported.add(key.trim().toLowerCase())
-      })
-    })
-
     const groups: SuggestionGroup[] = []
     usage.forEach((row) => {
-      const criterion = byId.get(row.id_kriteria)
-      if (!criterion) return
-      const atributKey = criterion.atribut_key.trim()
-      if (atributKey && supported.has(atributKey.toLowerCase())) return
-
-      const name = criterion.nama_kriteria.trim()
+      const name = row.name.trim()
       const key = normalizeName(name)
-      if (!key) return
+      if (!key || knownCriterionNames.has(knownCriterionKey(name))) return
 
       const match = groups.find((group) => similarNames(group.key, key))
       if (match) {
         match.names.add(name)
-        match.users += Math.max(row.users, 1)
+        row.user_ids.forEach((id) => match.userIds.add(id))
         match.decisions += row.decisions
         if (row.last_used && (!match.lastUsed || row.last_used > match.lastUsed)) {
           match.lastUsed = row.last_used
@@ -276,20 +280,19 @@ export function AdminCatalogue() {
         key,
         label: name,
         names: new Set([name]),
-        users: Math.max(row.users, 1),
+        userIds: new Set(row.user_ids),
         decisions: row.decisions,
         lastUsed: row.last_used,
-        atributKey,
       })
     })
 
     return groups
-  }, [suggestionSource.data, kriteria, subPilihan, activeSub])
+  }, [suggestionSource.data, knownCriterionNames, activeSub])
 
   const newSuggestions = useMemo(
     () =>
       suggestionGroups
-        .filter((group) => group.users <= 1)
+        .filter((group) => group.userIds.size <= 1)
         .sort((a, b) => (b.lastUsed ?? '').localeCompare(a.lastUsed ?? '')),
     [suggestionGroups]
   )
@@ -297,8 +300,8 @@ export function AdminCatalogue() {
   const popularSuggestions = useMemo(
     () =>
       suggestionGroups
-        .filter((group) => group.users > 1)
-        .sort((a, b) => b.users - a.users || b.decisions - a.decisions),
+        .filter((group) => group.userIds.size > 1)
+        .sort((a, b) => b.userIds.size - a.userIds.size || b.decisions - a.decisions),
     [suggestionGroups]
   )
 
@@ -347,7 +350,7 @@ export function AdminCatalogue() {
     const existing = kriteria.find(
       (row) =>
         row.id_sub_kategori === activeSub.id_sub_kategori &&
-        normalizeName(row.nama_kriteria) === group.key
+        knownCriterionKey(row.nama_kriteria) === knownCriterionKey(group.label)
     )
     setModalError(null)
     if (existing) {
@@ -364,7 +367,7 @@ export function AdminCatalogue() {
       nama_kriteria: group.label,
       jenis_kriteria: 'benefit',
       satuan: '',
-      atribut_key: group.atributKey || group.key.replace(/\s+/g, '_'),
+      atribut_key: group.key.replace(/\s+/g, '_'),
     })
   }
 
@@ -840,7 +843,7 @@ export function AdminCatalogue() {
                               {group.label}
                             </p>
                             <p className="text-[10.5px] text-[#a39aae]">
-                              {group.users} {group.users === 1 ? 'user' : 'users'} ·{' '}
+                              {group.userIds.size} {group.userIds.size === 1 ? 'user' : 'users'} ·{' '}
                               {group.decisions} {group.decisions === 1 ? 'decision' : 'decisions'}
                               {group.names.size > 1 ? ` · ${group.names.size} similar names` : ''}
                             </p>

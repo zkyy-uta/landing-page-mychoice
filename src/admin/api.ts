@@ -326,77 +326,56 @@ export async function deletePilihan(id: string): Promise<void> {
 /* ---------------------------------------------------- criteria suggestions */
 
 export type CriterionUsage = {
-  id_kriteria: number
-  /** How many decisions in this sub category use the criterion. */
+  /** Criterion name exactly as the user wrote it in the app. */
+  name: string
+  /** Accounts that used this name in a decision. Used to count users once per group. */
+  user_ids: string[]
+  /** How many saved decisions use this name. */
   decisions: number
-  /** How many different users added the criterion to a decision. */
-  users: number
-  /** Newest decision date that used the criterion. */
+  /** Newest decision date that used the name. */
   last_used: string | null
 }
 
-type DecisionRow = {
-  id_keputusan: number | string
-  id_pengguna: string | null
-  tanggal_dibuat: string | null
-}
-
-type DecisionCriteriaRow = { id_keputusan: number | string; id_kriteria: number }
-
-function chunked<T>(rows: T[], size: number): T[][] {
-  const parts: T[][] = []
-  for (let index = 0; index < rows.length; index += size) {
-    parts.push(rows.slice(index, index + size))
-  }
-  return parts
+type HistoryRow = {
+  user_id: string | null
+  priorities: Record<string, unknown> | null
+  created_at: string | null
 }
 
 /**
- * Counts how often each criterion appears in the decisions of one sub category.
- * Custom criteria that users add in the app arrive here through decision_criteria.
+ * Reads the criteria that users saved in their own decisions for one sub category.
+ * The app stores them as the keys of decision_histories.priorities, including
+ * criteria that the catalogue does not know yet.
  */
-export async function fetchCriterionUsage(idSubKategori: number): Promise<CriterionUsage[]> {
+export async function fetchCriterionUsage(subCategoryName: string): Promise<CriterionUsage[]> {
   const { data, error } = await db()
-    .from('decisions')
-    .select('id_keputusan, id_pengguna, tanggal_dibuat')
-    .eq('id_sub_kategori', idSubKategori)
+    .from('decision_histories')
+    .select('user_id, priorities, created_at')
+    .eq('subcategory', subCategoryName)
+    .order('created_at', { ascending: false })
+    .limit(1000)
   if (error) fail('Could not load user decisions', error.message)
 
-  const decisions = (data ?? []) as DecisionRow[]
-  if (decisions.length === 0) return []
+  const usage = new Map<string, { users: Set<string>; decisions: number; last: string | null }>()
 
-  const byDecision = new Map<string, DecisionRow>()
-  decisions.forEach((row) => byDecision.set(String(row.id_keputusan), row))
-
-  const usage = new Map<number, { decisions: number; users: Set<string>; last: string | null }>()
-
-  for (const part of chunked(decisions.map((row) => row.id_keputusan), 100)) {
-    const { data: links, error: linkError } = await db()
-      .from('decision_criteria')
-      .select('id_keputusan, id_kriteria')
-      .in('id_keputusan', part)
-    if (linkError) fail('Could not load user criteria', linkError.message)
-
-    for (const link of (links ?? []) as DecisionCriteriaRow[]) {
-      const decision = byDecision.get(String(link.id_keputusan))
-      const current = usage.get(link.id_kriteria) ?? {
-        decisions: 0,
-        users: new Set<string>(),
-        last: null,
-      }
+  for (const row of (data ?? []) as HistoryRow[]) {
+    for (const raw of Object.keys(row.priorities ?? {})) {
+      const name = raw.trim()
+      if (!name) continue
+      const current = usage.get(name) ?? { users: new Set<string>(), decisions: 0, last: null }
       current.decisions += 1
-      if (decision?.id_pengguna) current.users.add(decision.id_pengguna)
-      if (decision?.tanggal_dibuat && (!current.last || decision.tanggal_dibuat > current.last)) {
-        current.last = decision.tanggal_dibuat
+      if (row.user_id) current.users.add(row.user_id)
+      if (row.created_at && (!current.last || row.created_at > current.last)) {
+        current.last = row.created_at
       }
-      usage.set(link.id_kriteria, current)
+      usage.set(name, current)
     }
   }
 
-  return Array.from(usage.entries()).map(([id_kriteria, value]) => ({
-    id_kriteria,
+  return Array.from(usage.entries()).map(([name, value]) => ({
+    name,
+    user_ids: Array.from(value.users),
     decisions: value.decisions,
-    users: value.users.size,
     last_used: value.last,
   }))
 }
