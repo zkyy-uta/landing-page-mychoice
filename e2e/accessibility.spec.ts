@@ -17,9 +17,8 @@ const AUDITED_PAGES = [
   '/how-it-works',
   '/explore',
   '/about',
-  '/pricing',
   '/faq',
-  '/dashboard',
+  '/login',
   '/admin/login',
 ] as const
 
@@ -32,9 +31,8 @@ const KNOWN_ISSUES: Record<string, string[]> = {
   '/how-it-works': ['color-contrast'],
   '/explore': ['color-contrast'],
   '/about': ['color-contrast'],
-  '/pricing': ['color-contrast'],
   '/faq': ['color-contrast'],
-  '/dashboard': ['color-contrast'],
+  '/login': ['color-contrast'],
   '/admin/login': ['color-contrast'],
 }
 
@@ -88,11 +86,6 @@ test('a11y — the home page has one h1 and banner/contentinfo landmarks', async
   await expect(page.locator('h1')).toHaveCount(1)
   await expect(page.getByRole('banner')).toBeVisible()
   await expect(page.getByRole('contentinfo')).toBeVisible()
-})
-
-test('a11y — the dashboard exposes a main landmark', async ({ page }) => {
-  await page.goto('/dashboard')
-  await expect(page.getByRole('main')).toBeVisible()
 })
 
 test('a11y — keyboard Tab reaches the navbar and the signup field', async ({ page }) => {

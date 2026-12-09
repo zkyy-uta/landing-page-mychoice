@@ -1,20 +1,15 @@
 import { Link, useNavigate } from 'react-router-dom'
 import {
   ArrowUpDown,
-  ArrowUpRight,
   BarChart3,
-  Brain,
   Check,
   CheckCircle2,
-  Clock,
   Compass,
   History,
   Info,
   Laptop,
   LayoutGrid,
-  List,
   RefreshCw,
-  Scale,
   Search,
   SlidersHorizontal,
   Sparkles,
@@ -23,6 +18,11 @@ import {
 import { Navbar } from '@/components/navbar/Navbar'
 import { Footer } from '@/components/footer/Footer'
 import { SignupCta } from '@/components/cta/SignupCta'
+import { ReviewWall } from '@/components/reviews/ReviewWall'
+import chobbyChecklist from '@/assets/chobby-checklist.webp'
+import chobbyCurious from '@/assets/chobby-curious.webp'
+import chobbyHi from '@/assets/chobby-hi.webp'
+import chobbyVerify from '@/assets/chobby-verify.webp'
 import { cn } from '@/lib/utils'
 import { trackEvent } from '@/lib/metrics'
 
@@ -57,25 +57,22 @@ const ranking = [
 
 const problems = [
   {
-    icon: List,
+    img: chobbyCurious,
     title: 'Too Many Choices',
     desc: 'Comparing multiple alternatives can make it difficult to identify the option that truly fits your needs, resulting in analysis paralysis.',
     tag: 'Option saturation',
-    tagIcon: List,
   },
   {
-    icon: Scale,
+    img: chobbyChecklist,
     title: 'Unclear Priorities',
     desc: "Not every factor matters equally, but determining which criteria deserve more importance isn't always easy without objective weighting.",
     tag: 'Subjective trade-offs',
-    tagIcon: ArrowUpRight,
   },
   {
-    icon: Clock,
+    img: chobbyHi,
     title: 'Time-Consuming Research',
     desc: 'Collecting information from different sources and comparing alternatives manually takes immense time, effort, and spreadsheet juggling.',
     tag: 'Fragmented data',
-    tagIcon: LayoutGrid,
   },
 ]
 
@@ -88,22 +85,22 @@ const suggestedCriteria = [
 
 const assistantTiles = [
   {
-    icon: Brain,
+    img: chobbyCurious,
     title: 'AI-Assisted Criteria',
     desc: 'Get relevant criteria suggestions based on your decision category and personal needs.',
   },
   {
-    icon: SlidersHorizontal,
+    img: chobbyChecklist,
     title: 'Personalized Priorities',
     desc: 'Adjust the importance of each criterion according to your personal preferences.',
   },
   {
-    icon: BarChart3,
+    img: chobbyVerify,
     title: 'Structured Comparison',
     desc: 'Evaluate alternatives through a systematic and weighted decision-making process.',
   },
   {
-    icon: ArrowUpRight,
+    img: chobbyHi,
     title: 'Explainable Results',
     desc: 'Understand your rankings through clear comparisons and AI-assisted explanations.',
   },
@@ -233,9 +230,9 @@ export function Home() {
               <button
                 onClick={() => {
                   void trackEvent('hero_try_click', { label: 'Try MyChoice' })
-                  navigate('/dashboard')
+                  navigate('/explore')
                 }}
-                className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-primary/25 transition-colors hover:bg-primary-deep"
+                className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-primary/25 transition-all hover:-translate-y-0.5 hover:bg-primary-deep"
               >
                 Try MyChoice
                 <span aria-hidden="true">→</span>
@@ -364,18 +361,22 @@ export function Home() {
             {problems.map((p) => (
               <div
                 key={p.title}
-                className="flex flex-col rounded-2xl border border-line bg-white p-6 shadow-[0_1px_2px_rgba(60,20,120,0.03)]"
+                className="group flex flex-col rounded-2xl border border-line bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-primary-tint hover:shadow-[0_24px_50px_-38px_rgba(76,29,149,0.55)]"
               >
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-soft text-primary">
-                  <p.icon className="h-[18px] w-[18px]" />
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#f6efff] to-white ring-1 ring-[#f1eafc]">
+                  <img
+                    src={p.img}
+                    alt=""
+                    className="h-14 w-14 object-contain transition-transform duration-300 group-hover:scale-110"
+                  />
                 </div>
                 <h3 className="mt-5 text-[18px] font-bold leading-snug tracking-[-0.015em] text-ink">
                   {p.title}
                 </h3>
                 <p className="mt-2.5 flex-1 text-[12.5px] leading-[1.75] text-muted">{p.desc}</p>
                 <div className="mt-8 flex items-center gap-1.5 text-[9.5px] font-semibold text-primary/80">
+                  <span className="h-1 w-1 rounded-full bg-primary/60" />
                   <span>{p.tag}</span>
-                  <p.tagIcon className="h-2.5 w-2.5" />
                 </div>
               </div>
             ))}
@@ -471,11 +472,13 @@ export function Home() {
               {assistantTiles.map((tile) => (
                 <div
                   key={tile.title}
-                  className="rounded-xl border border-[#f2ecfb] bg-[#faf7fe] p-4"
+                  className="group rounded-xl border border-[#f2ecfb] bg-[#faf7fe] p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary-tint hover:bg-white"
                 >
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-primary shadow-[0_1px_2px_rgba(60,20,120,0.06)]">
-                    <tile.icon className="h-3.5 w-3.5" />
-                  </div>
+                  <img
+                    src={tile.img}
+                    alt=""
+                    className="h-10 w-10 rounded-lg bg-white object-contain p-0.5 shadow-[0_1px_2px_rgba(60,20,120,0.06)] transition-transform duration-300 group-hover:scale-110"
+                  />
                   <h3 className="mt-3 text-[13px] font-bold text-ink">{tile.title}</h3>
                   <p className="mt-1.5 text-[10.5px] leading-[1.7] text-muted">{tile.desc}</p>
                 </div>
@@ -767,6 +770,9 @@ export function Home() {
           </div>
         </div>
       </section>
+
+      {/* ── Reviews ──────────────────────────────────────────── */}
+      <ReviewWall />
 
       {/* ── Signup CTA ───────────────────────────────────────── */}
       <SignupCta />

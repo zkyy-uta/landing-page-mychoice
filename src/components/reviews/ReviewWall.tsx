@@ -1,0 +1,213 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Quote, Star } from 'lucide-react'
+import chobbyChecklist from '@/assets/chobby-checklist.webp'
+import chobbyVerify from '@/assets/chobby-verify.webp'
+import chobbyWow from '@/assets/chobby-wow.webp'
+import { fetchPublicReviews, watchPublicReviews, type PublicReview } from '@/lib/reviews'
+import { cn } from '@/lib/utils'
+
+/** Shown only when the database has no published review yet. */
+const sampleReviews: PublicReview[] = [
+  {
+    id: 'sample-1',
+    author: 'Rani P.',
+    rating: 5,
+    body: 'The weighting step is the best part. I could finally see why the cheaper laptop was not the best one for me.',
+    category: 'Technology',
+    created_at: '2026-11-20T09:00:00Z',
+  },
+  {
+    id: 'sample-2',
+    author: 'Dimas A.',
+    rating: 5,
+    body: 'I used it to choose between two internships. The ranking matched my gut feeling, but now I can explain it to my parents.',
+    category: 'Career',
+    created_at: '2026-11-18T09:00:00Z',
+  },
+  {
+    id: 'sample-3',
+    author: 'Sinta M.',
+    rating: 4,
+    body: 'Clean interface and the SAW score is easy to read. I would like more weight presets in the app.',
+    category: 'Education',
+    created_at: '2026-11-15T09:00:00Z',
+  },
+  {
+    id: 'sample-4',
+    author: 'Bayu K.',
+    rating: 5,
+    body: 'Chobby suggested criteria I did not think about, like warranty length. That changed my final pick.',
+    category: 'Technology',
+    created_at: '2026-11-11T09:00:00Z',
+  },
+  {
+    id: 'sample-5',
+    author: 'Nadia F.',
+    rating: 5,
+    body: 'The comparison table saves so much spreadsheet work. Ten minutes instead of a whole weekend.',
+    category: 'General',
+    created_at: '2026-11-08T09:00:00Z',
+  },
+  {
+    id: 'sample-6',
+    author: 'Fajar R.',
+    rating: 4,
+    body: 'Good decision tool. The history page helps me remember why I picked a vendor last quarter.',
+    category: 'General',
+    created_at: '2026-11-02T09:00:00Z',
+  },
+]
+
+const avatars = [chobbyVerify, chobbyChecklist, chobbyWow]
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join('')
+}
+
+function ReviewCard({ review, index }: { review: PublicReview; index: number }) {
+  return (
+    <figure className="rounded-2xl border border-line bg-white p-4 shadow-[0_18px_45px_-42px_rgba(76,29,149,0.55)]">
+      <div className="flex items-center gap-2.5">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[10px] font-bold text-primary">
+          {initials(review.author)}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[11.5px] font-bold text-ink">{review.author}</p>
+          <p className="mt-0.5 flex items-center gap-1.5 text-[9px] text-muted">
+            <span className="flex items-center gap-0.5 text-[#f59e0b]">
+              {Array.from({ length: review.rating }).map((_, star) => (
+                <Star key={star} className="h-2.5 w-2.5 fill-[#f59e0b]" />
+              ))}
+            </span>
+            {review.category}
+          </p>
+        </div>
+        <img
+          src={avatars[index % avatars.length]}
+          alt=""
+          className="h-9 w-9 shrink-0 rounded-full bg-[#ece0ff] object-contain"
+        />
+      </div>
+      <blockquote className="mt-3 flex gap-1.5 text-[10.5px] leading-[1.75] text-muted">
+        <Quote className="mt-[2px] h-3 w-3 shrink-0 text-primary/50" />
+        {review.body}
+      </blockquote>
+    </figure>
+  )
+}
+
+function Column({
+  reviews,
+  direction,
+  duration,
+}: {
+  reviews: PublicReview[]
+  direction: 'up' | 'down'
+  duration: number
+}) {
+  if (reviews.length === 0) return null
+
+  return (
+    <div className="group relative h-[340px] overflow-hidden md:h-[420px]">
+      <div
+        className={cn(
+          'flex flex-col gap-3 group-hover:[animation-play-state:paused]',
+          direction === 'up' ? 'animate-marquee-up' : 'animate-marquee-down'
+        )}
+        style={{ animationDuration: `${duration}s` }}
+      >
+        {[...reviews, ...reviews].map((review, index) => (
+          <ReviewCard key={`${review.id}-${index}`} review={review} index={index} />
+        ))}
+      </div>
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-white to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-white to-transparent" />
+    </div>
+  )
+}
+
+export function ReviewWall() {
+  const [reviews, setReviews] = useState<PublicReview[]>([])
+  const [loaded, setLoaded] = useState(false)
+
+  useEffect(() => {
+    let alive = true
+
+    const load = () => {
+      void fetchPublicReviews().then((rows) => {
+        if (!alive) return
+        setReviews(rows)
+        setLoaded(true)
+      })
+    }
+
+    load()
+    const stop = watchPublicReviews(load)
+
+    return () => {
+      alive = false
+      stop()
+    }
+  }, [])
+
+  const list = reviews.length > 0 ? reviews : sampleReviews
+  const live = reviews.length > 0
+
+  const columns = useMemo(() => {
+    const size = Math.ceil(list.length / 3)
+    return [
+      list.slice(0, size),
+      list.slice(size, size * 2),
+      list.slice(size * 2),
+    ].filter((column) => column.length > 0)
+  }, [list])
+
+  return (
+    <section className="relative overflow-hidden bg-white px-6 py-20 md:px-8 md:py-24">
+      <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-[#f3ecfe] opacity-70 blur-[100px]" />
+      <div className="pointer-events-none absolute -right-20 bottom-0 h-72 w-72 rounded-full bg-[#ece0ff] opacity-60 blur-[100px]" />
+
+      <div className="relative mx-auto w-full max-w-[1180px]">
+        <div className="mx-auto max-w-[640px] text-center">
+          <span className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1.5 text-[9px] font-bold uppercase tracking-[0.16em] text-primary">
+            <span
+              className={cn(
+                'h-1.5 w-1.5 rounded-full',
+                live ? 'animate-pulse bg-[#22c55e]' : 'bg-primary'
+              )}
+            />
+            {live ? 'Live user reviews' : 'What users say'}
+          </span>
+          <h2 className="mt-4 text-[28px] font-extrabold leading-[1.15] tracking-[-0.03em] text-ink md:text-[34px]">
+            Decisions That Ended Well.
+          </h2>
+          <p className="mx-auto mt-3 max-w-[500px] text-[12.5px] leading-[1.8] text-muted">
+            Real reviews from the MyChoice community. New feedback from the app appears here
+            automatically.
+          </p>
+        </div>
+
+        <div className="relative mt-10 grid gap-3 md:grid-cols-3">
+          {columns.map((column, index) => (
+            <Column
+              key={index}
+              reviews={column}
+              direction={index === 1 ? 'down' : 'up'}
+              duration={42 + index * 8}
+            />
+          ))}
+        </div>
+
+        <p className="mt-6 text-center text-[9.5px] text-muted/70">
+          {loaded && !live
+            ? 'No published review yet — showing example reviews until the first one arrives.'
+            : 'Hover to pause · newest reviews appear at the top of the feed.'}
+        </p>
+      </div>
+    </section>
+  )
+}

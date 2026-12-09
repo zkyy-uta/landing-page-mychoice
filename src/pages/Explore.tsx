@@ -1,19 +1,23 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
   Check,
   ChevronRight,
   Crown,
+  Download,
   Info,
-  Layers,
+  Lock,
   RotateCcw,
-  SlidersHorizontal,
   Sparkles,
+  X,
 } from 'lucide-react'
 import { Navbar } from '@/components/navbar/Navbar'
 import { Footer } from '@/components/footer/Footer'
-import chobbyMascot from '@/assets/chobby-mascot.png'
+import chobbyChecklist from '@/assets/chobby-checklist.webp'
+import chobbyHi from '@/assets/chobby-hi.webp'
+import chobbyVerify from '@/assets/chobby-verify.webp'
+import { APK_URL } from '@/lib/links'
 import { cn } from '@/lib/utils'
 
 const criteria = [
@@ -52,13 +56,7 @@ const options: {
   },
 ]
 
-const presets = [
-  { name: 'Balanced', weights: { price: 30, performance: 25, ram: 20, display: 15, battery: 10 } },
-  { name: 'Price first', weights: { price: 50, performance: 20, ram: 15, display: 5, battery: 10 } },
-  { name: 'Performance first', weights: { price: 15, performance: 45, ram: 20, display: 10, battery: 10 } },
-]
-
-const defaultWeights: Record<CriterionId, number> = {
+const weights: Record<CriterionId, number> = {
   price: 30,
   performance: 25,
   ram: 20,
@@ -66,25 +64,122 @@ const defaultWeights: Record<CriterionId, number> = {
   battery: 10,
 }
 
+const total = criteria.reduce((sum, criterion) => sum + weights[criterion.id], 0)
+
+function rankOptions() {
+  return options
+    .map((option) => {
+      const weighted = criteria.reduce(
+        (sum, criterion) => sum + option.scores[criterion.id] * weights[criterion.id],
+        0
+      )
+      return { ...option, score: weighted / (total || 1) }
+    })
+    .sort((a, b) => b.score - a.score)
+}
+
+function PromoDialog({ onClose }: { onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+    }
+  }, [onClose])
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="promo-title"
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-[#171021]/60 p-4 backdrop-blur-sm"
+      onClick={onClose}
+    >
+      <div
+        className="relative w-full max-w-[400px] animate-pop-in overflow-hidden rounded-3xl bg-white shadow-[0_40px_100px_-30px_rgba(76,29,149,0.6)]"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="absolute right-3 top-3 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-white/80 text-muted transition-colors hover:bg-primary-soft hover:text-primary"
+        >
+          <X className="h-3.5 w-3.5" />
+        </button>
+
+        <div className="relative bg-gradient-to-br from-[#f4ecfe] via-[#f8f3ff] to-white px-6 pb-4 pt-7 text-center">
+          <div className="pointer-events-none absolute left-1/2 top-3 h-32 w-32 -translate-x-1/2 rounded-full bg-[#e6d8fb] blur-2xl" />
+          <img
+            src={chobbyChecklist}
+            alt=""
+            className="relative mx-auto h-24 w-24 animate-float rounded-full object-contain"
+          />
+          <span className="relative mt-2 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[8.5px] font-bold uppercase tracking-[0.14em] text-primary">
+            <Lock className="h-2.5 w-2.5" />
+            Demo weights are fixed
+          </span>
+        </div>
+
+        <div className="px-6 pb-6 text-center">
+          <h2 id="promo-title" className="text-[19px] font-extrabold leading-snug tracking-[-0.02em] text-ink">
+            Want to Change the Priority?
+          </h2>
+          <p className="mt-2 text-[11.5px] leading-[1.8] text-muted">
+            In this preview the bars are locked, so everyone sees the same example. Download the
+            MyChoice app to set your own weights for every criterion and watch your ranking change.
+          </p>
+
+          <ul className="mt-4 space-y-1.5 text-left">
+            {[
+              'Move any weight from 0% to 100%',
+              'Automatic total-weight validation',
+              'Save your decisions and reopen them later',
+            ].map((item) => (
+              <li key={item} className="flex items-start gap-1.5 text-[10px] text-ink">
+                <Check className="mt-[2px] h-3 w-3 shrink-0 text-[#16a34a]" />
+                {item}
+              </li>
+            ))}
+          </ul>
+
+          {APK_URL ? (
+            <a
+              href={APK_URL}
+              download
+              className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-[12px] font-bold text-white shadow-md shadow-primary/25 transition-colors hover:bg-primary-deep"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Download MyChoice App
+            </a>
+          ) : (
+            <span className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary/45 py-2.5 text-[12px] font-bold text-white">
+              <Download className="h-3.5 w-3.5" />
+              App Coming Soon
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={onClose}
+            className="mt-2 w-full rounded-xl py-2 text-[10.5px] font-semibold text-muted transition-colors hover:text-ink"
+          >
+            Keep exploring the demo
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function Explore() {
-  const [weights, setWeights] = useState<Record<CriterionId, number>>(defaultWeights)
   const [selected, setSelected] = useState('MacBook Air M3')
+  const [promoOpen, setPromoOpen] = useState(false)
 
-  const total = criteria.reduce((sum, criterion) => sum + weights[criterion.id], 0)
-
-  const ranked = useMemo(() => {
-    const divisor = total || 1
-    return options
-      .map((option) => {
-        const weighted = criteria.reduce(
-          (sum, criterion) => sum + option.scores[criterion.id] * weights[criterion.id],
-          0
-        )
-        return { ...option, score: weighted / divisor }
-      })
-      .sort((a, b) => b.score - a.score)
-  }, [weights, total])
-
+  const ranked = useMemo(rankOptions, [])
   const selectedOption = ranked.find((option) => option.name === selected) ?? ranked[0]
 
   return (
@@ -92,8 +187,9 @@ export function Explore() {
       <Navbar />
 
       {/* ── Hero ───────────────────────────────────────────────── */}
-      <section className="bg-gradient-to-b from-[#f6f0fe] via-[#faf6ff] to-white pb-12 pt-6">
-        <div className="mx-auto w-full max-w-[1180px] px-6 md:px-8">
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#f6f0fe] via-[#faf6ff] to-white pb-12 pt-6">
+        <div className="pointer-events-none absolute -right-20 top-4 h-[360px] w-[360px] animate-glow-pulse rounded-full bg-[#efe4ff] blur-[100px]" />
+        <div className="relative mx-auto w-full max-w-[1180px] px-6 md:px-8">
           <nav className="flex items-center gap-1.5 text-[11px] text-muted">
             <Link to="/" className="transition-colors hover:text-primary">
               Home
@@ -103,18 +199,18 @@ export function Explore() {
           </nav>
 
           <div className="mt-9 grid items-center gap-10 lg:grid-cols-[1.05fr_1fr]">
-            <div>
+            <div className="animate-slide-up">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-1.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-primary">
                 <Sparkles className="h-3 w-3" />
-                Interactive Sandbox
+                Try MyChoice
               </span>
-              <h1 className="mt-4 max-w-[500px] text-[30px] font-extrabold leading-[1.14] tracking-[-0.035em] text-ink md:text-[40px]">
-                Explore MyChoice — Features in Action.
+              <h1 className="mt-4 max-w-[520px] text-[30px] font-extrabold leading-[1.14] tracking-[-0.035em] text-ink md:text-[42px]">
+                Try a Real Decision, <span className="text-primary">Right Here.</span>
               </h1>
-              <p className="mt-4 max-w-[460px] text-[12px] leading-[1.85] text-muted">
-                Adjust the weights of a real decision matrix and watch the ranking recalculate
-                instantly. Everything here runs on the Simple Additive Weighting method, with no
-                account required.
+              <p className="mt-4 max-w-[470px] text-[12.5px] leading-[1.85] text-muted">
+                This is a live SAW matrix with three laptops and five criteria. The weights are
+                fixed so the example stays consistent — the app unlocks them for your own
+                decisions.
               </p>
 
               <div className="mt-6 flex flex-wrap items-center gap-2.5">
@@ -122,115 +218,65 @@ export function Explore() {
                   href="#builder"
                   className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2.5 text-[11.5px] font-semibold text-white shadow-[0_14px_30px_-16px_rgba(124,58,237,0.9)] transition-colors hover:bg-primary-deep"
                 >
-                  <SlidersHorizontal className="h-3.5 w-3.5" />
-                  Try Decision Matrix
+                  See the Demo
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </a>
-                <Link
-                  to="/how-it-works"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-4 py-2.5 text-[11.5px] font-semibold text-primary transition-colors hover:bg-[#fbf8ff]"
-                >
-                  Learn How It Works
-                </Link>
+                {APK_URL ? (
+                  <a
+                    href={APK_URL}
+                    download
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-4 py-2.5 text-[11.5px] font-semibold text-primary transition-colors hover:bg-[#fbf8ff]"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Get the App
+                  </a>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-4 py-2.5 text-[11.5px] font-semibold text-muted/70">
+                    <Download className="h-3.5 w-3.5" />
+                    App Coming Soon
+                  </span>
+                )}
               </div>
             </div>
 
-            <div className="relative">
-              <div className="rounded-2xl border border-line bg-white p-4 shadow-[0_28px_70px_-50px_rgba(76,29,149,0.55)]">
-                <div className="flex items-center justify-between">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
-                    Live Ranking
-                  </p>
-                  <span className="flex items-center gap-1.5 text-[9px] font-semibold text-[#15803d]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#22c55e]" />
-                    {total}% allocated
-                  </span>
-                </div>
-                <div className="mt-3 space-y-2">
-                  {ranked.map((option, index) => (
-                    <div key={option.name} className="rounded-xl bg-[#faf7ff] px-3 py-2">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={cn(
-                            'flex h-4 w-4 items-center justify-center rounded-full text-[8px] font-bold',
-                            index === 0 ? 'bg-primary text-white' : 'bg-[#efe7f8] text-muted'
-                          )}
-                        >
-                          {index + 1}
-                        </span>
-                        <span className="text-[10.5px] font-medium text-ink">{option.name}</span>
-                        <span className="ml-auto text-[10.5px] font-bold text-primary">
-                          {option.score.toFixed(1)}
-                        </span>
-                      </div>
-                      <div className="mt-1.5 h-1.5 w-full rounded-full bg-[#efe7f8]">
-                        <div
-                          className="h-1.5 rounded-full bg-[#6d28d9]"
-                          style={{ width: `${option.score}%` }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+            <div className="relative mx-auto w-full max-w-[420px] animate-pop-in">
+              <div className="pointer-events-none absolute inset-6 rounded-full bg-[#ece0ff] blur-2xl" />
+              <img
+                src={chobbyHi}
+                alt="Chobby waving hello"
+                className="relative mx-auto h-[300px] w-auto animate-float-slow object-contain drop-shadow-[0_30px_50px_rgba(76,29,149,0.2)] md:h-[340px]"
+              />
             </div>
           </div>
         </div>
       </section>
 
       {/* ── Builder ────────────────────────────────────────────── */}
-      <section id="builder" className="scroll-mt-24 py-12 md:py-14">
+      <section id="builder" className="scroll-mt-24 py-12 md:py-16">
         <div className="mx-auto w-full max-w-[1180px] px-6 md:px-8">
           <div className="text-center">
             <p className="text-[8.5px] font-bold uppercase tracking-[0.2em] text-primary">
               Interactive Decision Matrix
             </p>
             <h2 className="mt-2.5 text-[24px] font-extrabold leading-[1.2] tracking-[-0.025em] text-ink md:text-[30px]">
-              Build Your Own Comparison
+              See How the Scoring Works
             </h2>
-            <p className="mx-auto mt-2.5 max-w-[500px] text-[10.5px] leading-[1.8] text-muted">
-              Move a slider and the weighted scores, ranking, and recommendation update in real time.
+            <p className="mx-auto mt-2.5 max-w-[520px] text-[10.5px] leading-[1.8] text-muted">
+              Pick a candidate to inspect its breakdown. The weighting panel is read-only in this
+              preview.
             </p>
           </div>
 
           <div className="mt-8 grid gap-4 lg:grid-cols-[300px_1fr]">
-            {/* Weights */}
+            {/* Weights (static) */}
             <div className="lg:sticky lg:top-[86px] lg:self-start">
               <div className="rounded-2xl border border-line bg-white p-4">
                 <div className="flex items-center justify-between">
                   <h3 className="text-[12.5px] font-bold text-ink">Criteria Weights</h3>
-                  <button
-                    type="button"
-                    onClick={() => setWeights(defaultWeights)}
-                    className="flex items-center gap-1 text-[9px] font-medium text-muted transition-colors hover:text-primary"
-                  >
-                    <RotateCcw className="h-2.5 w-2.5" />
-                    Reset
-                  </button>
-                </div>
-
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  {presets.map((preset) => {
-                    const isActive = criteria.every(
-                      (criterion) =>
-                        weights[criterion.id] ===
-                        preset.weights[criterion.id as CriterionId]
-                    )
-                    return (
-                      <button
-                        key={preset.name}
-                        type="button"
-                        onClick={() => setWeights({ ...preset.weights })}
-                        className={cn(
-                          'rounded-md px-2 py-1 text-[9px] font-medium transition-colors',
-                          isActive
-                            ? 'bg-primary text-white'
-                            : 'bg-[#f6f0fe] text-primary hover:bg-[#efe4fe]'
-                        )}
-                      >
-                        {preset.name}
-                      </button>
-                    )
-                  })}
+                  <span className="flex items-center gap-1 rounded-full bg-[#faf7fe] px-2 py-1 text-[8px] font-semibold text-muted">
+                    <Lock className="h-2.5 w-2.5" />
+                    Locked
+                  </span>
                 </div>
 
                 <div className="mt-4 space-y-3">
@@ -242,48 +288,34 @@ export function Explore() {
                           {weights[criterion.id]}%
                         </span>
                       </div>
-                      <input
-                        type="range"
-                        min={0}
-                        max={60}
-                        step={5}
-                        value={weights[criterion.id]}
-                        aria-label={`${criterion.name} weight`}
-                        onChange={(event) =>
-                          setWeights((prev) => ({
-                            ...prev,
-                            [criterion.id]: Number(event.target.value),
-                          }))
-                        }
-                        className="mt-1 h-1 w-full cursor-pointer appearance-none rounded-full bg-[#efe7f8] accent-primary"
-                      />
+                      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#efe7f8]">
+                        <div
+                          className="h-1.5 rounded-full bg-primary transition-[width] duration-700"
+                          style={{ width: `${weights[criterion.id] * 2}%` }}
+                        />
+                      </div>
                     </div>
                   ))}
                 </div>
 
-                <div
-                  className={cn(
-                    'mt-4 flex items-center justify-between rounded-lg px-2.5 py-2',
-                    total === 100 ? 'bg-[#eafaf0]' : 'bg-[#fdf2f2]'
-                  )}
+                <button
+                  type="button"
+                  onClick={() => setPromoOpen(true)}
+                  className="group mt-4 flex w-full items-center justify-between rounded-lg bg-[#f6f0fe] px-2.5 py-2 text-left transition-colors hover:bg-[#efe4fe]"
                 >
-                  <span
-                    className={cn(
-                      'flex items-center gap-1 text-[9px] font-medium',
-                      total === 100 ? 'text-[#15803d]' : 'text-[#b91c1c]'
-                    )}
-                  >
+                  <span className="flex items-center gap-1 text-[9.5px] font-semibold text-primary">
+                    <RotateCcw className="h-2.5 w-2.5" />
+                    Want to change the priority?
+                  </span>
+                  <ArrowRight className="h-3 w-3 text-primary transition-transform group-hover:translate-x-0.5" />
+                </button>
+
+                <div className="mt-3 flex items-center justify-between rounded-lg bg-[#eafaf0] px-2.5 py-2">
+                  <span className="flex items-center gap-1 text-[9px] font-medium text-[#15803d]">
                     <Check className="h-2.5 w-2.5" />
-                    {total === 100 ? 'Weights balanced' : 'Normalized automatically'}
+                    Weights balanced
                   </span>
-                  <span
-                    className={cn(
-                      'text-[10px] font-bold',
-                      total === 100 ? 'text-[#15803d]' : 'text-[#b91c1c]'
-                    )}
-                  >
-                    {total}%
-                  </span>
+                  <span className="text-[10px] font-bold text-[#15803d]">{total}%</span>
                 </div>
               </div>
             </div>
@@ -315,9 +347,9 @@ export function Explore() {
                         type="button"
                         onClick={() => setSelected(option.name)}
                         className={cn(
-                          'w-full rounded-xl border px-3.5 py-3 text-left transition-colors',
+                          'w-full rounded-xl border px-3.5 py-3 text-left transition-all duration-300',
                           isSelected
-                            ? 'border-[#c4a9f7] bg-[#faf7ff]'
+                            ? 'border-[#c4a9f7] bg-[#faf7ff] shadow-[0_12px_30px_-24px_rgba(76,29,149,0.7)]'
                             : 'border-line bg-white hover:bg-[#fdfbff]'
                         )}
                       >
@@ -355,7 +387,7 @@ export function Explore() {
                         </div>
                         <div className="mt-2 h-1.5 w-full rounded-full bg-[#efe7f8]">
                           <div
-                            className="h-1.5 rounded-full bg-[#6d28d9]"
+                            className="h-1.5 rounded-full bg-[#6d28d9] transition-[width] duration-500"
                             style={{ width: `${option.score}%` }}
                           />
                         </div>
@@ -366,8 +398,7 @@ export function Explore() {
 
                 <p className="mt-3 flex items-start gap-1.5 text-[9px] leading-[1.7] text-muted/80">
                   <Info className="mt-[1px] h-2.5 w-2.5 shrink-0" />
-                  Scores are weighted averages of each candidate's criterion scores, normalized
-                  against your current allocation.
+                  Scores are weighted averages of each candidate's criterion scores.
                 </p>
               </div>
 
@@ -422,7 +453,7 @@ export function Explore() {
                           </div>
                           <div className="mt-0.5 h-1 w-full rounded-full bg-[#efe7f8]">
                             <div
-                              className="h-1 rounded-full bg-[#a78bfa]"
+                              className="h-1 rounded-full bg-[#a78bfa] transition-[width] duration-500"
                               style={{ width: `${selectedOption.scores[criterion.id]}%` }}
                             />
                           </div>
@@ -446,46 +477,54 @@ export function Explore() {
             <div className="relative grid items-center gap-7 md:grid-cols-[1fr_auto]">
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[8.5px] font-bold uppercase tracking-[0.14em] text-white">
-                  <Layers className="h-2.5 w-2.5" />
-                  Bring Your Own Decision
+                  <Sparkles className="h-2.5 w-2.5" />
+                  Your Own Decision
                 </span>
-                <h2 className="mt-3 max-w-[440px] text-[26px] font-extrabold leading-[1.16] tracking-[-0.03em] text-white md:text-[32px]">
-                  Ready to Make Better Decisions?
+                <h2 className="mt-3 max-w-[460px] text-[26px] font-extrabold leading-[1.16] tracking-[-0.03em] text-white md:text-[32px]">
+                  Unlock Your Own Weights in the App.
                 </h2>
-                <p className="mt-2.5 max-w-[430px] text-[11px] leading-[1.8] text-white/80">
-                  This matrix is a demo. Start your own decision with your criteria, your weights,
-                  and your alternatives — free, no credit card required.
+                <p className="mt-2.5 max-w-[440px] text-[11px] leading-[1.8] text-white/80">
+                  The demo keeps one fixed scenario. In the MyChoice app you build your own matrix:
+                  your criteria, your priorities, your alternatives.
                 </p>
                 <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                  {APK_URL ? (
+                    <a
+                      href={APK_URL}
+                      download
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2.5 text-[10.5px] font-bold text-primary transition-colors hover:bg-white/90"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      Download the App
+                    </a>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/70 px-4 py-2.5 text-[10.5px] font-bold text-primary/70">
+                      <Download className="h-3.5 w-3.5" />
+                      App Coming Soon
+                    </span>
+                  )}
                   <Link
-                    to="/pricing"
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2.5 text-[10.5px] font-bold text-primary transition-colors hover:bg-white/90"
-                  >
-                    Get Started for Free
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                  <Link
-                    to="/faq"
+                    to="/features"
                     className="inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-4 py-2.5 text-[10.5px] font-semibold text-white transition-colors hover:bg-white/25"
                   >
-                    Ask the team
+                    See All Features
                   </Link>
                 </div>
               </div>
 
               <div className="flex justify-start md:justify-end">
-                <div className="flex h-[112px] w-[112px] items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25 md:h-[124px] md:w-[124px]">
-                  <img
-                    src={chobbyMascot}
-                    alt="Chobby mascot"
-                    className="h-full w-full rounded-full object-cover"
-                  />
-                </div>
+                <img
+                  src={chobbyVerify}
+                  alt="Chobby celebrating a decision"
+                  className="h-[140px] w-auto animate-float-slow object-contain drop-shadow-[0_24px_40px_rgba(0,0,0,0.25)]"
+                />
               </div>
             </div>
           </div>
         </div>
       </section>
+
+      {promoOpen && <PromoDialog onClose={() => setPromoOpen(false)} />}
 
       <Footer />
     </div>

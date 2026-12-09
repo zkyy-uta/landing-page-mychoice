@@ -16,21 +16,24 @@ describe('Navbar', () => {
     renderNavbar()
     const header = screen.getByRole('banner')
 
-    for (const name of ['Home', 'Features', 'How It Works', 'Explore', 'About', 'Pricing', 'FAQ']) {
+    for (const name of ['Home', 'Explore', 'Features', 'How It Works', 'About', 'FAQ']) {
       expect(within(header).getAllByRole('link', { name }).length, `${name} link`).toBeGreaterThan(0)
     }
   })
 
-  it('shows the login and get-started actions', () => {
+  it('shows the login and try actions', () => {
     renderNavbar()
 
-    expect(screen.getAllByRole('link', { name: /get started/i }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('link', { name: /try mychoice/i }).length).toBeGreaterThan(0)
     expect(screen.getAllByRole('link', { name: /log in/i }).length).toBeGreaterThan(0)
   })
 
-  it('points the account shortcut to the admin login', () => {
+  it('sends the login and account shortcuts to the sign-in chooser', () => {
     renderNavbar()
-    const account = screen.getByRole('link', { name: 'Account' })
-    expect(account).toHaveAttribute('href', '/admin/login')
+
+    expect(screen.getByRole('link', { name: 'Account' })).toHaveAttribute('href', '/login')
+    for (const link of screen.getAllByRole('link', { name: /log in/i })) {
+      expect(link).toHaveAttribute('href', '/login')
+    }
   })
 })

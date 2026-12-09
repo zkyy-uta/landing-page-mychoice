@@ -4,17 +4,10 @@ export const PUBLIC_PAGES = [
   { path: '/', heading: /Better Decisions/i },
   { path: '/features', heading: /Everything You Need/i },
   { path: '/how-it-works', heading: /From Confusion to Confidence/i },
-  { path: '/explore', heading: /Explore MyChoice/i },
+  { path: '/explore', heading: /Try a Real Decision/i },
   { path: '/about', heading: /Making Every Choice/i },
-  { path: '/pricing', heading: /Choose the Plan That Fits/i },
+  { path: '/login', heading: /Choose How You Want to Sign In/i },
   { path: '/faq', heading: /How Can We Help You/i },
-] as const
-
-export const DASHBOARD_PAGES = [
-  '/dashboard/ai-criteria',
-  '/dashboard/comparison',
-  '/dashboard/ranking',
-  '/dashboard/what-if',
 ] as const
 
 /** Collects uncaught browser exceptions for the current page. */

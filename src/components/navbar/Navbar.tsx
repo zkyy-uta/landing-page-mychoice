@@ -7,11 +7,10 @@ import { trackEvent } from '@/lib/metrics'
 
 const links = [
   { name: 'Home', href: '/' },
+  { name: 'Explore', href: '/explore' },
   { name: 'Features', href: '/features' },
   { name: 'How It Works', href: '/how-it-works' },
-  { name: 'Explore', href: '/explore' },
   { name: 'About', href: '/about' },
-  { name: 'Pricing', href: '/pricing' },
   { name: 'FAQ', href: '/faq' },
 ]
 
@@ -23,7 +22,7 @@ export function Navbar() {
     location.pathname === href || (href !== '/' && location.pathname.startsWith(href))
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-[#f1ebfa] bg-white/95 backdrop-blur-md">
+    <header className="sticky top-0 z-50 w-full border-b border-[#f1ebfa] bg-white/90 backdrop-blur-md">
       <div className="mx-auto flex h-[66px] w-full max-w-[1180px] items-center justify-between px-6 md:px-8">
         {/* Logo */}
         <Link to="/" className="flex shrink-0 items-center">
@@ -37,10 +36,10 @@ export function Navbar() {
               key={link.name}
               to={link.href}
               className={cn(
-                'text-[13px] transition-colors',
+                'relative text-[13px] transition-colors after:absolute after:-bottom-1.5 after:left-0 after:h-[2px] after:rounded-full after:bg-primary after:transition-all after:duration-300',
                 isActive(link.href)
-                  ? 'font-medium text-ink'
-                  : 'text-muted hover:text-ink'
+                  ? 'font-medium text-ink after:w-full'
+                  : 'text-muted after:w-0 hover:text-ink hover:after:w-full'
               )}
             >
               {link.name}
@@ -51,7 +50,7 @@ export function Navbar() {
         {/* Desktop actions */}
         <div className="hidden items-center gap-4 lg:flex">
           <Link
-            to="/admin/login"
+            to="/login"
             className="text-[13px] font-medium text-muted transition-colors hover:text-ink"
           >
             Log In
@@ -59,12 +58,12 @@ export function Navbar() {
           <Link
             to="/explore"
             onClick={() => void trackEvent('navbar_get_started_click', { location: 'desktop' })}
-            className="rounded-full bg-primary px-5 py-2.5 text-[13px] font-semibold text-white shadow-md shadow-primary/25 transition-colors hover:bg-primary-deep"
+            className="rounded-full bg-primary px-5 py-2.5 text-[13px] font-semibold text-white shadow-md shadow-primary/25 transition-all hover:-translate-y-0.5 hover:bg-primary-deep"
           >
-            Get Started
+            Try MyChoice
           </Link>
           <Link
-            to="/admin/login"
+            to="/login"
             aria-label="Account"
             className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-[#2b1b3d] text-white transition-colors hover:bg-[#3b2653]"
           >
@@ -103,7 +102,7 @@ export function Navbar() {
             ))}
             <div className="mt-2 flex gap-2 border-t border-[#f4eefb] pt-2">
               <Link
-                to="/admin/login"
+                to="/login"
                 onClick={() => setIsOpen(false)}
                 className="flex-1 rounded-xl border border-line py-2 text-center text-[13px] font-medium text-ink"
               >
@@ -117,7 +116,7 @@ export function Navbar() {
                 }}
                 className="flex-1 rounded-xl bg-primary py-2 text-center text-[13px] font-semibold text-white"
               >
-                Get Started
+                Try MyChoice
               </Link>
             </div>
           </div>

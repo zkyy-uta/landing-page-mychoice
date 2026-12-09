@@ -8,22 +8,23 @@ test('navbar routes between public pages', async ({ page }) => {
   await expect(page).toHaveURL(/\/features$/)
   await expect(page.getByRole('heading', { level: 1 }).first()).toContainText(/Everything You Need/i)
 
-  await page.getByRole('banner').getByRole('link', { name: 'Pricing', exact: true }).click()
-  await expect(page).toHaveURL(/\/pricing$/)
-  await expect(page.getByRole('heading', { level: 1 }).first()).toContainText(/Choose the Plan/i)
+  await page.getByRole('banner').getByRole('link', { name: 'Explore', exact: true }).click()
+  await expect(page).toHaveURL(/\/explore$/)
+  await expect(page.getByRole('heading', { level: 1 }).first()).toContainText(/Try a Real Decision/i)
 
   await page.getByRole('banner').getByRole('link', { name: 'FAQ', exact: true }).click()
   await expect(page).toHaveURL(/\/faq$/)
   await expect(page.getByRole('heading', { level: 1 }).first()).toContainText(/How Can We Help/i)
 })
 
-test('footer product links open the dashboard pages', async ({ page }) => {
+test('footer links open the app download and the try page', async ({ page }) => {
   await page.goto('/about')
   const footer = page.getByRole('contentinfo')
 
-  await footer.getByRole('link', { name: 'Decision Ranking' }).click()
-  await expect(page).toHaveURL(/\/dashboard\/ranking$/)
+  await footer.getByRole('link', { name: 'Try MyChoice' }).click()
+  await expect(page).toHaveURL(/\/explore$/)
   await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+  await expect(page.getByRole('contentinfo').getByRole('link', { name: /download apk/i })).toBeVisible()
 })
 
 test('responsive web: the hamburger menu opens and navigates on a narrow viewport', async ({ page }) => {
@@ -39,5 +40,5 @@ test('responsive web: the hamburger menu opens and navigates on a narrow viewpor
   await exploreLink.click()
 
   await expect(page).toHaveURL(/\/explore$/)
-  await expect(page.getByRole('heading', { level: 1 }).first()).toContainText(/Explore MyChoice/i)
+  await expect(page.getByRole('heading', { level: 1 }).first()).toContainText(/Try a Real Decision/i)
 })

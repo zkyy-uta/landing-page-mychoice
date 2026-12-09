@@ -480,7 +480,7 @@ export function HowItWorks() {
                   and discover clarity with Chobby by your side.
                 </p>
                 <Link
-                  to="/dashboard"
+                  to="/explore"
                   className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2.5 text-[11px] font-bold text-primary transition-colors hover:bg-white/90"
                 >
                   Try MyChoice Now

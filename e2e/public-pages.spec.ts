@@ -8,7 +8,7 @@ for (const item of PUBLIC_PAGES) {
     await expect(page.getByRole('heading', { level: 1 }).first()).toContainText(item.heading)
     await expect(page.getByRole('banner')).toBeVisible()
     await expect(page.getByRole('contentinfo')).toBeVisible()
-    await expect(page.getByRole('link', { name: /get started/i }).first()).toBeVisible()
+    await expect(page.getByRole('link', { name: /try mychoice/i }).first()).toBeVisible()
   })
 }
 

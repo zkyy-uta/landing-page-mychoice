@@ -11,9 +11,9 @@ import { trackPageErrors } from './support/app'
 
 const PAGES = [
   { path: '/', heading: /Better Decisions/i },
-  { path: '/pricing', heading: /Choose the Plan That Fits/i },
   { path: '/faq', heading: /How Can We Help You/i },
-  { path: '/dashboard', heading: /Category & Subcategory/i },
+  { path: '/explore', heading: /Try a Real Decision/i },
+  { path: '/login', heading: /Choose How You Want to Sign In/i },
   { path: '/admin/login', heading: /One console for every decision/i },
 ] as const
 
@@ -29,14 +29,12 @@ for (const { path, heading } of PAGES) {
   })
 }
 
-test('the SAW wizard advances to the candidate step in this browser', async ({ page }) => {
-  await page.goto('/dashboard')
+test('the fixed weight panel opens the app promo in this browser', async ({ page }) => {
+  await page.goto('/explore')
 
-  await page.getByRole('button', { name: /^Technology/ }).click()
-  await page.getByRole('button', { name: 'Laptop', exact: true }).click()
-  await page.getByRole('button', { name: /Continue to Step 2/ }).click()
-
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('2. Select Candidates')
+  await page.getByRole('button', { name: /want to change the priority/i }).click()
+  await expect(page.getByRole('dialog')).toContainText(/Want to Change the Priority/i)
+  await expect(page.getByRole('dialog').getByRole('link', { name: /download mychoice app/i })).toBeVisible()
 })
 
 test('the navbar opens the mobile menu in this browser', async ({ page }) => {
@@ -51,7 +49,7 @@ test('the navbar opens the mobile menu in this browser', async ({ page }) => {
 
 test('a published page has no horizontal overflow at 390px', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/pricing')
+  await page.goto('/faq')
 
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth
