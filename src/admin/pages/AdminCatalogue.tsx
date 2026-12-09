@@ -17,6 +17,7 @@ import {
   deletePilihan,
   deleteSubKategori,
   fetchCatalogue,
+  fetchCriterionUsage,
   saveKategori,
   saveKriteria,
   savePilihan,
@@ -24,6 +25,7 @@ import {
 } from '../api'
 import { formatCurrency } from '../format'
 import { useAsyncData } from '../useAsync'
+import type { CriterionUsage } from '../api'
 import type {
   AttributeType,
   KatalogAtribut,
@@ -127,6 +129,46 @@ function buildSpesifikasi(atribut: KatalogAtribut, kriteria: Kriteria[]): string
     .join('; ')
 }
 
+type SuggestionGroup = {
+  key: string
+  label: string
+  names: Set<string>
+  users: number
+  decisions: number
+  lastUsed: string | null
+  atributKey: string
+}
+
+/** Lower-case words only, so “Quality Camera” and “quality camera” compare equal. */
+function normalizeName(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+}
+
+function editDistance(a: string, b: string): number {
+  const rows = a.length + 1
+  const cols = b.length + 1
+  let previous = Array.from({ length: cols }, (_, index) => index)
+  for (let row = 1; row < rows; row += 1) {
+    const current = [row]
+    for (let col = 1; col < cols; col += 1) {
+      const cost = a[row - 1] === b[col - 1] ? 0 : 1
+      current[col] = Math.min(previous[col] + 1, current[col - 1] + 1, previous[col - 1] + cost)
+    }
+    previous = current
+  }
+  return previous[cols - 1]
+}
+
+/** Groups near duplicates such as “quality cam” and “quality camera”. */
+function similarNames(a: string, b: string): boolean {
+  if (a === b) return true
+  if (a.includes(b) || b.includes(a)) return true
+  return editDistance(a, b) <= 2
+}
+
 export function AdminCatalogue() {
   const [kategoriId, setKategoriId] = useState<number | null>(null)
   const [subId, setSubId] = useState<number | null>(null)
@@ -140,6 +182,7 @@ export function AdminCatalogue() {
   const [saving, setSaving] = useState(false)
   const [modalError, setModalError] = useState<string | null>(null)
   const [pageError, setPageError] = useState<string | null>(null)
+  const [suggestTab, setSuggestTab] = useState<'new' | 'popular'>('new')
 
   const { data, error, loading, reload } = useAsyncData(() => fetchCatalogue(), [])
 
@@ -186,6 +229,81 @@ export function AdminCatalogue() {
     [pilihan, activeSub]
   )
 
+  const suggestionSource = useAsyncData<CriterionUsage[]>(
+    () =>
+      activeSub
+        ? fetchCriterionUsage(activeSub.id_sub_kategori)
+        : Promise.resolve([] as CriterionUsage[]),
+    [activeSub?.id_sub_kategori]
+  )
+
+  const suggestionGroups = useMemo<SuggestionGroup[]>(() => {
+    const usage = suggestionSource.data ?? []
+    if (!activeSub || usage.length === 0) return []
+
+    const byId = new Map(kriteria.map((row) => [row.id_kriteria, row]))
+    const supported = new Set<string>()
+    subPilihan.forEach((option) => {
+      Object.entries(option.atribut ?? {}).forEach(([key, value]) => {
+        if (String(value).trim()) supported.add(key.trim().toLowerCase())
+      })
+    })
+
+    const groups: SuggestionGroup[] = []
+    usage.forEach((row) => {
+      const criterion = byId.get(row.id_kriteria)
+      if (!criterion) return
+      const atributKey = criterion.atribut_key.trim()
+      if (atributKey && supported.has(atributKey.toLowerCase())) return
+
+      const name = criterion.nama_kriteria.trim()
+      const key = normalizeName(name)
+      if (!key) return
+
+      const match = groups.find((group) => similarNames(group.key, key))
+      if (match) {
+        match.names.add(name)
+        match.users += Math.max(row.users, 1)
+        match.decisions += row.decisions
+        if (row.last_used && (!match.lastUsed || row.last_used > match.lastUsed)) {
+          match.lastUsed = row.last_used
+        }
+        if (name.length > match.label.length) match.label = name
+        return
+      }
+
+      groups.push({
+        key,
+        label: name,
+        names: new Set([name]),
+        users: Math.max(row.users, 1),
+        decisions: row.decisions,
+        lastUsed: row.last_used,
+        atributKey,
+      })
+    })
+
+    return groups
+  }, [suggestionSource.data, kriteria, subPilihan, activeSub])
+
+  const newSuggestions = useMemo(
+    () =>
+      suggestionGroups
+        .filter((group) => group.users <= 1)
+        .sort((a, b) => (b.lastUsed ?? '').localeCompare(a.lastUsed ?? '')),
+    [suggestionGroups]
+  )
+
+  const popularSuggestions = useMemo(
+    () =>
+      suggestionGroups
+        .filter((group) => group.users > 1)
+        .sort((a, b) => b.users - a.users || b.decisions - a.decisions),
+    [suggestionGroups]
+  )
+
+  const shownSuggestions = suggestTab === 'new' ? newSuggestions : popularSuggestions
+
   const filteredPilihan = useMemo(() => {
     const term = query.trim().toLowerCase()
     if (!term) return subPilihan
@@ -223,6 +341,32 @@ export function AdminCatalogue() {
     }),
     [kategori, subKategori, kriteria, pilihan]
   )
+
+  function openSuggestion(group: SuggestionGroup) {
+    if (!activeSub) return
+    const existing = kriteria.find(
+      (row) =>
+        row.id_sub_kategori === activeSub.id_sub_kategori &&
+        normalizeName(row.nama_kriteria) === group.key
+    )
+    setModalError(null)
+    if (existing) {
+      setKriteriaDraft({
+        id_kriteria: existing.id_kriteria,
+        nama_kriteria: existing.nama_kriteria,
+        jenis_kriteria: existing.jenis_kriteria,
+        satuan: existing.satuan ?? '',
+        atribut_key: existing.atribut_key,
+      })
+      return
+    }
+    setKriteriaDraft({
+      nama_kriteria: group.label,
+      jenis_kriteria: 'benefit',
+      satuan: '',
+      atribut_key: group.atributKey || group.key.replace(/\s+/g, '_'),
+    })
+  }
 
   function resetFilters() {
     setQuery('')
@@ -296,7 +440,7 @@ export function AdminCatalogue() {
       setKriteriaDraft(null)
       reload()
     } catch (cause) {
-      setModalError(cause instanceof Error ? cause.message : 'Could not save the criterion.')
+      setModalError(cause instanceof Error ? cause.message : 'Could not save the criteria.')
     } finally {
       setSaving(false)
     }
@@ -361,7 +505,7 @@ export function AdminCatalogue() {
       await deleteKriteria(row.id_kriteria)
       reload()
     } catch (cause) {
-      setPageError(cause instanceof Error ? cause.message : 'Could not delete the criterion.')
+      setPageError(cause instanceof Error ? cause.message : 'Could not delete the criteria.')
     }
   }
 
@@ -393,7 +537,7 @@ export function AdminCatalogue() {
           </>
         }
         title="Catalogue Studio"
-        description="Every category, sub category, criterion and catalogue option comes straight from Supabase. Add categories and sub categories here, then feed each option with a dataset of attribute values."
+        description="Every category, sub category, criteria and catalogue option comes straight from Supabase. Add categories and sub categories here, then feed each option with a dataset of attribute values."
         actions={
           <>
             <Button
@@ -609,7 +753,7 @@ export function AdminCatalogue() {
                       setKriteriaDraft(emptyKriteria())
                     }}
                   >
-                    <Plus className="h-3.5 w-3.5" /> Add criterion
+                    <Plus className="h-3.5 w-3.5" /> Add criteria
                   </Button>
                 ) : (
                   <Button
@@ -626,6 +770,92 @@ export function AdminCatalogue() {
               </div>
 
               {tab === 'criteria' ? (
+                <div className="border-b border-[#f5f0fb] bg-[#fdfbff] px-5 py-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[#2b2138]">
+                        <Sparkles className="h-3.5 w-3.5 text-[#6b28d9]" /> Suggest Criteria
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-[#8d84a0]">
+                        Criteria that users added to their own decisions in this sub category. Similar
+                        names are grouped.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1 rounded-[10px] bg-white p-1 ring-1 ring-[#f0eaf9]">
+                      {(
+                        [
+                          { key: 'new' as const, label: 'New', count: newSuggestions.length },
+                          { key: 'popular' as const, label: 'Popular', count: popularSuggestions.length },
+                        ]
+                      ).map((item) => (
+                        <button
+                          key={item.key}
+                          type="button"
+                          onClick={() => setSuggestTab(item.key)}
+                          className={
+                            suggestTab === item.key
+                              ? 'flex items-center gap-1.5 rounded-[8px] bg-[#6d34d9] px-3 py-1.5 text-[11px] font-semibold text-white'
+                              : 'flex items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-[11px] font-medium text-[#8d84a0] hover:text-[#4d445c]'
+                          }
+                        >
+                          {item.label}
+                          <span
+                            className={
+                              suggestTab === item.key
+                                ? 'rounded-full bg-white/20 px-1.5 text-[9.5px] font-bold'
+                                : 'rounded-full bg-[#f3ecfe] px-1.5 text-[9.5px] font-bold text-[#6b28d9]'
+                            }
+                          >
+                            {item.count}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {suggestionSource.error ? (
+                    <div className="mt-3">
+                      <ErrorNote>{suggestionSource.error}</ErrorNote>
+                    </div>
+                  ) : suggestionSource.loading ? (
+                    <LoadingRow label="Loading suggestions…" />
+                  ) : shownSuggestions.length === 0 ? (
+                    <p className="mt-3 text-[11.5px] text-[#8d84a0]">
+                      {suggestTab === 'new'
+                        ? 'No new custom criteria from users yet.'
+                        : 'No custom criterion is used by several users yet.'}
+                    </p>
+                  ) : (
+                    <ul className="mt-3 space-y-2">
+                      {shownSuggestions.map((group) => (
+                        <li
+                          key={group.key}
+                          className="flex flex-wrap items-center gap-3 rounded-[12px] border border-[#f0eaf9] bg-white px-3.5 py-2.5"
+                        >
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-[#f4edfe] text-[#6b28d9]">
+                            <ListChecks className="h-3.5 w-3.5" />
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-[12px] font-semibold text-[#2b2138]">
+                              {group.label}
+                            </p>
+                            <p className="text-[10.5px] text-[#a39aae]">
+                              {group.users} {group.users === 1 ? 'user' : 'users'} ·{' '}
+                              {group.decisions} {group.decisions === 1 ? 'decision' : 'decisions'}
+                              {group.names.size > 1 ? ` · ${group.names.size} similar names` : ''}
+                            </p>
+                          </div>
+                          <Button size="sm" onClick={() => openSuggestion(group)}>
+                            Open
+                          </Button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ) : null}
+
+              {tab === 'criteria' ? (
                 subKriteria.length === 0 ? (
                   <EmptyRow>
                     No criteria for this sub category yet. Add Harga, RAM, or any attribute the SAW
@@ -636,7 +866,7 @@ export function AdminCatalogue() {
                     <table className="w-full min-w-[720px] border-collapse">
                       <thead>
                         <tr className="bg-[#faf7ff] text-left text-[9.5px] font-bold uppercase tracking-[0.13em] text-[#a99fbb]">
-                          <th className="px-5 py-2.5">Criterion</th>
+                          <th className="px-5 py-2.5">Criteria</th>
                           <th className="px-3 py-2.5">Attribute key</th>
                           <th className="px-3 py-2.5">Type</th>
                           <th className="px-3 py-2.5">Unit</th>
@@ -913,11 +1143,11 @@ export function AdminCatalogue() {
         ) : null}
       </Modal>
 
-      {/* Criterion editor */}
+      {/* Criteria editor */}
       <Modal
         open={Boolean(kriteriaDraft)}
         onClose={() => setKriteriaDraft(null)}
-        title={kriteriaDraft?.id_kriteria ? 'Edit criterion' : 'Add criterion'}
+        title={kriteriaDraft?.id_kriteria ? 'Edit criteria' : 'Add criteria'}
         subtitle={activeSub ? `${activeSub.nama_sub_kategori} · public.criteria` : undefined}
         icon={<ListChecks className="h-4 w-4" />}
         width="max-w-xl"
@@ -933,7 +1163,7 @@ export function AdminCatalogue() {
                 !kriteriaDraft?.atribut_key.trim()
               }
             >
-              {saving ? 'Saving…' : 'Save criterion'}
+              {saving ? 'Saving…' : 'Save criteria'}
             </Button>
           </>
         }
@@ -941,7 +1171,7 @@ export function AdminCatalogue() {
         {kriteriaDraft ? (
           <div className="space-y-4">
             <div className="grid gap-3.5 sm:grid-cols-2">
-              <Field label="Criterion name">
+              <Field label="Criteria name">
                 <TextInput
                   value={kriteriaDraft.nama_kriteria}
                   onChange={(event) =>
@@ -1105,7 +1335,7 @@ export function AdminCatalogue() {
                 <div>
                   <p className="text-[12px] font-semibold text-[#2b2138]">Attribute dataset</p>
                   <p className="text-[10.5px] text-[#9a90ac]">
-                    Stored in <code>atribut</code> (JSONB). Use the criterion keys above so the SAW
+                    Stored in <code>atribut</code> (JSONB). Use the criteria keys above so the SAW
                     engine can read the values.
                   </p>
                 </div>

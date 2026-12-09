@@ -419,7 +419,7 @@ export function AdminReports() {
                   <table className="w-full border-collapse">
                     <thead>
                       <tr className="bg-[#faf7ff] text-left text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#a99fbb]">
-                        <th className="px-3.5 py-2">Criterion</th>
+                        <th className="px-3.5 py-2">Criteria</th>
                         <th className="px-3.5 py-2">Weight</th>
                         <th className="px-3.5 py-2">Share</th>
                       </tr>

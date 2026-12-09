@@ -260,7 +260,7 @@ export async function saveKriteria(input: KriteriaInput): Promise<void> {
 
   if (input.id_kriteria) {
     const { error } = await db().from('criteria').update(payload).eq('id_kriteria', input.id_kriteria)
-    if (error) fail('Could not save the criterion', error.message)
+    if (error) fail('Could not save the criteria', error.message)
     return
   }
 
@@ -315,12 +315,90 @@ export async function deleteSubKategori(id: number): Promise<void> {
 
 export async function deleteKriteria(id: number): Promise<void> {
   const { error } = await db().from('criteria').delete().eq('id_kriteria', id)
-  if (error) fail('Could not delete the criterion', error.message)
+  if (error) fail('Could not delete the criteria', error.message)
 }
 
 export async function deletePilihan(id: string): Promise<void> {
   const { error } = await db().from('catalog_options').delete().eq('id_pilihan_katalog', id)
   if (error) fail('Could not delete the catalogue option', error.message)
+}
+
+/* ---------------------------------------------------- criteria suggestions */
+
+export type CriterionUsage = {
+  id_kriteria: number
+  /** How many decisions in this sub category use the criterion. */
+  decisions: number
+  /** How many different users added the criterion to a decision. */
+  users: number
+  /** Newest decision date that used the criterion. */
+  last_used: string | null
+}
+
+type DecisionRow = {
+  id_keputusan: number | string
+  id_pengguna: string | null
+  tanggal_dibuat: string | null
+}
+
+type DecisionCriteriaRow = { id_keputusan: number | string; id_kriteria: number }
+
+function chunked<T>(rows: T[], size: number): T[][] {
+  const parts: T[][] = []
+  for (let index = 0; index < rows.length; index += size) {
+    parts.push(rows.slice(index, index + size))
+  }
+  return parts
+}
+
+/**
+ * Counts how often each criterion appears in the decisions of one sub category.
+ * Custom criteria that users add in the app arrive here through decision_criteria.
+ */
+export async function fetchCriterionUsage(idSubKategori: number): Promise<CriterionUsage[]> {
+  const { data, error } = await db()
+    .from('decisions')
+    .select('id_keputusan, id_pengguna, tanggal_dibuat')
+    .eq('id_sub_kategori', idSubKategori)
+  if (error) fail('Could not load user decisions', error.message)
+
+  const decisions = (data ?? []) as DecisionRow[]
+  if (decisions.length === 0) return []
+
+  const byDecision = new Map<string, DecisionRow>()
+  decisions.forEach((row) => byDecision.set(String(row.id_keputusan), row))
+
+  const usage = new Map<number, { decisions: number; users: Set<string>; last: string | null }>()
+
+  for (const part of chunked(decisions.map((row) => row.id_keputusan), 100)) {
+    const { data: links, error: linkError } = await db()
+      .from('decision_criteria')
+      .select('id_keputusan, id_kriteria')
+      .in('id_keputusan', part)
+    if (linkError) fail('Could not load user criteria', linkError.message)
+
+    for (const link of (links ?? []) as DecisionCriteriaRow[]) {
+      const decision = byDecision.get(String(link.id_keputusan))
+      const current = usage.get(link.id_kriteria) ?? {
+        decisions: 0,
+        users: new Set<string>(),
+        last: null,
+      }
+      current.decisions += 1
+      if (decision?.id_pengguna) current.users.add(decision.id_pengguna)
+      if (decision?.tanggal_dibuat && (!current.last || decision.tanggal_dibuat > current.last)) {
+        current.last = decision.tanggal_dibuat
+      }
+      usage.set(link.id_kriteria, current)
+    }
+  }
+
+  return Array.from(usage.entries()).map(([id_kriteria, value]) => ({
+    id_kriteria,
+    decisions: value.decisions,
+    users: value.users.size,
+    last_used: value.last,
+  }))
 }
 
 /* ----------------------------------------------------------------- reviews */

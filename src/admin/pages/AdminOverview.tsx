@@ -136,7 +136,7 @@ export function AdminOverview() {
                   <div className="fixed inset-0 z-10" onClick={() => setQuickOpen(false)} />
                   <div className="absolute right-0 top-12 z-20 w-56 rounded-[13px] border border-[#f0eaf9] bg-white p-1.5 shadow-[0_18px_38px_-22px_rgba(28,15,46,0.45)]">
                     {[
-                      { label: 'Add a criterion', href: '/admin/catalogue', icon: Boxes },
+                      { label: 'Add criteria', href: '/admin/catalogue', icon: Boxes },
                       { label: 'Moderate feedback', href: '/admin/reports', icon: MessageSquare },
                       { label: 'Manage user access', href: '/admin/users', icon: Users },
                     ].map((item) => (
