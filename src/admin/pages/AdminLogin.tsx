@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Boxes, Lock, Mail, ShieldAlert, ShieldCheck, Sparkles } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Boxes, Lock, Mail, MessageSquare, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { isSupabaseConfigured } from '@/lib/supabase'
 import { useAdminAuth } from '../AdminAuth'
 import { Button, ErrorNote, Field, TextInput } from '../ui'
 
 export function AdminLogin() {
-  const { profile, isAdmin, loading, deniedEmail, signIn } = useAdminAuth()
+  const { profile, isAdmin, loading, deniedEmail, sessionExpired, signIn } = useAdminAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [email, setEmail] = useState('')
@@ -67,7 +67,7 @@ export function AdminLogin() {
             {[
               { icon: Boxes, text: 'Criteria weights and candidate catalogues in one place' },
               { icon: ShieldCheck, text: 'Row-level security keeps non-admins out' },
-              { icon: Sparkles, text: 'Feedback moderation with full moderation trail' },
+              { icon: MessageSquare, text: 'Feedback moderation with full moderation trail' },
             ].map((item) => (
               <div key={item.text} className="flex items-start gap-2.5 text-[12px] text-white/80">
                 <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white/10">
@@ -111,6 +111,16 @@ export function AdminLogin() {
                 <code className="rounded bg-white/70 px-1">supabase/schema.sql</code> in the SQL editor, then restart the
                 dev server.
               </p>
+            </div>
+          ) : null}
+
+          {sessionExpired ? (
+            <div className="mt-5 flex items-start gap-2.5 rounded-[12px] border border-[#f7e3bd] bg-[#fef9ee] px-3.5 py-3 text-[11.5px] leading-relaxed text-[#8a6212]">
+              <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <span>
+                <span className="font-semibold">Session expired.</span> The admin session ended because it was idle
+                for too long. Sign in again to continue.
+              </span>
             </div>
           ) : null}
 

@@ -1102,8 +1102,8 @@ const outerwear: Dataset = {
   ],
 }
 
-const tops: Dataset = {
-  unit: 'Tops',
+const upperwear: Dataset = {
+  unit: 'Upperwear',
   filters: ['Daily', 'Work', 'Budget', 'Premium'],
   criteria: [
     price('Top price — the lower the better.'),
@@ -1163,11 +1163,11 @@ const tops: Dataset = {
   ],
 }
 
-const bottoms: Dataset = {
-  unit: 'Bottoms',
+const lowerwear: Dataset = {
+  unit: 'Lowerwear',
   filters: ['Daily', 'Work', 'Budget', 'Premium'],
   criteria: [
-    price('Bottoms price — the lower the better.'),
+    price('Lowerwear price — the lower the better.'),
     { id: 'fabric', name: 'Fabric Quality', type: 'benefit', desc: 'Fabric quality and wearing comfort.', icon: 'layers', unit: 'pts' },
     { id: 'fit', name: 'Fit', type: 'benefit', desc: 'A cut and length that sit well on the body.', icon: 'ruler', unit: 'pts' },
     { id: 'durability', name: 'Durability', type: 'benefit', desc: 'Colour and shape retention after washing.', icon: 'shield', unit: 'pts' },
@@ -1244,8 +1244,8 @@ export const datasets: Record<string, Dataset> = {
   Accessories: accessories,
   Jewelry: jewelry,
   Outerwear: outerwear,
-  Tops: tops,
-  Bottoms: bottoms,
+  Upperwear: upperwear,
+  Lowerwear: lowerwear,
 }
 
 export function datasetFor(subcategory: string): Dataset {

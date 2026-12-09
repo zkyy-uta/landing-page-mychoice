@@ -320,12 +320,7 @@ export function AdminSettings() {
                 </Row>
               </div>
 
-              <div className="mt-4 rounded-[11px] border border-[#f2ecfa] bg-[#faf7ff] px-3.5 py-3 text-[10.5px] leading-relaxed text-[#79708a]">
-                Only accounts whose <code className="rounded bg-white px-1">users.role</code> is{' '}
-                <code className="rounded bg-white px-1">admin</code> can read or write admin data. Policies live in{' '}
-                <code className="rounded bg-white px-1">supabase/07-harden-access.sql</code> — change them there, not
-                in this screen.
-              </div>
+
             </Card>
           ) : null}
 

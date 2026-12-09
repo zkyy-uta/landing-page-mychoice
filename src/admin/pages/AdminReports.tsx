@@ -5,8 +5,8 @@ import {
   Eye,
   Flag,
   MessageSquare,
+  RefreshCw,
   Search,
-  Sparkles,
   Star,
   Star as StarIcon,
   ThumbsUp,
@@ -129,7 +129,7 @@ export function AdminReports() {
               <Download className="h-3.5 w-3.5" /> Export CSV
             </Button>
             <Button variant="primary" onClick={reload}>
-              <Sparkles className="h-3.5 w-3.5" /> Refresh feed
+              <RefreshCw className="h-3.5 w-3.5" /> Refresh feed
             </Button>
           </>
         }
@@ -240,12 +240,18 @@ export function AdminReports() {
         </div>
       </Card>
 
-      <div className="mt-5 flex items-center justify-between">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-[13.5px] font-semibold text-[#171021]">
           Verified customer feedback <Badge tone="violet">{filtered.length} total</Badge>
         </h2>
         <span className="text-[10.5px] text-[#a39aae]">Sort: most recent</span>
       </div>
+      <p className="mt-1.5 text-[10.5px] leading-relaxed text-[#9a90ac]">
+        Each review comes from a signed-in MyChoice account. Visitors cannot verify or vote on reviews; only an admin
+        can publish, hide, or feature them. Mark resolved records that you already handled the review. It stays visible
+        and it stays in the list. The public visibility switch shows or hides the review on the public testimonial wall.
+        Feature tags a review as a highlighted testimonial for your team.
+      </p>
 
       <div className="mt-3 space-y-3">
         {loading ? (
@@ -314,6 +320,7 @@ export function AdminReports() {
                     size="sm"
                     variant="outline"
                     disabled={busyId === review.id}
+                    title="Mark this review as handled. The review stays visible."
                     onClick={() => void patchReview(review, { resolved: !review.resolved })}
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" />
@@ -323,6 +330,7 @@ export function AdminReports() {
                     size="sm"
                     variant={review.featured ? 'primary' : 'outline'}
                     disabled={busyId === review.id}
+                    title="Tag this review as a highlighted testimonial. It does not change public visibility."
                     onClick={() => void patchReview(review, { featured: !review.featured })}
                   >
                     <Star className="h-3.5 w-3.5" />
@@ -452,7 +460,7 @@ export function AdminReports() {
               <div className="flex items-center justify-between gap-3 rounded-[11px] border border-[#f2ecfa] px-3.5 py-2.5">
                 <div>
                   <p className="text-[11.5px] font-medium text-[#2b2138]">Public visibility</p>
-                  <p className="text-[10px] text-[#9a90ac]">Published reviews appear on the public site.</p>
+                  <p className="text-[10px] text-[#9a90ac]">Published reviews appear on the public testimonial wall.</p>
                 </div>
                 <Toggle
                   checked={detail.status === 'published'}
@@ -463,7 +471,7 @@ export function AdminReports() {
               <div className="flex items-center justify-between gap-3 rounded-[11px] border border-[#f2ecfa] px-3.5 py-2.5">
                 <div>
                   <p className="text-[11.5px] font-medium text-[#2b2138]">Feature testimonial</p>
-                  <p className="text-[10px] text-[#9a90ac]">Highlight this review in marketing surfaces.</p>
+                  <p className="text-[10px] text-[#9a90ac]">Tag this review as a highlighted testimonial for your team.</p>
                 </div>
                 <Toggle
                   checked={detail.featured}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowRight, ChevronDown, Headset, Mail, Send, Sparkles, User, X } from 'lucide-react'
+import { ArrowRight, ChevronDown, Headset, Mail, Send, User, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import chobbyMascot from '@/assets/chobby-mascot.png'
 
@@ -331,7 +331,6 @@ export function ChobbyChat() {
               className="h-8 w-8 rounded-full border border-line object-cover"
             />
             <span className="flex items-center gap-1 text-[12px] font-bold text-ink">
-              <Sparkles className="h-3 w-3 text-primary" />
               CS Chobby
             </span>
           </div>
@@ -393,7 +392,7 @@ export function ChobbyChat() {
             <div className="min-w-0 flex-1">
               <p className="flex items-center gap-1.5 text-[13px] font-bold leading-tight">
                 Customer Service Chobby
-                <Sparkles className="h-3 w-3 text-white/70" />
+                <Headset className="h-3 w-3 text-white/70" />
               </p>
               <p className="mt-0.5 flex items-center gap-1 text-[9.5px] font-medium text-white/75">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#4ade80]" />

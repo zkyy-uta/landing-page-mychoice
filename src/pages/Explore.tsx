@@ -45,33 +45,30 @@ import { Footer } from '@/components/footer/Footer'
 import chobbyChecklist from '@/assets/chobby-checklist.webp'
 import chobbyHi from '@/assets/chobby-hi.webp'
 import { cn } from '@/lib/utils'
-import { datasetFor, type Candidate, type Criterion, type IconKey } from '@/data/decisionDatasets'
+import {
+  datasetFor,
+  type Candidate,
+  type Criterion,
+  type Dataset,
+  type IconKey,
+} from '@/data/decisionDatasets'
+import {
+  EMPTY_DATASET,
+  buildDataset,
+  fetchExploreData,
+  watchExploreData,
+  type ExploreData,
+} from '@/lib/exploreCatalogue'
 import { APK_URL } from '@/lib/links'
 
 /* ── Category & subcategory ───────────────────────────────────── */
 
-const categories = [
-  {
-    id: 'Technology',
-    blurb: 'Gadgets, Laptops & Hardware',
-    icon: Laptop,
-    subcategories: ['Laptop', 'Smartphone', 'Tablet', 'Monitor', 'Gaming PC', 'Processor', 'Graphics Card'],
-  },
-  {
-    id: 'Education',
-    blurb: 'Courses, Degrees & Bootcamps',
-    icon: GraduationCap,
-    subcategories: ['Online Course', 'Bootcamp', 'University', 'Certification', 'Training Program'],
-  },
-  {
-    id: 'Fashion',
-    blurb: 'Apparel, Footwear & Accessories',
-    icon: Shirt,
-    subcategories: ['Dress', 'Shoes', 'Accessories', 'Jewelry', 'Outerwear', 'Tops', 'Bottoms'],
-  },
-] as const
-
-type CategoryId = (typeof categories)[number]['id']
+/** Category names come from the database; only the icon is chosen here. */
+const categoryIcons: Record<string, LucideIcon> = {
+  Technology: Laptop,
+  Education: GraduationCap,
+  Fashion: Shirt,
+}
 
 const steps = [
   { id: 1, short: 'Domain & Field', name: 'Category' },
@@ -121,7 +118,7 @@ const stepSubtitle: Record<number, string> = {
 const rupiah = (value: number) => `Rp ${value.toLocaleString('en-US')}`
 
 const formatValue = (criterion: Criterion, value: number) => {
-  if (criterion.id === 'price') return rupiah(value)
+  if (criterion.id === 'price' || criterion.id === 'harga') return rupiah(value)
   const base = Number.isInteger(value) ? value.toLocaleString('en-US') : String(value)
   if (!criterion.unit) return base
   return criterion.unit.startsWith('/') ? `${base}${criterion.unit}` : `${base} ${criterion.unit}`
@@ -129,8 +126,10 @@ const formatValue = (criterion: Criterion, value: number) => {
 
 const defaultWeightsFor = (criteria: Criterion[]) => {
   const base = [30, 30, 20, 20]
+  const raw = criteria.map((_, index) => base[index] ?? 25)
+  const sum = raw.reduce((total, value) => total + value, 0) || 1
   return criteria.reduce<Record<string, number>>((acc, criterion, index) => {
-    acc[criterion.id] = base[index] ?? 25
+    acc[criterion.id] = Math.round((raw[index] / sum) * 100)
     return acc
   }, {})
 }
@@ -236,17 +235,53 @@ function PromoDialog({ onClose }: { onClose: () => void }) {
 
 export function Explore() {
   const [step, setStep] = useState(1)
-  const [category, setCategory] = useState<CategoryId | ''>('')
+  const [category, setCategory] = useState<number | ''>('')
   const [subcategory, setSubcategory] = useState('')
+  const [explore, setExplore] = useState<ExploreData | null>(null)
+  const [dataset, setDataset] = useState<Dataset>(EMPTY_DATASET)
   const [weights, setWeights] = useState<Record<string, number>>({})
   const [picked, setPicked] = useState<string[]>([])
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('All')
   const [promoOpen, setPromoOpen] = useState(false)
 
+  // Categories, sub categories, criteria and options all come from Supabase.
+  useEffect(() => {
+    let alive = true
+    const load = () => {
+      void fetchExploreData().then((data) => {
+        if (alive) setExplore(data)
+      })
+    }
+    load()
+    const stop = watchExploreData(load)
+    return () => {
+      alive = false
+      stop()
+    }
+  }, [])
+
+  const categories = explore?.categories ?? []
   const activeCategory = categories.find((item) => item.id === category)
-  const dataset = datasetFor(subcategory)
   const chosen = Boolean(category && subcategory)
+
+  // Rebuild the dataset when the catalogue changes in the database.
+  useEffect(() => {
+    if (!explore || !subcategory) return
+    const built = buildDataset(subcategory, explore)
+    const next =
+      built.criteria.length > 0 && built.candidates.length > 0 ? built : datasetFor(subcategory)
+    setDataset(next)
+    setWeights((prev) => {
+      const base = defaultWeightsFor(next.criteria)
+      const kept: Record<string, number> = {}
+      for (const criterion of next.criteria) {
+        kept[criterion.id] = prev[criterion.id] ?? base[criterion.id] ?? 25
+      }
+      return kept
+    })
+    setPicked((prev) => prev.filter((name) => next.candidates.some((item) => item.name === name)))
+  }, [explore, subcategory])
   const total = dataset.criteria.reduce((sum, item) => sum + (weights[item.id] ?? 0), 0)
 
   const visible = dataset.candidates.filter((item) => {
@@ -275,7 +310,8 @@ export function Explore() {
           const value = item.values[key.id] ?? 0
           const { min, max } = range[key.id]
           if (key.type === 'cost') {
-            norm[key.id] = value > 0 ? min / value : 1
+            // A missing price (0) must not look like the cheapest option.
+            norm[key.id] = value > 0 ? min / value : 0
           } else {
             norm[key.id] = max > 0 ? value / max : 0
           }
@@ -287,9 +323,10 @@ export function Explore() {
       .sort((a, b) => b.score - a.score)
   }, [dataset, picked, weights, total])
 
-  const chooseCategory = (id: CategoryId) => {
+  const chooseCategory = (id: number) => {
     setCategory(id)
     setSubcategory('')
+    setDataset(EMPTY_DATASET)
     setWeights({})
     setPicked([])
     setQuery('')
@@ -297,8 +334,10 @@ export function Explore() {
   }
 
   const chooseSubcategory = (name: string) => {
-    const next = datasetFor(name)
+    const built = explore ? buildDataset(name, explore) : EMPTY_DATASET
+    const next = built.criteria.length > 0 && built.candidates.length > 0 ? built : datasetFor(name)
     setSubcategory(name)
+    setDataset(next)
     setWeights(defaultWeightsFor(next.criteria))
     setPicked(next.candidates.slice(0, 3).map((item) => item.name))
     setQuery('')
@@ -312,6 +351,7 @@ export function Explore() {
   const resetAll = () => {
     setCategory('')
     setSubcategory('')
+    setDataset(EMPTY_DATASET)
     setWeights({})
     setPicked([])
     setQuery('')
@@ -483,13 +523,13 @@ export function Explore() {
                     <span
                       className={cn('text-[9.5px]', category ? 'font-medium text-[#15803d]' : 'text-muted')}
                     >
-                      {category ? `Category: ${category}` : 'Required · 1 domain'}
+                      {category ? `Category: ${activeCategory?.name ?? ''}` : 'Required · 1 domain'}
                     </span>
                   </div>
 
                   <div className="mt-2.5 grid gap-2.5 sm:grid-cols-3">
                     {categories.map((item) => {
-                      const Icon = item.icon
+                      const Icon = categoryIcons[item.name] ?? Layers
                       const isActive = item.id === category
                       return (
                         <button
@@ -509,7 +549,7 @@ export function Explore() {
                           >
                             <Icon className="h-4 w-4" />
                           </span>
-                          <p className="mt-2.5 text-[12px] font-bold text-ink">{item.id}</p>
+                          <p className="mt-2.5 text-[12px] font-bold text-ink">{item.name}</p>
                           <p className="mt-0.5 text-[9px] text-muted">{item.blurb}</p>
                           {isActive && (
                             <span className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-white">
@@ -520,6 +560,12 @@ export function Explore() {
                       )
                     })}
                   </div>
+
+                  {categories.length === 0 && (
+                    <p className="mt-3 rounded-xl border border-dashed border-line bg-[#fdfbff] px-4 py-5 text-center text-[10.5px] text-muted">
+                      Loading categories from the catalogue…
+                    </p>
+                  )}
                 </div>
 
                 {/* Subcategories */}
@@ -532,7 +578,11 @@ export function Explore() {
                     </span>
                   </div>
 
-                  {activeCategory ? (
+                  {!explore ? (
+                    <div className="mt-2.5 rounded-xl border border-dashed border-line bg-[#fdfbff] px-4 py-5 text-center text-[10.5px] text-muted">
+                      Loading sub categories…
+                    </div>
+                  ) : activeCategory ? (
                     <div className="mt-2.5 flex flex-wrap gap-2">
                       {activeCategory.subcategories.map((item) => {
                         const isActive = item === subcategory
@@ -568,7 +618,7 @@ export function Explore() {
                   <div>
                     <h3 className="text-[14px] font-bold text-ink">Select {dataset.unit} Options</h3>
                     <p className="mt-0.5 text-[10px] text-muted">
-                      {dataset.unit} options for {category} › {subcategory} — pick 2–4 options.
+                      {dataset.unit} options for {activeCategory?.name ?? ''} › {subcategory} — pick 2–4 options.
                     </p>
                   </div>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f5efff] px-3 py-1.5 text-[9.5px] font-semibold text-primary">
@@ -903,7 +953,7 @@ export function Explore() {
                           </span>
                         </div>
                         <span className="rounded-full border border-line bg-white px-2.5 py-1 text-[8px] font-semibold text-muted">
-                          {subcategory} · {category}
+                          {subcategory} · {activeCategory?.name ?? ''}
                         </span>
                       </div>
 

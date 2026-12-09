@@ -1,13 +1,18 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Quote, Star } from 'lucide-react'
+import { Quote, Star, ThumbsUp } from 'lucide-react'
 import chobbyChecklist from '@/assets/chobby-checklist.webp'
 import chobbyVerify from '@/assets/chobby-verify.webp'
 import chobbyWow from '@/assets/chobby-wow.webp'
-import { fetchPublicReviews, watchPublicReviews, type PublicReview } from '@/lib/reviews'
+import {
+  fetchPublicReviews,
+  toggleReviewLike,
+  watchPublicReviews,
+  type PublicReview,
+} from '@/lib/reviews'
 import { cn } from '@/lib/utils'
 
 /** Shown only when the database has no published review yet. */
-const sampleReviews: PublicReview[] = [
+const sampleReviews: Omit<PublicReview, 'likes' | 'liked'>[] = [
   {
     id: 'sample-1',
     author: 'Rani P.',
@@ -68,7 +73,15 @@ function initials(name: string) {
     .join('')
 }
 
-function ReviewCard({ review, index }: { review: PublicReview; index: number }) {
+function ReviewCard({
+  review,
+  index,
+  onLike,
+}: {
+  review: PublicReview
+  index: number
+  onLike?: (review: PublicReview) => void
+}) {
   return (
     <figure className="rounded-2xl border border-line bg-white p-4 shadow-[0_18px_45px_-42px_rgba(76,29,149,0.55)]">
       <div className="flex items-center gap-2.5">
@@ -96,6 +109,26 @@ function ReviewCard({ review, index }: { review: PublicReview; index: number }) 
         <Quote className="mt-[2px] h-3 w-3 shrink-0 text-primary/50" />
         {review.body}
       </blockquote>
+      <div className="mt-2.5 flex items-center justify-between border-t border-line/60 pt-2">
+        <span className="text-[9px] font-medium text-muted/80">Was this review helpful?</span>
+        <button
+          type="button"
+          onClick={() => onLike?.(review)}
+          disabled={!onLike}
+          aria-pressed={review.liked}
+          aria-label={review.liked ? 'Remove your like' : 'Like this review'}
+          className={cn(
+            'inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[9px] font-bold transition-colors',
+            review.liked
+              ? 'border-[#c4a9f7] bg-[#f3ecfe] text-primary'
+              : 'border-line bg-white text-muted hover:border-[#d6c4f5] hover:text-primary',
+            !onLike && 'cursor-default opacity-50'
+          )}
+        >
+          <ThumbsUp className={cn('h-3 w-3', review.liked && 'fill-current')} />
+          {review.likes > 0 ? review.likes : 'Like'}
+        </button>
+      </div>
     </figure>
   )
 }
@@ -104,10 +137,12 @@ function Column({
   reviews,
   direction,
   duration,
+  onLike,
 }: {
   reviews: PublicReview[]
   direction: 'up' | 'down'
   duration: number
+  onLike?: (review: PublicReview) => void
 }) {
   if (reviews.length === 0) return null
 
@@ -121,7 +156,12 @@ function Column({
         style={{ animationDuration: `${duration}s` }}
       >
         {[...reviews, ...reviews].map((review, index) => (
-          <ReviewCard key={`${review.id}-${index}`} review={review} index={index} />
+          <ReviewCard
+            key={`${review.id}-${index}`}
+            review={review}
+            index={index}
+            onLike={onLike}
+          />
         ))}
       </div>
       <div className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-white to-transparent" />
@@ -133,6 +173,7 @@ function Column({
 export function ReviewWall() {
   const [reviews, setReviews] = useState<PublicReview[]>([])
   const [loaded, setLoaded] = useState(false)
+  const [likeError, setLikeError] = useState<string | null>(null)
 
   useEffect(() => {
     let alive = true
@@ -154,8 +195,32 @@ export function ReviewWall() {
     }
   }, [])
 
-  const list = reviews.length > 0 ? reviews : sampleReviews
+  const list: PublicReview[] =
+    reviews.length > 0
+      ? reviews
+      : sampleReviews.map((review) => ({ ...review, likes: 0, liked: false }))
   const live = reviews.length > 0
+
+  function like(review: PublicReview) {
+    setLikeError(null)
+    setReviews((prev) =>
+      prev.map((row) =>
+        row.id === review.id
+          ? { ...row, liked: !row.liked, likes: Math.max(0, row.likes + (row.liked ? -1 : 1)) }
+          : row
+      )
+    )
+    void toggleReviewLike(review.id, review.liked).catch((cause: unknown) => {
+      setReviews((prev) =>
+        prev.map((row) =>
+          row.id === review.id
+            ? { ...row, liked: review.liked, likes: review.likes }
+            : row
+        )
+      )
+      setLikeError(cause instanceof Error ? cause.message : 'Could not save your like.')
+    })
+  }
 
   const columns = useMemo(() => {
     const size = Math.ceil(list.length / 3)
@@ -198,14 +263,17 @@ export function ReviewWall() {
               reviews={column}
               direction={index === 1 ? 'down' : 'up'}
               duration={42 + index * 8}
+              onLike={live ? like : undefined}
             />
           ))}
         </div>
 
         <p className="mt-6 text-center text-[9.5px] text-muted/70">
-          {loaded && !live
-            ? 'No published review yet — showing example reviews until the first one arrives.'
-            : 'Hover to pause · newest reviews appear at the top of the feed.'}
+          {likeError
+            ? likeError
+            : loaded && !live
+              ? 'No published review yet — showing example reviews until the first one arrives.'
+              : 'Hover to pause · like a review you find helpful.'}
         </p>
       </div>
     </section>

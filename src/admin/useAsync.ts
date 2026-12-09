@@ -8,10 +8,13 @@ export function useAsyncData<T>(loader: () => Promise<T>, deps: unknown[] = []) 
   const [tick, setTick] = useState(0)
   const loaderRef = useRef(loader)
   loaderRef.current = loader
+  const silentRef = useRef(false)
 
   useEffect(() => {
     let cancelled = false
-    setState((prev) => ({ ...prev, loading: true }))
+    // A silent refresh keeps the current rows on screen while new data loads.
+    if (!silentRef.current) setState((prev) => ({ ...prev, loading: true }))
+    silentRef.current = false
     loaderRef
       .current()
       .then((data) => {
@@ -33,6 +36,10 @@ export function useAsyncData<T>(loader: () => Promise<T>, deps: unknown[] = []) 
   }, [...deps, tick])
 
   const reload = useCallback(() => setTick((value) => value + 1), [])
+  const refresh = useCallback(() => {
+    silentRef.current = true
+    setTick((value) => value + 1)
+  }, [])
 
-  return { ...state, reload, setData: (data: T) => setState((prev) => ({ ...prev, data })) }
+  return { ...state, reload, refresh, setData: (data: T) => setState((prev) => ({ ...prev, data })) }
 }

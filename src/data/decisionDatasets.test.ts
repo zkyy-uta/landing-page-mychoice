@@ -25,8 +25,8 @@ describe('dataset registry', () => {
         'Accessories',
         'Jewelry',
         'Outerwear',
-        'Tops',
-        'Bottoms',
+        'Upperwear',
+        'Lowerwear',
       ])
     )
   })

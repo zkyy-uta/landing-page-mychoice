@@ -1,14 +1,15 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   Boxes,
   Database,
   FolderTree,
+  KeyRound,
   Layers,
+  Lightbulb,
   ListChecks,
   Pencil,
   Plus,
   Search,
-  Sparkles,
   Trash2,
 } from 'lucide-react'
 import {
@@ -22,6 +23,7 @@ import {
   saveKriteria,
   savePilihan,
   saveSubKategori,
+  watchCatalogue,
 } from '../api'
 import { formatCurrency } from '../format'
 import { useAsyncData } from '../useAsync'
@@ -122,10 +124,23 @@ function toAtributObject(rows: AtributRow[]): KatalogAtribut {
   return result
 }
 
-function buildSpesifikasi(atribut: KatalogAtribut, kriteria: Kriteria[]): string {
+/**
+ * Description text for one option. The price always comes from
+ * catalog_options.harga, never from an old atribut.price value.
+ */
+function buildSpesifikasi(
+  atribut: KatalogAtribut,
+  kriteria: Kriteria[],
+  harga?: number | null
+): string {
   const labels = new Map(kriteria.map((row) => [row.atribut_key.toLowerCase(), row.nama_kriteria]))
   return Object.entries(atribut)
-    .map(([key, value]) => `${labels.get(key.toLowerCase()) ?? key.replace(/_/g, ' ')}: ${value}`)
+    .map(([key, value]) => {
+      const isPrice = knownCriterionKey(key) === 'harga'
+      const label = labels.get(knownCriterionKey(key)) ?? labels.get(key.toLowerCase())
+      const shown = isPrice && harga != null ? formatCurrency(harga) : value
+      return `${label ?? key.replace(/_/g, ' ')}: ${shown}`
+    })
     .join('; ')
 }
 
@@ -191,7 +206,20 @@ export function AdminCatalogue() {
   const [pageError, setPageError] = useState<string | null>(null)
   const [suggestTab, setSuggestTab] = useState<'new' | 'popular'>('new')
 
-  const { data, error, loading, reload } = useAsyncData(() => fetchCatalogue(), [])
+  const { data, error, loading, reload, refresh } = useAsyncData(() => fetchCatalogue(), [])
+
+  // Reload when another admin or the Supabase SQL editor changes the catalogue.
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null
+    const stop = watchCatalogue(() => {
+      if (timer) clearTimeout(timer)
+      timer = setTimeout(() => refresh(), 600)
+    })
+    return () => {
+      if (timer) clearTimeout(timer)
+      stop()
+    }
+  }, [refresh])
 
   const kategori = data?.kategori ?? []
   const subKategori = data?.subKategori ?? []
@@ -455,16 +483,23 @@ export function AdminCatalogue() {
     setModalError(null)
     try {
       const atribut = toAtributObject(pilihanDraft.atribut)
+      const harga = pilihanDraft.harga.trim() === '' ? null : Number(pilihanDraft.harga)
+      // Keep the old atribut.price text in step with catalog_options.harga.
+      for (const key of Object.keys(atribut)) {
+        if (knownCriterionKey(key) === 'harga') {
+          atribut[key] = harga === null ? '' : formatCurrency(harga)
+        }
+      }
       await savePilihan({
         id_pilihan_katalog: pilihanDraft.id_pilihan_katalog,
         id_sub_kategori: activeSub.id_sub_kategori,
         nama_pilihan: pilihanDraft.nama_pilihan,
-        harga: pilihanDraft.harga.trim() === '' ? null : Number(pilihanDraft.harga),
+        harga,
         rating: pilihanDraft.rating.trim() === '' ? null : Number(pilihanDraft.rating),
         mata_uang: pilihanDraft.mata_uang,
         sumber_url: pilihanDraft.sumber_url,
         lisensi_data: pilihanDraft.lisensi_data,
-        spesifikasi: buildSpesifikasi(atribut, subKriteria),
+        spesifikasi: buildSpesifikasi(atribut, subKriteria, harga),
         atribut,
       })
       setPilihanDraft(null)
@@ -529,7 +564,9 @@ export function AdminCatalogue() {
   ]
 
   const draftAtribut = pilihanDraft ? toAtributObject(pilihanDraft.atribut) : {}
-  const draftSpesifikasi = buildSpesifikasi(draftAtribut, subKriteria)
+  const draftHarga =
+    pilihanDraft && pilihanDraft.harga.trim() !== '' ? Number(pilihanDraft.harga) : null
+  const draftSpesifikasi = buildSpesifikasi(draftAtribut, subKriteria, draftHarga)
 
   return (
     <div>
@@ -777,7 +814,7 @@ export function AdminCatalogue() {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[#2b2138]">
-                        <Sparkles className="h-3.5 w-3.5 text-[#6b28d9]" /> Suggest Criteria
+                        <Lightbulb className="h-3.5 w-3.5 text-[#6b28d9]" /> Suggest Criteria
                       </p>
                       <p className="mt-0.5 text-[11px] text-[#8d84a0]">
                         Criteria that users added to their own decisions in this sub category. Similar
@@ -968,7 +1005,7 @@ export function AdminCatalogue() {
                           <thead>
                             <tr className="bg-[#faf7ff] text-left text-[9.5px] font-bold uppercase tracking-[0.13em] text-[#a99fbb]">
                               <th className="px-5 py-2.5">Option</th>
-                              <th className="px-3 py-2.5">Price</th>
+                              <th className="px-3 py-2.5">Price (catalog harga)</th>
                               <th className="px-3 py-2.5">Dataset</th>
                               <th className="px-3 py-2.5">Specification preview</th>
                               <th className="px-5 py-2.5 text-right">Actions</th>
@@ -1277,7 +1314,7 @@ export function AdminCatalogue() {
                   autoFocus
                 />
               </Field>
-              <Field label="Price (numeric)">
+              <Field label="Price (numeric)" hint="This is the price source. It replaces any old price attribute.">
                 <TextInput
                   type="number"
                   value={pilihanDraft.harga}
@@ -1366,7 +1403,7 @@ export function AdminCatalogue() {
                     }}
                     disabled={subKriteria.length === 0}
                   >
-                    <Sparkles className="h-3.5 w-3.5" /> Use criteria keys
+                    <KeyRound className="h-3.5 w-3.5" /> Use criteria keys
                   </Button>
                 </div>
               </div>

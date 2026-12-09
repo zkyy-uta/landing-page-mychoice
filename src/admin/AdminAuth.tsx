@@ -1,7 +1,42 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { getSupabase } from '@/lib/supabase'
-import { fetchProfile } from './api'
-import type { AdminProfile } from './types'
+import { fetchProfile, fetchSettings } from './api'
+import { DEFAULT_ENGINE_SETTINGS, type AdminProfile } from './types'
+
+const LAST_ACTIVE_KEY = 'mychoice:admin:last-active'
+
+/** Reads "12 hours" style settings and returns milliseconds. */
+function timeoutMs(label: string | undefined): number {
+  const hours = Number.parseInt(label ?? '', 10)
+  return (Number.isFinite(hours) && hours > 0 ? hours : 12) * 60 * 60 * 1000
+}
+
+function readLastActive(): number {
+  try {
+    return Number(localStorage.getItem(LAST_ACTIVE_KEY) ?? 0) || 0
+  } catch {
+    return 0
+  }
+}
+
+function writeLastActive() {
+  try {
+    localStorage.setItem(LAST_ACTIVE_KEY, String(Date.now()))
+  } catch {
+    // Storage can be blocked; the timeout then only works during this visit.
+  }
+}
+
+function clearAuthStorage() {
+  try {
+    Object.keys(localStorage)
+      .filter((key) => key.startsWith('sb-') && key.includes('auth-token'))
+      .forEach((key) => localStorage.removeItem(key))
+    localStorage.removeItem(LAST_ACTIVE_KEY)
+  } catch {
+    // Storage can be blocked.
+  }
+}
 
 type AdminAuthValue = {
   loading: boolean
@@ -10,6 +45,8 @@ type AdminAuthValue = {
   isAdmin: boolean
   /** Email of a signed-in account that was rejected because its role is not admin. */
   deniedEmail: string | null
+  /** True after the idle timeout ended the session. */
+  sessionExpired: boolean
   clearDenied: () => void
   signIn: (email: string, password: string) => Promise<{ error: string | null }>
   signOut: () => Promise<void>
@@ -24,6 +61,8 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<AdminProfile | null>(null)
   const [email, setEmail] = useState<string | null>(null)
   const [deniedEmail, setDeniedEmail] = useState<string | null>(null)
+  const [sessionExpired, setSessionExpired] = useState(false)
+  const idleLimit = useRef(timeoutMs(DEFAULT_ENGINE_SETTINGS.session_timeout))
 
   // The console is admin-only: any signed-in account whose profile role is not
   // "admin" is signed straight back out instead of receiving a session.
@@ -40,6 +79,13 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       setProfile(row)
       setEmail(userEmail)
       setDeniedEmail(null)
+      writeLastActive()
+      // The timeout is an admin setting; use it when the settings row is readable.
+      void fetchSettings()
+        .then((settings) => {
+          idleLimit.current = timeoutMs(settings.session_timeout)
+        })
+        .catch(() => {})
     },
     [supabase]
   )
@@ -56,6 +102,14 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       if (cancelled) return
       const user = data.session?.user
       if (user) {
+        const last = readLastActive()
+        if (last && Date.now() - last > idleLimit.current) {
+          await supabase.auth.signOut()
+          clearAuthStorage()
+          setSessionExpired(true)
+          if (!cancelled) setLoading(false)
+          return
+        }
         try {
           await loadProfile(user.id, user.email ?? null, (user.user_metadata?.full_name as string) ?? null)
         } catch {
@@ -89,6 +143,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
         return { error: 'Supabase is not configured. Add your project URL and anon key to .env, then restart the dev server.' }
       }
       setDeniedEmail(null)
+      setSessionExpired(false)
       const { data, error } = await supabase.auth.signInWithPassword({ email: nextEmail, password })
       if (error) return { error: error.message }
 
@@ -114,10 +169,51 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   )
 
   const signOut = useCallback(async () => {
-    await supabase?.auth.signOut()
+    try {
+      await supabase?.auth.signOut()
+    } catch {
+      // Offline sign-out still clears the local token below.
+    }
+    clearAuthStorage()
     setProfile(null)
     setEmail(null)
   }, [supabase])
+
+  // Idle timeout: an open console signs out when the configured time passes
+  // without mouse, key, touch or scroll activity.
+  useEffect(() => {
+    if (profile?.role !== 'admin') return
+
+    let lastWrite = 0
+    const onActivity = () => {
+      const now = Date.now()
+      if (now - lastWrite < 5000) return
+      lastWrite = now
+      writeLastActive()
+    }
+
+    const check = () => {
+      const last = readLastActive()
+      if (!last) {
+        writeLastActive()
+        return
+      }
+      if (Date.now() - last > idleLimit.current) {
+        setSessionExpired(true)
+        void signOut()
+      }
+    }
+
+    const events = ['mousedown', 'keydown', 'touchstart', 'scroll'] as const
+    events.forEach((event) => window.addEventListener(event, onActivity, { passive: true }))
+    const timer = window.setInterval(check, 60_000)
+    check()
+
+    return () => {
+      events.forEach((event) => window.removeEventListener(event, onActivity))
+      window.clearInterval(timer)
+    }
+  }, [profile, signOut])
 
   const clearDenied = useCallback(() => setDeniedEmail(null), [])
 
@@ -136,12 +232,13 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       email,
       isAdmin: profile?.role === 'admin',
       deniedEmail,
+      sessionExpired,
       clearDenied,
       signIn,
       signOut,
       refresh,
     }),
-    [loading, profile, email, deniedEmail, clearDenied, signIn, signOut, refresh]
+    [loading, profile, email, deniedEmail, sessionExpired, clearDenied, signIn, signOut, refresh]
   )
 
   return <AdminAuthContext.Provider value={value}>{children}</AdminAuthContext.Provider>

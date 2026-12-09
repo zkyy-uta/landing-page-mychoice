@@ -23,11 +23,12 @@ import {
 import { useAsyncData } from '../useAsync'
 import { Badge, Button, Card, EmptyRow, ErrorNote, LoadingRow, PageHeader, StatCard } from '../ui'
 
-type FilterKey = 'all' | 'unread' | NotificationKind
+type FilterKey = 'all' | 'unread' | 'attention' | NotificationKind
 
 const FILTERS: { key: FilterKey; label: string }[] = [
   { key: 'all', label: 'All' },
   { key: 'unread', label: 'Unread' },
+  { key: 'attention', label: 'Alerts' },
   { key: 'user', label: 'Accounts' },
   { key: 'review', label: 'Feedback' },
   { key: 'catalogue', label: 'Catalogue' },
@@ -57,11 +58,17 @@ export function AdminNotifications() {
   const items = useMemo(() => data ?? [], [data])
   const unread = useMemo(() => items.filter((item) => !readIds.includes(item.id)), [items, readIds])
 
+  const alerts = useMemo(
+    () => items.filter((item) => item.tone === 'amber' || item.tone === 'rose'),
+    [items]
+  )
+
   const visible = useMemo(() => {
     if (filter === 'all') return items
     if (filter === 'unread') return unread
+    if (filter === 'attention') return alerts
     return items.filter((item) => item.kind === filter)
-  }, [items, unread, filter])
+  }, [items, unread, alerts, filter])
 
   const counts = useMemo(
     () => ({
@@ -124,7 +131,7 @@ export function AdminNotifications() {
         <StatCard
           label="Needs attention"
           value={counts.attention}
-          hint="Warnings and alerts"
+          hint="Unhandled feedback and catalogue gaps"
           icon={<ShieldAlert className="h-4 w-4" />}
           tone="amber"
         />
@@ -145,10 +152,17 @@ export function AdminNotifications() {
                 ? items.length
                 : option.key === 'unread'
                   ? unread.length
-                  : items.filter((item) => item.kind === option.key).length
+                  : option.key === 'attention'
+                    ? alerts.length
+                    : items.filter((item) => item.kind === option.key).length
             return (
               <button
                 key={option.key}
+                title={
+                  option.key === 'attention'
+                    ? 'Unhandled reviews and catalogue problems that need an admin action.'
+                    : undefined
+                }
                 onClick={() => setFilter(option.key)}
                 className={cn(
                   'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11.5px] font-semibold transition-colors',

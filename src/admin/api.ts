@@ -204,6 +204,22 @@ export async function fetchPilihanKatalog(): Promise<PilihanKatalog[]> {
   return (data ?? []) as PilihanKatalog[]
 }
 
+/** Calls `onChange` when any catalogue table changes. Returns an unsubscribe function. */
+export function watchCatalogue(onChange: () => void): () => void {
+  const client = getSupabase()
+  if (!client) return () => {}
+
+  const channel = client.channel('admin-catalogue')
+  for (const table of ['categories', 'subcategories', 'criteria', 'catalog_options']) {
+    channel.on('postgres_changes', { event: '*', schema: 'public', table }, onChange)
+  }
+
+  channel.subscribe()
+  return () => {
+    void client.removeChannel(channel)
+  }
+}
+
 export async function fetchCatalogue(): Promise<KatalogBundle> {
   const [kategori, subKategori, kriteria, pilihan] = await Promise.all([
     fetchKategori(),
@@ -397,21 +413,42 @@ export async function fetchReviews(): Promise<Review[]> {
     )
   }
 
-  return ((data ?? []) as Partial<Review>[]).map((row) => ({
-    id: row.id as string,
-    user_id: row.user_id ?? null,
-    author_name: row.author_name?.trim() || 'Anonymous',
-    author_email: row.author_email ?? '',
-    rating: row.rating ?? 0,
-    category: row.category?.trim() || 'General',
-    model_text: row.model_text ?? null,
-    body: row.body ?? null,
-    criteria: Array.isArray(row.criteria) ? row.criteria : [],
-    status: row.status === 'hidden' ? 'hidden' : 'published',
-    resolved: Boolean(row.resolved),
-    featured: Boolean(row.featured),
-    created_at: row.created_at as string,
-  }))
+  // Reviews saved before the author columns existed have no name. Fill them
+  // from public.users so the moderator sees who wrote each review.
+  const rows = (data ?? []) as Partial<Review>[]
+  const userIds = Array.from(
+    new Set(rows.map((row) => row.user_id).filter((id): id is string => Boolean(id)))
+  )
+  const people = new Map<string, { name: string | null; email: string | null }>()
+  if (userIds.length > 0) {
+    const { data: users } = await db()
+      .from('users')
+      .select('id_pengguna, nama, email')
+      .in('id_pengguna', userIds)
+    for (const user of (users ?? []) as { id_pengguna: string; nama: string | null; email: string | null }[]) {
+      people.set(user.id_pengguna, { name: user.nama, email: user.email })
+    }
+  }
+
+  return rows.map((row) => {
+    const person = row.user_id ? people.get(row.user_id) : undefined
+    const email = row.author_email?.trim() || person?.email || ''
+    return {
+      id: row.id as string,
+      user_id: row.user_id ?? null,
+      author_name: row.author_name?.trim() || person?.name?.trim() || email || 'Unknown user',
+      author_email: email,
+          rating: row.rating ?? 0,
+      category: row.category?.trim() || 'General',
+      model_text: row.model_text ?? null,
+      body: row.body ?? null,
+      criteria: Array.isArray(row.criteria) ? row.criteria : [],
+      status: row.status === 'hidden' ? 'hidden' : 'published',
+      resolved: Boolean(row.resolved),
+      featured: Boolean(row.featured),
+      created_at: row.created_at as string,
+    }
+  })
 }
 
 export async function updateReview(
