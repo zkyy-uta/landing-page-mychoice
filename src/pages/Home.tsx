@@ -245,10 +245,6 @@ export function Home() {
               </Link>
             </div>
 
-            <p className="mt-7 flex items-start gap-2 text-[11px] leading-relaxed text-muted">
-              <CheckCircle2 className="mt-[1px] h-3.5 w-3.5 shrink-0 text-[#16a34a]" />
-              Designed to make your decision-making process simpler and more structured.
-            </p>
           </div>
 
           {/* Right: comparison preview */}
@@ -327,16 +323,6 @@ export function Home() {
                 ))}
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#f4eefb] pt-3">
-                <span className="flex items-center gap-1.5 text-[9px] text-muted">
-                  <Lightbulb className="h-3 w-3 text-primary" />
-                  AI Trade-off explanation ready
-                </span>
-                <button className="flex items-center gap-1 text-[9px] font-bold text-primary hover:text-primary-deep">
-                  Simulate Weights
-                  <span aria-hidden="true">↳</span>
-                </button>
-              </div>
             </div>
           </div>
         </div>
@@ -763,10 +749,6 @@ export function Home() {
               ))}
             </div>
 
-            <p className="mt-5 border-t border-[#f5effc] pt-3 text-center text-[8.5px] text-muted/60">
-              Illustrative interface model demonstrating the Simple Additive Weighting (SAW)
-              methodology with normalized criteria matrix.
-            </p>
           </div>
         </div>
       </section>

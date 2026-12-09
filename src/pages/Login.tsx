@@ -3,7 +3,6 @@ import { ArrowRight, Download, LockKeyhole, ShieldCheck, Smartphone } from 'luci
 import { Navbar } from '@/components/navbar/Navbar'
 import { Footer } from '@/components/footer/Footer'
 import chobbyChecklist from '@/assets/chobby-checklist.webp'
-import chobbyCurious from '@/assets/chobby-curious.webp'
 import { APK_URL } from '@/lib/links'
 
 export function Login() {
@@ -55,9 +54,6 @@ export function Login() {
                 Continue as Admin
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
-              <p className="mt-3 text-center text-[9px] text-muted/70">
-                You need an admin account to enter.
-              </p>
             </div>
 
             {/* App user */}
@@ -103,26 +99,6 @@ export function Login() {
             </div>
           </div>
 
-          <div className="mt-6 flex items-start gap-3 rounded-2xl border border-line bg-white/70 px-4 py-3">
-            <img
-              src={chobbyCurious}
-              alt=""
-              className="h-9 w-9 shrink-0 rounded-full bg-[#f3ecfe] object-contain"
-            />
-            <p className="text-[10.5px] leading-[1.75] text-muted">
-              <span className="font-semibold text-ink">Why this split?</span> The website manages the
-              product. Decisions belong to the mobile experience, so the website sends users to the
-              app instead of showing a login box they cannot use.
-            </p>
-          </div>
-
-          <p className="mt-6 text-center text-[10.5px] text-muted">
-            Just want to try it?{' '}
-            <Link to="/explore" className="font-semibold text-primary hover:underline">
-              Open Try MyChoice
-            </Link>{' '}
-            — no account needed.
-          </p>
         </div>
       </section>
 

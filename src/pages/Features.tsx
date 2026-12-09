@@ -11,8 +11,6 @@ import {
   BatteryCharging,
   CheckCircle2,
   Info,
-  Lock,
-  RefreshCw,
   ArrowUp,
   ArrowDown,
   Minus,
@@ -800,10 +798,6 @@ export function Features() {
                   ))}
                 </div>
 
-                <p className="mt-3 flex items-center gap-1.5 text-[9px] text-muted/80">
-                  <Lock className="h-2.5 w-2.5" />
-                  Original setup securely preserved in memory.
-                </p>
               </div>
 
               {/* Simulated */}
@@ -855,10 +849,6 @@ export function Features() {
                   })}
                 </div>
 
-                <p className="mt-3 flex items-center gap-1.5 text-[9px] text-muted/80">
-                  <RefreshCw className="h-2.5 w-2.5" />
-                  Rankings recalculate instantly without altering saved states.
-                </p>
               </div>
             </div>
           </div>
@@ -956,9 +946,6 @@ export function Features() {
                     Get Started for Free
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
-                  <span className="text-[9.5px] text-white/70">
-                    No credit card required · Free instant setup
-                  </span>
                 </div>
               </div>
 
