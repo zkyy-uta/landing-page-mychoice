@@ -9,9 +9,9 @@ import {
   Compass,
   Eye,
   LayoutGrid,
+  Lightbulb,
   Minus,
   SlidersHorizontal,
-  Sparkles,
   Target,
   Info,
   Keyboard,
@@ -43,7 +43,7 @@ const steps = [
   {
     number: '02',
     label: 'Step 02 · AI Criteria',
-    icon: Sparkles,
+    icon: Lightbulb,
     title: 'Let AI Help You Identify What Matters',
     desc: 'Chobby scans your category and generates essential criteria. You retain full control to add, edit, or prune.',
     preview: (
@@ -284,7 +284,7 @@ export function HowItWorks() {
           <div className="mt-10 grid grid-cols-1 items-center gap-12 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f1e7ff] px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
-                <Sparkles className="h-3 w-3" />
+                <Compass className="h-3 w-3" />
                 How It Works
               </span>
               <h1 className="mt-5 max-w-[520px] text-[34px] font-extrabold leading-[1.12] tracking-[-0.035em] text-ink md:text-[46px]">
@@ -397,7 +397,7 @@ export function HowItWorks() {
             <div className="flex flex-wrap items-start justify-between gap-3 px-1">
               <div>
                 <p className="flex items-center gap-1.5 text-[8.5px] font-bold uppercase tracking-[0.16em] text-primary">
-                  <Sparkles className="h-2.5 w-2.5" />
+                  <Compass className="h-2.5 w-2.5" />
                   Realistic Walkthrough
                 </p>
                 <h2 className="mt-2 text-[20px] font-extrabold tracking-[-0.02em] text-ink md:text-[24px]">

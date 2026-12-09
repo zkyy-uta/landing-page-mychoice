@@ -4,7 +4,7 @@ export const PUBLIC_PAGES = [
   { path: '/', heading: /Better Decisions/i },
   { path: '/features', heading: /Everything You Need/i },
   { path: '/how-it-works', heading: /From Confusion to Confidence/i },
-  { path: '/explore', heading: /Try a Real Decision/i },
+  { path: '/explore', heading: /Category & Subcategory/i },
   { path: '/about', heading: /Making Every Choice/i },
   { path: '/login', heading: /Choose How You Want to Sign In/i },
   { path: '/faq', heading: /How Can We Help You/i },

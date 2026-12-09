@@ -12,7 +12,6 @@ import {
   Sigma,
   SlidersHorizontal,
   Smile,
-  Sparkles,
   Target,
 } from 'lucide-react'
 import { Navbar } from '@/components/navbar/Navbar'
@@ -64,7 +63,7 @@ const mission = [
 /* ─── Methodology ────────────────────────────────────────────── */
 const foundations = [
   {
-    icon: Sparkles,
+    icon: Lightbulb,
     label: 'Foundation 01',
     title: 'AI Assistance',
     desc: 'Helping users identify relevant decision criteria. Our model parses your situation to expose blind spots and hidden trade-offs.',
@@ -465,7 +464,7 @@ export function About() {
             <div className="relative grid items-center gap-7 md:grid-cols-[1fr_auto]">
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[8.5px] font-bold uppercase tracking-[0.14em] text-white">
-                  <Sparkles className="h-2.5 w-2.5" />
+                  <Compass className="h-2.5 w-2.5" />
                   Start Deciding Smarter
                 </span>
                 <h2 className="mt-3 max-w-[520px] text-[24px] font-extrabold leading-[1.18] tracking-[-0.03em] text-white md:text-[31px]">

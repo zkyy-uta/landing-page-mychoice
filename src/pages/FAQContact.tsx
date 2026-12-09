@@ -5,14 +5,15 @@ import {
   ChevronDown,
   ChevronRight,
   Clock,
+  Compass,
   CreditCard,
   Info,
   LayoutList,
+  Lightbulb,
   Mail,
   Search,
   Send,
   SlidersHorizontal,
-  Sparkles,
   Zap,
 } from 'lucide-react'
 import { Navbar } from '@/components/navbar/Navbar'
@@ -41,7 +42,7 @@ const sections: {
     title: 'AI Assistance',
     nav: 'AI Assistant',
     desc: 'How our algorithms guide and expand your thinking',
-    icon: Sparkles,
+    icon: Lightbulb,
   },
   {
     id: 'saw',
@@ -535,7 +536,7 @@ export function FAQContact() {
             <div className="relative grid items-center gap-7 md:grid-cols-[1fr_auto]">
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[8.5px] font-bold uppercase tracking-[0.14em] text-white">
-                  <Sparkles className="h-2.5 w-2.5" />
+                  <Compass className="h-2.5 w-2.5" />
                   Start Deciding with Confidence
                 </span>
                 <h2 className="mt-3 max-w-[420px] text-[26px] font-extrabold leading-[1.16] tracking-[-0.03em] text-white md:text-[33px]">

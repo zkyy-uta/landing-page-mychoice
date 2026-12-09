@@ -10,7 +10,7 @@ test('navbar routes between public pages', async ({ page }) => {
 
   await page.getByRole('banner').getByRole('link', { name: 'Explore', exact: true }).click()
   await expect(page).toHaveURL(/\/explore$/)
-  await expect(page.getByRole('heading', { level: 1 }).first()).toContainText(/Try a Real Decision/i)
+  await expect(page.getByRole('heading', { level: 1 }).first()).toContainText(/Category & Subcategory/i)
 
   await page.getByRole('banner').getByRole('link', { name: 'FAQ', exact: true }).click()
   await expect(page).toHaveURL(/\/faq$/)
@@ -40,5 +40,5 @@ test('responsive web: the hamburger menu opens and navigates on a narrow viewpor
   await exploreLink.click()
 
   await expect(page).toHaveURL(/\/explore$/)
-  await expect(page.getByRole('heading', { level: 1 }).first()).toContainText(/Try a Real Decision/i)
+  await expect(page.getByRole('heading', { level: 1 }).first()).toContainText(/Category & Subcategory/i)
 })

@@ -12,7 +12,7 @@ import { trackPageErrors } from './support/app'
 const PAGES = [
   { path: '/', heading: /Better Decisions/i },
   { path: '/faq', heading: /How Can We Help You/i },
-  { path: '/explore', heading: /Try a Real Decision/i },
+  { path: '/explore', heading: /Category & Subcategory/i },
   { path: '/login', heading: /Choose How You Want to Sign In/i },
   { path: '/admin/login', heading: /One console for every decision/i },
 ] as const

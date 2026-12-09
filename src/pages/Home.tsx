@@ -9,10 +9,10 @@ import {
   Info,
   Laptop,
   LayoutGrid,
+  Lightbulb,
   RefreshCw,
   Search,
   SlidersHorizontal,
-  Sparkles,
   Trophy,
 } from 'lucide-react'
 import { Navbar } from '@/components/navbar/Navbar'
@@ -108,7 +108,7 @@ const assistantTiles = [
 
 const features = [
   {
-    icon: Sparkles,
+    icon: Lightbulb,
     title: 'AI Criteria Suggestions',
     desc: 'Get AI-assisted criteria recommendations based on your decision category and personal needs.',
   },
@@ -211,7 +211,7 @@ export function Home() {
           {/* Left copy */}
           <div className="max-w-[440px]">
             <span className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.13em] text-primary">
-              <Sparkles className="h-3 w-3" />
+              <Compass className="h-3 w-3" />
               AI-Powered Decision Support
             </span>
 
@@ -329,7 +329,7 @@ export function Home() {
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#f4eefb] pt-3">
                 <span className="flex items-center gap-1.5 text-[9px] text-muted">
-                  <Sparkles className="h-3 w-3 text-primary" />
+                  <Lightbulb className="h-3 w-3 text-primary" />
                   AI Trade-off explanation ready
                 </span>
                 <button className="flex items-center gap-1 text-[9px] font-bold text-primary hover:text-primary-deep">
@@ -417,7 +417,7 @@ export function Home() {
 
             <div className="mt-5 flex items-center justify-between">
               <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-ink">
-                <Sparkles className="h-3.5 w-3.5 text-primary" />
+                <Lightbulb className="h-3.5 w-3.5 text-primary" />
                 AI Suggested Criteria
               </span>
               <span className="rounded-full bg-primary-soft px-2 py-1 text-[8.5px] font-semibold text-primary">

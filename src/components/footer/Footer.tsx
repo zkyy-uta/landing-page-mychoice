@@ -77,14 +77,7 @@ export function Footer() {
                   Try MyChoice
                 </Link>
               </li>
-              <li>
-                <Link
-                  to="/login"
-                  className="text-[11px] text-muted transition-colors hover:text-primary"
-                >
-                  Sign in
-                </Link>
-              </li>
+
             </ul>
           </div>
 

@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import {
-  Sparkles,
   ArrowRight,
   ChevronDown,
   ChevronRight,
@@ -18,8 +17,10 @@ import {
   ArrowDown,
   Minus,
   CalendarDays,
-  Layers,
+  Compass,
   Crown,
+  Layers,
+  Lightbulb,
   MonitorPlay,
   SlidersHorizontal,
   Scale,
@@ -258,7 +259,7 @@ export function Features() {
 
           <div className="mt-12 text-center">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f1e7ff] px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
-              <Sparkles className="h-3 w-3" />
+              <Compass className="h-3 w-3" />
               Powerful Features
             </span>
             <h1 className="mx-auto mt-5 max-w-[760px] text-[30px] font-extrabold leading-[1.16] tracking-[-0.03em] text-ink md:text-[42px]">
@@ -396,11 +397,11 @@ export function Features() {
           <div className="rounded-3xl border border-line bg-[#fbf8ff] p-5 shadow-[0_26px_70px_-45px_rgba(76,29,149,0.5)] md:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-[13px] font-bold text-ink">
-                <Sparkles className="h-3.5 w-3.5 text-primary" />
+                <Lightbulb className="h-3.5 w-3.5 text-primary" />
                 Create Your Decision
               </div>
               <span className="flex items-center gap-1 rounded-full bg-[#f3ecfe] px-2.5 py-1 text-[9px] font-semibold text-primary">
-                <Sparkles className="h-2.5 w-2.5" />
+                <Lightbulb className="h-2.5 w-2.5" />
                 AI Assistant
               </span>
             </div>
@@ -420,7 +421,7 @@ export function Features() {
 
             <div className="mt-4 flex items-center justify-between">
               <span className="flex items-center gap-1.5 text-[11.5px] font-semibold text-ink">
-                <Sparkles className="h-3 w-3 text-primary" />
+                <Lightbulb className="h-3 w-3 text-primary" />
                 AI Suggested Criteria
               </span>
               <span className="text-[9.5px] text-muted">5 recommended</span>
