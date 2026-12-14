@@ -17,6 +17,7 @@ import { AdminCatalogue } from '@/admin/pages/AdminCatalogue'
 import { AdminReports } from '@/admin/pages/AdminReports'
 import { AdminNotifications } from '@/admin/pages/AdminNotifications'
 import { AdminSettings } from '@/admin/pages/AdminSettings'
+import { usePageMotion } from '@/hooks/usePageMotion'
 
 /** Every navigation starts at the top of the new page instead of keeping the previous scroll. */
 function ScrollToTop() {
@@ -27,6 +28,13 @@ function ScrollToTop() {
     document.body.scrollTop = 0
   }, [pathname])
 
+  return null
+}
+
+/** Applies the GSAP scroll motion again for each new page. */
+function RouteMotion() {
+  const { pathname } = useLocation()
+  usePageMotion(pathname)
   return null
 }
 
@@ -41,6 +49,7 @@ function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <RouteMotion />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/explore" element={<Explore />} />
