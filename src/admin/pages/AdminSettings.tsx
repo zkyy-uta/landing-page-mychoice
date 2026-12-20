@@ -3,7 +3,12 @@ import { AlertTriangle, Database, Download, RotateCcw, Save, Server, Settings2, 
 import { fetchSettings, saveSettings } from '../api'
 import { downloadFile, formatDate } from '../format'
 import { useAsyncData } from '../useAsync'
-import { DEFAULT_ENGINE_SETTINGS, type EngineSettings } from '../types'
+import {
+  DECIMAL_PRECISIONS,
+  DEFAULT_ENGINE_SETTINGS,
+  NORMALIZATION_METHOD,
+  type EngineSettings,
+} from '../types'
 import { Badge, Button, Card, ErrorNote, LoadingRow, PageHeader, Select, Toggle } from '../ui'
 
 const tabs = [
@@ -14,14 +19,6 @@ const tabs = [
 ] as const
 
 type TabKey = (typeof tabs)[number]['key']
-
-const NORMALIZATION_METHODS = [
-  'Linear Max-Min (Standard SAW)',
-  'Linear Sum (Proportional SAW)',
-  'Vector Normalization (SAW)',
-]
-
-const PRECISIONS = ['2 Decimal Places (0.00)', '3 Decimal Places (0.000)', '4 Decimal Places (0.0000)']
 
 const SESSION_TIMEOUTS = ['1 hour', '4 hours', '12 hours', '24 hours']
 
@@ -200,33 +197,34 @@ export function AdminSettings() {
                 </div>
 
                 <div className="mt-4 grid gap-3.5 sm:grid-cols-2">
-                  <label className="block">
+                  <div>
                     <span className="mb-1.5 block text-[11px] font-semibold text-[#5c5368]">
-                      Default normalization method
+                      Normalization method
                     </span>
-                    <Select
-                      value={settings.normalization_method}
-                      onChange={(event) => update({ normalization_method: event.target.value })}
-                    >
-                      {NORMALIZATION_METHODS.map((method) => (
-                        <option key={method} value={method}>
-                          {method}
-                        </option>
-                      ))}
-                    </Select>
-                  </label>
+                    <div className="flex h-10 items-center rounded-[10px] border border-[#ece4f8] bg-[#faf7ff] px-3 text-[12px] font-medium text-[#2b2138]">
+                      {NORMALIZATION_METHOD}
+                    </div>
+                    <span className="mt-1 block text-[10.5px] text-[#9a90ac]">
+                      Fixed — MyChoice only uses the linear max-min method.
+                    </span>
+                  </div>
                   <label className="block">
                     <span className="mb-1.5 block text-[11px] font-semibold text-[#5c5368]">Decimal precision</span>
                     <Select
                       value={settings.decimal_precision}
                       onChange={(event) => update({ decimal_precision: event.target.value })}
                     >
-                      {PRECISIONS.map((precision) => (
+                      {DECIMAL_PRECISIONS.map((precision) => (
                         <option key={precision} value={precision}>
                           {precision}
                         </option>
                       ))}
                     </Select>
+                    <span className="mt-1 block text-[10.5px] text-[#9a90ac]">
+                      Rounding precision for SAW scores. This console only stores the choice in{' '}
+                      <code>admin_settings.engine.decimal_precision</code>; the calculation runs outside
+                      this website.
+                    </span>
                   </label>
                 </div>
               </Card>

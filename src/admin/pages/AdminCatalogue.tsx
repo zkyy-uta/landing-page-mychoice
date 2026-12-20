@@ -191,6 +191,80 @@ function similarNames(a: string, b: string): boolean {
   return editDistance(a, b) <= 2
 }
 
+function JenisKriteriaBadge({ jenis }: { jenis: AttributeType }) {
+  return (
+    <Badge tone={jenis === 'benefit' ? 'green' : 'rose'}>
+      {jenis === 'benefit' ? '↑ Benefit' : '↓ Cost'}
+    </Badge>
+  )
+}
+
+function AtributBadge({ atribut }: { atribut: KatalogAtribut | null }) {
+  const count = Object.keys(atribut ?? {}).length
+  return <Badge tone={count > 0 ? 'violet' : 'amber'}>{count} attributes</Badge>
+}
+
+function RowActions({
+  name,
+  onEdit,
+  onDelete,
+}: {
+  name: string
+  onEdit: () => void
+  onDelete: () => void
+}) {
+  return (
+    <div className="flex shrink-0 items-center justify-end gap-1">
+      <IconButton label={`Edit ${name}`} onClick={onEdit}>
+        <Pencil className="h-3.5 w-3.5" />
+      </IconButton>
+      <IconButton
+        label={`Delete ${name}`}
+        onClick={onDelete}
+        className="hover:bg-[#fdeef0] hover:text-[#c02a3c]"
+      >
+        <Trash2 className="h-3.5 w-3.5" />
+      </IconButton>
+    </div>
+  )
+}
+
+function IconTile({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#f4edfe] text-[#6b28d9]">
+      {children}
+    </span>
+  )
+}
+
+function KriteriaName({ row }: { row: Kriteria }) {
+  return (
+    <div className="flex min-w-0 flex-1 items-center gap-2">
+      <IconTile>
+        <ListChecks className="h-3.5 w-3.5" />
+      </IconTile>
+      <p className="truncate text-[12.5px] font-semibold text-[#2b2138]">{row.nama_kriteria}</p>
+    </div>
+  )
+}
+
+function PilihanName({ row }: { row: PilihanKatalog }) {
+  return (
+    <div className="flex min-w-0 flex-1 items-center gap-2">
+      <IconTile>
+        <Database className="h-3.5 w-3.5" />
+      </IconTile>
+      <div className="min-w-0">
+        <p className="truncate text-[12.5px] font-semibold text-[#2b2138]">{row.nama_pilihan}</p>
+        <p className="text-[10px] text-[#a39aae]">
+          {row.mata_uang ?? 'IDR'}
+          {row.rating !== null ? ` · ${row.rating}★` : ''}
+        </p>
+      </div>
+    </div>
+  )
+}
+
 export function AdminCatalogue() {
   const [kategoriId, setKategoriId] = useState<number | null>(null)
   const [subId, setSubId] = useState<number | null>(null)
@@ -372,6 +446,22 @@ export function AdminCatalogue() {
     }),
     [kategori, subKategori, kriteria, pilihan]
   )
+
+  function editKriteria(row: Kriteria) {
+    setModalError(null)
+    setKriteriaDraft({
+      id_kriteria: row.id_kriteria,
+      nama_kriteria: row.nama_kriteria,
+      jenis_kriteria: row.jenis_kriteria,
+      satuan: row.satuan ?? '',
+      atribut_key: row.atribut_key,
+    })
+  }
+
+  function editPilihan(row: PilihanKatalog) {
+    setModalError(null)
+    setPilihanDraft(toPilihanDraft(row))
+  }
 
   function openSuggestion(group: SuggestionGroup) {
     if (!activeSub) return
@@ -902,7 +992,33 @@ export function AdminCatalogue() {
                     engine should compare.
                   </EmptyRow>
                 ) : (
-                  <div className="overflow-x-auto">
+                  <>
+                  {/* Mobile: stacked cards instead of a wide table */}
+                  <div className="divide-y divide-[#f5f0fb] md:hidden">
+                    {subKriteria.map((row) => (
+                      <div key={row.id_kriteria} className="px-4 py-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <KriteriaName row={row} />
+                            <code className="ml-10 mt-1 block truncate rounded-[6px] bg-[#faf7ff] px-1.5 py-0.5 text-[10.5px] text-[#6b28d9]">
+                              {row.atribut_key}
+                            </code>
+                          </div>
+                          <RowActions
+                            name={row.nama_kriteria}
+                            onEdit={() => editKriteria(row)}
+                            onDelete={() => void removeKriteria(row)}
+                          />
+                        </div>
+                        <div className="mt-2 flex flex-wrap items-center gap-2 pl-10">
+                          <JenisKriteriaBadge jenis={row.jenis_kriteria} />
+                          <span className="text-[11px] text-[#79708a]">{row.satuan || '—'}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="hidden overflow-x-auto md:block">
                     <table className="w-full min-w-[720px] border-collapse">
                       <thead>
                         <tr className="bg-[#faf7ff] text-left text-[9.5px] font-bold uppercase tracking-[0.13em] text-[#a99fbb]">
@@ -917,14 +1033,7 @@ export function AdminCatalogue() {
                         {subKriteria.map((row) => (
                           <tr key={row.id_kriteria} className="border-t border-[#f5f0fb]">
                             <td className="px-5 py-3">
-                              <div className="flex items-center gap-2">
-                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#f4edfe] text-[#6b28d9]">
-                                  <ListChecks className="h-3.5 w-3.5" />
-                                </span>
-                                <p className="text-[12.5px] font-semibold text-[#2b2138]">
-                                  {row.nama_kriteria}
-                                </p>
-                              </div>
+                              <KriteriaName row={row} />
                             </td>
                             <td className="px-3 py-3">
                               <code className="rounded-[6px] bg-[#faf7ff] px-1.5 py-0.5 text-[11px] text-[#6b28d9]">
@@ -932,48 +1041,28 @@ export function AdminCatalogue() {
                               </code>
                             </td>
                             <td className="px-3 py-3">
-                              <Badge tone={row.jenis_kriteria === 'benefit' ? 'green' : 'rose'}>
-                                {row.jenis_kriteria === 'benefit' ? '↑ Benefit' : '↓ Cost'}
-                              </Badge>
+                              <JenisKriteriaBadge jenis={row.jenis_kriteria} />
                             </td>
                             <td className="px-3 py-3 text-[11.5px] text-[#79708a]">
                               {row.satuan || '—'}
                             </td>
                             <td className="px-5 py-3">
-                              <div className="flex items-center justify-end gap-1">
-                                <IconButton
-                                  label={`Edit ${row.nama_kriteria}`}
-                                  onClick={() => {
-                                    setModalError(null)
-                                    setKriteriaDraft({
-                                      id_kriteria: row.id_kriteria,
-                                      nama_kriteria: row.nama_kriteria,
-                                      jenis_kriteria: row.jenis_kriteria,
-                                      satuan: row.satuan ?? '',
-                                      atribut_key: row.atribut_key,
-                                    })
-                                  }}
-                                >
-                                  <Pencil className="h-3.5 w-3.5" />
-                                </IconButton>
-                                <IconButton
-                                  label={`Delete ${row.nama_kriteria}`}
-                                  onClick={() => void removeKriteria(row)}
-                                  className="hover:bg-[#fdeef0] hover:text-[#c02a3c]"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                </IconButton>
-                              </div>
+                              <RowActions
+                                name={row.nama_kriteria}
+                                onEdit={() => editKriteria(row)}
+                                onDelete={() => void removeKriteria(row)}
+                              />
                             </td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
                   </div>
+                  </>
                 )
               ) : (
                 <>
-                  <div className="flex flex-col gap-2 px-5 py-3 sm:flex-row sm:items-center">
+                  <div className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:px-5">
                     <div className="relative flex-1">
                       <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#a99fbb]" />
                       <TextInput
@@ -1000,7 +1089,34 @@ export function AdminCatalogue() {
                     </EmptyRow>
                   ) : (
                     <>
-                      <div className="overflow-x-auto">
+                      {/* Mobile: stacked cards instead of a wide table */}
+                      <div className="divide-y divide-[#f5f0fb] md:hidden">
+                        {shownPilihan.map((row) => (
+                          <div key={row.id_pilihan_katalog} className="px-4 py-3">
+                            <div className="flex items-start justify-between gap-2">
+                              <PilihanName row={row} />
+                              <RowActions
+                                name={row.nama_pilihan}
+                                onEdit={() => editPilihan(row)}
+                                onDelete={() => void removePilihan(row)}
+                              />
+                            </div>
+                            <div className="mt-2 flex flex-wrap items-center gap-2 pl-10">
+                              <span className="text-[11.5px] text-[#79708a]">
+                                {formatCurrency(row.harga)}
+                              </span>
+                              <AtributBadge atribut={row.atribut} />
+                            </div>
+                            {row.spesifikasi ? (
+                              <p className="mt-1.5 pl-10 text-[11px] leading-relaxed text-[#9a90ac]">
+                                {row.spesifikasi}
+                              </p>
+                            ) : null}
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="hidden overflow-x-auto md:block">
                         <table className="w-full min-w-[820px] border-collapse">
                           <thead>
                             <tr className="bg-[#faf7ff] text-left text-[9.5px] font-bold uppercase tracking-[0.13em] text-[#a99fbb]">
@@ -1012,66 +1128,35 @@ export function AdminCatalogue() {
                             </tr>
                           </thead>
                           <tbody>
-                            {shownPilihan.map((row) => {
-                              const atributCount = Object.keys(row.atribut ?? {}).length
-                              return (
-                                <tr key={row.id_pilihan_katalog} className="border-t border-[#f5f0fb] hover:bg-[#fdfbff]">
-                                  <td className="px-5 py-3">
-                                    <div className="flex items-center gap-2">
-                                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#f4edfe] text-[#6b28d9]">
-                                        <Database className="h-3.5 w-3.5" />
-                                      </span>
-                                      <div className="min-w-0">
-                                        <p className="text-[12.5px] font-semibold text-[#2b2138]">
-                                          {row.nama_pilihan}
-                                        </p>
-                                        <p className="text-[10px] text-[#a39aae]">
-                                          {row.mata_uang ?? 'IDR'}
-                                          {row.rating !== null ? ` · ${row.rating}★` : ''}
-                                        </p>
-                                      </div>
-                                    </div>
-                                  </td>
-                                  <td className="px-3 py-3 text-[11.5px] text-[#79708a]">
-                                    {formatCurrency(row.harga)}
-                                  </td>
-                                  <td className="px-3 py-3">
-                                    <Badge tone={atributCount > 0 ? 'violet' : 'amber'}>
-                                      {atributCount} attributes
-                                    </Badge>
-                                  </td>
-                                  <td className="px-3 py-3">
-                                    <p className="max-w-[320px] truncate text-[11px] text-[#9a90ac]">
-                                      {row.spesifikasi ?? '—'}
-                                    </p>
-                                  </td>
-                                  <td className="px-5 py-3">
-                                    <div className="flex items-center justify-end gap-1">
-                                      <IconButton
-                                        label={`Edit ${row.nama_pilihan}`}
-                                        onClick={() => {
-                                          setModalError(null)
-                                          setPilihanDraft(toPilihanDraft(row))
-                                        }}
-                                      >
-                                        <Pencil className="h-3.5 w-3.5" />
-                                      </IconButton>
-                                      <IconButton
-                                        label={`Delete ${row.nama_pilihan}`}
-                                        onClick={() => void removePilihan(row)}
-                                        className="hover:bg-[#fdeef0] hover:text-[#c02a3c]"
-                                      >
-                                        <Trash2 className="h-3.5 w-3.5" />
-                                      </IconButton>
-                                    </div>
-                                  </td>
-                                </tr>
-                              )
-                            })}
+                            {shownPilihan.map((row) => (
+                              <tr key={row.id_pilihan_katalog} className="border-t border-[#f5f0fb] hover:bg-[#fdfbff]">
+                                <td className="px-5 py-3">
+                                  <PilihanName row={row} />
+                                </td>
+                                <td className="px-3 py-3 text-[11.5px] text-[#79708a]">
+                                  {formatCurrency(row.harga)}
+                                </td>
+                                <td className="px-3 py-3">
+                                  <AtributBadge atribut={row.atribut} />
+                                </td>
+                                <td className="px-3 py-3">
+                                  <p className="max-w-[320px] truncate text-[11px] text-[#9a90ac]">
+                                    {row.spesifikasi ?? '—'}
+                                  </p>
+                                </td>
+                                <td className="px-5 py-3">
+                                  <RowActions
+                                    name={row.nama_pilihan}
+                                    onEdit={() => editPilihan(row)}
+                                    onDelete={() => void removePilihan(row)}
+                                  />
+                                </td>
+                              </tr>
+                            ))}
                           </tbody>
                         </table>
                       </div>
-                      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#f5f0fb] px-5 py-3">
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#f5f0fb] px-4 py-3 sm:px-5">
                         <p className="text-[10.5px] text-[#9a90ac]">
                           Showing {shownPilihan.length} of {filteredPilihan.length} options
                         </p>

@@ -37,7 +37,7 @@ export function PageHeader({
         </h1>
         <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-[#79708a]">{description}</p>
       </div>
-      {actions ? <div className="flex shrink-0 items-center gap-2.5">{actions}</div> : null}
+      {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2.5">{actions}</div> : null}
     </div>
   )
 }

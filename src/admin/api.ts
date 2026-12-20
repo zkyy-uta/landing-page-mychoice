@@ -16,7 +16,7 @@ import type {
   UserRole,
   UserStatus,
 } from './types'
-import { DEFAULT_ENGINE_SETTINGS } from './types'
+import { DECIMAL_PRECISIONS, DEFAULT_ENGINE_SETTINGS, NORMALIZATION_METHOD } from './types'
 
 function db() {
   const client = getSupabase()
@@ -464,13 +464,29 @@ export async function updateReview(
 export async function fetchSettings(): Promise<EngineSettings> {
   const { data, error } = await db().from('admin_settings').select('engine').eq('id', 1).maybeSingle()
   if (error) fail('Could not load system settings', error.message)
-  return { ...DEFAULT_ENGINE_SETTINGS, ...((data?.engine as Partial<EngineSettings> | null) ?? {}) }
+  const stored = { ...DEFAULT_ENGINE_SETTINGS, ...((data?.engine as Partial<EngineSettings> | null) ?? {}) }
+  // Normalize old rows: MyChoice only supports Linear Max-Min, and the precision
+  // must be one of the values the console offers.
+  return {
+    ...stored,
+    normalization_method: NORMALIZATION_METHOD,
+    decimal_precision: (DECIMAL_PRECISIONS as readonly string[]).includes(stored.decimal_precision)
+      ? stored.decimal_precision
+      : DEFAULT_ENGINE_SETTINGS.decimal_precision,
+  }
 }
 
 export async function saveSettings(settings: EngineSettings): Promise<void> {
+  const engine: EngineSettings = {
+    ...settings,
+    normalization_method: NORMALIZATION_METHOD,
+    decimal_precision: (DECIMAL_PRECISIONS as readonly string[]).includes(settings.decimal_precision)
+      ? settings.decimal_precision
+      : DEFAULT_ENGINE_SETTINGS.decimal_precision,
+  }
   const { error } = await db()
     .from('admin_settings')
-    .upsert({ id: 1, engine: settings, updated_at: new Date().toISOString() })
+    .upsert({ id: 1, engine, updated_at: new Date().toISOString() })
   if (error) fail('Could not save system settings', error.message)
 }
 

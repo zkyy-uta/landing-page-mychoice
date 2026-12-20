@@ -79,6 +79,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       setProfile(row)
       setEmail(userEmail)
       setDeniedEmail(null)
+      setSessionExpired(false)
       writeLastActive()
       // The timeout is an admin setting; use it when the settings row is readable.
       void fetchSettings()
@@ -102,6 +103,15 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       if (cancelled) return
       const user = data.session?.user
       if (user) {
+        // Read the configured idle timeout before judging the stored session,
+        // otherwise a reload would always fall back to the 12 hour default.
+        try {
+          const settings = await fetchSettings()
+          idleLimit.current = timeoutMs(settings.session_timeout)
+        } catch {
+          // Keep the default timeout when the settings row cannot be read.
+        }
+        if (cancelled) return
         const last = readLastActive()
         if (last && Date.now() - last > idleLimit.current) {
           await supabase.auth.signOut()
@@ -143,7 +153,6 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
         return { error: 'Supabase is not configured. Add your project URL and anon key to .env, then restart the dev server.' }
       }
       setDeniedEmail(null)
-      setSessionExpired(false)
       const { data, error } = await supabase.auth.signInWithPassword({ email: nextEmail, password })
       if (error) return { error: error.message }
 
@@ -163,6 +172,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
           return { error: 'This account is not an administrator. Ask an admin to grant the administrator role.' }
         }
       }
+      setSessionExpired(false)
       return { error: null }
     },
     [supabase]

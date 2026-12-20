@@ -5,7 +5,7 @@ import { isSupabaseConfigured } from '@/lib/supabase'
 import { useAdminAuth } from '../AdminAuth'
 import { Button, ErrorNote, Field, TextInput } from '../ui'
 
-export function AdminLogin() {
+export function AdminLogin({ from: fromOverride }: { from?: string } = {}) {
   const { profile, isAdmin, loading, deniedEmail, sessionExpired, signIn } = useAdminAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -14,7 +14,7 @@ export function AdminLogin() {
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
-  const from = (location.state as { from?: string } | null)?.from ?? '/admin'
+  const from = fromOverride ?? (location.state as { from?: string } | null)?.from ?? '/admin'
 
   if (!loading && profile && isAdmin) return <Navigate to={from} replace />
 

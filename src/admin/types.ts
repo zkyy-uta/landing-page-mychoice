@@ -111,6 +111,16 @@ export type Review = {
   created_at: string
 }
 
+/** MyChoice only uses the linear max-min normalization. */
+export const NORMALIZATION_METHOD = 'Linear Max-Min (Standard SAW)'
+
+/** Decimal precision values accepted by the SAW engine. */
+export const DECIMAL_PRECISIONS = [
+  '2 Decimal Places (0.00)',
+  '3 Decimal Places (0.000)',
+  '4 Decimal Places (0.0000)',
+] as const
+
 export type EngineSettings = {
   auto_normalize: boolean
   allow_custom_criteria: boolean
@@ -126,7 +136,7 @@ export type EngineSettings = {
 export const DEFAULT_ENGINE_SETTINGS: EngineSettings = {
   auto_normalize: true,
   allow_custom_criteria: true,
-  normalization_method: 'Linear Max-Min (Standard SAW)',
+  normalization_method: NORMALIZATION_METHOD,
   decimal_precision: '4 Decimal Places (0.0000)',
   realtime_sync: true,
   maintenance_mode: false,

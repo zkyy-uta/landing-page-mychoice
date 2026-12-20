@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAdminAuth } from './AdminAuth'
+import { AdminLogin } from './pages/AdminLogin'
 import { loadNotifications, useReadNotifications } from './notifications'
 import { useAsyncData } from './useAsync'
 
@@ -237,7 +238,7 @@ function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
 }
 
 export function RequireAdmin() {
-  const { loading, profile, isAdmin } = useAdminAuth()
+  const { loading, profile, isAdmin, sessionExpired } = useAdminAuth()
   const location = useLocation()
 
   if (loading) {
@@ -251,6 +252,15 @@ export function RequireAdmin() {
   // Only administrators may hold a session in the console; anyone else is
   // signed out by AdminAuth and sent back to the login screen.
   if (!profile || !isAdmin) {
+    // Idle timeout: cover the whole console with the login screen. The
+    // dashboard is not rendered at all, so nothing behind it stays visible.
+    if (sessionExpired) {
+      return (
+        <div className="fixed inset-0 z-[100] overflow-y-auto bg-[#fbf8fe]">
+          <AdminLogin from={`${location.pathname}${location.search}`} />
+        </div>
+      )
+    }
     return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />
   }
 
