@@ -60,6 +60,7 @@ import {
   type ExploreData,
 } from '@/lib/exploreCatalogue'
 import { APK_URL } from '@/lib/links'
+import { CountUp } from '@/components/motion/CountUp'
 
 /* ── Category & subcategory ───────────────────────────────────── */
 
@@ -896,7 +897,7 @@ export function Explore() {
 
                           <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#efe7f8]">
                             <div
-                              className="h-1.5 rounded-full bg-primary"
+                              className="h-1.5 origin-left rounded-full bg-primary motion-safe:animate-grow-x"
                               style={{ width: `${(weights[item.id] ?? 0) * 2}%` }}
                             />
                           </div>
@@ -942,7 +943,7 @@ export function Explore() {
                     </div>
 
                     {/* Winner */}
-                    <div className="mt-3 rounded-2xl border border-[#d9c6fb] bg-gradient-to-br from-[#faf6ff] via-white to-[#fdfaff] p-4">
+                    <div className="mt-3 rounded-2xl border border-[#d9c6fb] bg-gradient-to-br from-[#faf6ff] via-white to-[#fdfaff] p-4 motion-safe:animate-pop-in">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="flex items-center gap-2">
                           <span className="inline-flex items-center gap-1 rounded-full bg-[#f1e7ff] px-2.5 py-1 text-[8.5px] font-bold uppercase tracking-wide text-primary">
@@ -974,7 +975,7 @@ export function Explore() {
                           <p className="text-[8.5px] font-semibold uppercase tracking-wide text-muted">SAW Score</p>
                           <div className="mt-1 flex items-center gap-2">
                             <p className="text-[30px] font-extrabold leading-none tracking-[-0.03em] text-primary">
-                              {winner.score.toFixed(3)}
+                              <CountUp value={winner.score} decimals={3} className="tabular-nums" />
                             </p>
                             <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#c4a9f7] text-[8px] font-bold text-primary">
                               {Math.round(winner.score * 100)}
@@ -1009,7 +1010,11 @@ export function Explore() {
 
                       <ol className="mt-2.5 space-y-2">
                         {ranking.map((item, index) => (
-                          <li key={item.name} className="rounded-xl border border-line bg-white px-3.5 py-2.5">
+                          <li
+                            key={item.name}
+                            className="rounded-xl border border-line bg-white px-3.5 py-2.5 motion-safe:animate-pop-in"
+                            style={{ animationDelay: `${index * 90}ms` }}
+                          >
                             <div className="flex items-center gap-2.5">
                               <span
                                 className={cn(
@@ -1036,15 +1041,21 @@ export function Explore() {
                                       ).toFixed(1)}%) vs Rank 1`}
                                 </p>
                               </div>
-                              <span className="text-[13px] font-bold text-primary">
-                                {item.score.toFixed(3)}
+                              <span className="text-[13px] font-bold tabular-nums text-primary">
+                                <CountUp value={item.score} decimals={3} delay={index * 90} />
                                 <span className="text-[8.5px] font-medium text-muted"> /1.000</span>
                               </span>
                             </div>
                             <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#f1ebfa]">
                               <div
-                                className={cn('h-1.5 rounded-full', index === 0 ? 'bg-primary' : 'bg-[#b18cf0]')}
-                                style={{ width: `${item.score * 100}%` }}
+                                className={cn(
+                                  'h-1.5 origin-left rounded-full motion-safe:animate-grow-x',
+                                  index === 0 ? 'bg-primary' : 'bg-[#b18cf0]'
+                                )}
+                                style={{
+                                  width: `${item.score * 100}%`,
+                                  animationDelay: `${index * 90 + 120}ms`,
+                                }}
                               />
                             </div>
                           </li>

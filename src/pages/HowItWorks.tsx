@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -20,6 +20,7 @@ import { Navbar } from '@/components/navbar/Navbar'
 import { Footer } from '@/components/footer/Footer'
 import chobbyMascot from '@/assets/chobby-mascot.png'
 import { cn } from '@/lib/utils'
+import { CountUp } from '@/components/motion/CountUp'
 
 /* ─── Methodology cards ──────────────────────────────────────── */
 const steps = [
@@ -264,7 +265,44 @@ const stages: Stage[] = [
 
 export function HowItWorks() {
   const [activeStage, setActiveStage] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const walkthroughRef = useRef<HTMLDivElement>(null)
   const stage = stages[activeStage]
+
+  // Play the example stages in order while the walkthrough is on screen.
+  // Hovering or focusing the panel pauses the tour; reduced-motion turns it off.
+  useEffect(() => {
+    if (paused) return
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const node = walkthroughRef.current
+    if (!node) return
+    let timer = 0
+    const stop = () => {
+      if (timer) {
+        window.clearInterval(timer)
+        timer = 0
+      }
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          stop()
+          timer = window.setInterval(
+            () => setActiveStage((previous) => (previous + 1) % stages.length),
+            4600
+          )
+        } else {
+          stop()
+        }
+      },
+      { threshold: 0.35 }
+    )
+    observer.observe(node)
+    return () => {
+      stop()
+      observer.disconnect()
+    }
+  }, [paused])
 
   return (
     <div className="bg-white">
@@ -298,14 +336,14 @@ export function HowItWorks() {
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <Link
                   to="/explore"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2.5 text-[11.5px] font-semibold text-white shadow-[0_14px_30px_-14px_rgba(124,58,237,0.85)] transition-colors hover:bg-primary-deep"
+                  className="btn-interactive group inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2.5 text-[11.5px] font-semibold text-white shadow-[0_14px_30px_-14px_rgba(118,82,203,0.85)] hover:bg-primary-deep"
                 >
                   Start Your First Decision
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                 </Link>
                 <a
                   href="#walkthrough"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#efe6fb] px-4 py-2.5 text-[11.5px] font-semibold text-primary transition-colors hover:bg-[#e6d8f9]"
+                  className="btn-interactive inline-flex items-center gap-1.5 rounded-lg bg-[#efe6fb] px-4 py-2.5 text-[11.5px] font-semibold text-primary hover:bg-[#e6d8f9]"
                 >
                   <Keyboard className="h-3.5 w-3.5" />
                   See Interactive Example
@@ -316,7 +354,7 @@ export function HowItWorks() {
             {/* Mascot visual */}
             <div className="relative flex items-center justify-center">
               <div className="relative flex h-[280px] w-[280px] items-center justify-center md:h-[320px] md:w-[320px]">
-                <div className="absolute inset-0 rounded-full bg-[#f1e7ff]" />
+                <div className="absolute inset-0 rounded-full bg-[#f1e7ff] motion-safe:animate-glow-pulse" />
                 <div className="absolute inset-[18px] rounded-full bg-[#e9dcff]" />
                 <img
                   src={chobbyMascot}
@@ -325,16 +363,21 @@ export function HowItWorks() {
                 />
               </div>
 
-              <div className="absolute -right-1 top-2 rounded-xl border border-line bg-white px-3 py-2 shadow-[0_18px_40px_-28px_rgba(76,29,149,0.55)] md:right-2">
+              <div className="absolute -right-1 top-2 rounded-xl border border-line bg-white px-3 py-2 shadow-[0_18px_40px_-28px_rgba(76,29,149,0.55)] motion-safe:animate-float-sm md:right-2">
                 <p className="flex items-center gap-1 text-[8.5px] font-semibold uppercase tracking-[0.1em] text-muted">
                   <CheckCircle2 className="h-2.5 w-2.5 text-[#16a34a]" />
                   Top Match
                 </p>
-                <p className="mt-0.5 text-[15px] font-extrabold leading-none text-primary">94.6%</p>
+                <p className="mt-0.5 text-[15px] font-extrabold leading-none text-primary">
+                  <CountUp value={94.6} decimals={1} suffix="%" className="tabular-nums" />
+                </p>
                 <p className="mt-0.5 text-[8px] text-muted">MacBook Pro 14</p>
               </div>
 
-              <div className="absolute -left-1 bottom-2 rounded-xl border border-line bg-white px-3 py-2 shadow-[0_18px_40px_-28px_rgba(76,29,149,0.55)] md:left-2">
+              <div
+                className="absolute -left-1 bottom-2 rounded-xl border border-line bg-white px-3 py-2 shadow-[0_18px_40px_-28px_rgba(76,29,149,0.55)] motion-safe:animate-float-slower md:left-2"
+                style={{ animationDelay: '1.4s' }}
+              >
                 <p className="flex items-center gap-1.5 text-[8.5px] font-medium text-muted">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#22c55e]" />
                   Live Weighting
@@ -362,15 +405,19 @@ export function HowItWorks() {
             </p>
           </div>
 
-          <div className="mt-9 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mx-auto mt-7 hidden h-px w-2/3 max-w-[420px] overflow-hidden md:block" aria-hidden="true">
+            <div className="h-px w-full origin-left bg-gradient-to-r from-transparent via-primary/50 to-transparent motion-safe:animate-grow-x" />
+          </div>
+
+          <div className="mt-7 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {steps.map((step) => (
               <div
                 key={step.number}
-                className="flex flex-col rounded-2xl border border-line bg-white p-5 shadow-[0_20px_50px_-45px_rgba(76,29,149,0.55)]"
+                className="group flex flex-col rounded-2xl border border-line bg-white p-5 shadow-[0_20px_50px_-45px_rgba(76,29,149,0.55)] transition-all duration-300 hover:-translate-y-1 hover:border-primary-tint hover:shadow-[0_22px_48px_-38px_rgba(76,29,149,0.55)]"
               >
                 <div className="flex items-start justify-between">
-                  <span className="text-[15px] font-bold leading-none text-ink">{step.number}</span>
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#f6f0fe] text-primary">
+                  <span className="text-[15px] font-bold leading-none text-ink transition-colors duration-300 group-hover:text-primary">{step.number}</span>
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#f6f0fe] text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
                     <step.icon className="h-3.5 w-3.5" />
                   </span>
                 </div>
@@ -393,7 +440,14 @@ export function HowItWorks() {
       {/* ── Realistic walkthrough ──────────────────────────────── */}
       <section id="walkthrough" className="scroll-mt-24 bg-[#fbf8ff] py-16 md:py-20">
         <div className="mx-auto w-full max-w-[1180px] px-6 md:px-8">
-          <div className="rounded-3xl border border-line bg-[#f9f5ff] p-5 md:p-6">
+          <div
+            ref={walkthroughRef}
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+            onFocusCapture={() => setPaused(true)}
+            onBlurCapture={() => setPaused(false)}
+            className="rounded-3xl border border-line bg-[#f9f5ff] p-5 md:p-6"
+          >
             <div className="flex flex-wrap items-start justify-between gap-3 px-1">
               <div>
                 <p className="flex items-center gap-1.5 text-[8.5px] font-bold uppercase tracking-[0.16em] text-primary">
@@ -418,9 +472,9 @@ export function HowItWorks() {
                   type="button"
                   onClick={() => setActiveStage(index)}
                   className={cn(
-                    'flex-1 whitespace-nowrap rounded-full px-3 py-1.5 text-[10px] font-medium transition-colors',
+                    'flex-1 whitespace-nowrap rounded-full px-3 py-1.5 text-[10px] font-medium transition-all duration-300',
                     activeStage === index
-                      ? 'bg-white text-ink shadow-sm'
+                      ? 'bg-white text-primary shadow-sm'
                       : 'text-muted hover:text-ink'
                   )}
                 >
@@ -429,8 +483,22 @@ export function HowItWorks() {
               ))}
             </div>
 
+            {/* Progress rail for the active step */}
+            <div className="mt-2 h-0.5 w-full overflow-hidden rounded-full bg-[#e7dbf8]" aria-hidden="true">
+              <div
+                key={activeStage}
+                className={cn(
+                  'h-0.5 w-full origin-left rounded-full bg-primary motion-safe:animate-progress',
+                  paused && '[animation-play-state:paused]'
+                )}
+              />
+            </div>
+
             {/* Stage panel */}
-            <div className="mt-4 grid gap-5 rounded-2xl bg-[#f3ecfe] p-5 md:grid-cols-[1fr_0.95fr] md:p-6">
+            <div
+              key={activeStage}
+              className="mt-4 grid gap-5 rounded-2xl bg-[#f3ecfe] p-5 motion-safe:animate-fade-in md:grid-cols-[1fr_0.95fr] md:p-6"
+            >
               <div>
                 <p className="text-[8px] font-bold uppercase tracking-[0.16em] text-muted">
                   {stage.stage}
@@ -481,10 +549,10 @@ export function HowItWorks() {
                 </p>
                 <Link
                   to="/explore"
-                  className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2.5 text-[11px] font-bold text-primary transition-colors hover:bg-white/90"
+                  className="btn-interactive group mt-5 inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2.5 text-[11px] font-bold text-primary hover:bg-white/90"
                 >
                   Try MyChoice Now
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                 </Link>
               </div>
 

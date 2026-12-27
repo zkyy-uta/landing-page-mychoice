@@ -190,7 +190,7 @@ function FAQItem({
         </span>
         <ChevronDown
           className={cn(
-            'h-3.5 w-3.5 shrink-0 text-muted/70 transition-transform',
+            'h-3.5 w-3.5 shrink-0 text-muted/70 transition-transform duration-300',
             open && 'rotate-180 text-primary'
           )}
         />
@@ -511,10 +511,10 @@ export function FAQContact() {
 
               <button
                 type="submit"
-                className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary py-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-primary-deep"
+                className="btn-interactive group flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary py-2.5 text-[11px] font-semibold text-white hover:bg-primary-deep"
               >
                 Send Message
-                <Send className="h-3 w-3" />
+                <Send className="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5" />
               </button>
 
               <p className="text-center text-[8.5px] leading-[1.7] text-muted/70">
@@ -549,14 +549,14 @@ export function FAQContact() {
                 <div className="mt-5 flex flex-wrap items-center gap-2.5">
                   <Link
                     to="/explore"
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2.5 text-[10.5px] font-bold text-primary transition-colors hover:bg-white/90"
+                    className="btn-interactive inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2.5 text-[10.5px] font-bold text-primary hover:bg-white/90"
                   >
                     Get Started for Free
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                   <Link
                     to="/features"
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-4 py-2.5 text-[10.5px] font-semibold text-white transition-colors hover:bg-white/25"
+                    className="btn-interactive inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-4 py-2.5 text-[10.5px] font-semibold text-white hover:bg-white/25"
                   >
                     Explore Demo Decision
                   </Link>
@@ -564,7 +564,7 @@ export function FAQContact() {
               </div>
 
               <div className="flex justify-start md:justify-end">
-                <div className="flex h-[112px] w-[112px] items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25 md:h-[124px] md:w-[124px]">
+                <div className="flex h-[112px] w-[112px] items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25 transition-transform duration-300 hover:scale-[1.04] md:h-[124px] md:w-[124px]">
                   <img
                     src={chobbyMascot}
                     alt="Chobby mascot"

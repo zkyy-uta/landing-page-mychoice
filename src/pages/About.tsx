@@ -7,16 +7,17 @@ import {
   ChevronRight,
   Compass,
   Filter,
+  HeartHandshake,
   LayoutGrid,
   Lightbulb,
   Sigma,
   SlidersHorizontal,
-  Smile,
   Target,
 } from 'lucide-react'
 import { Navbar } from '@/components/navbar/Navbar'
 import { Footer } from '@/components/footer/Footer'
 import chobbyMascot from '@/assets/chobby-mascot.png'
+import { CountUp } from '@/components/motion/CountUp'
 
 /* ─── Hero ───────────────────────────────────────────────────── */
 const heroStats = [
@@ -77,7 +78,7 @@ const foundations = [
     chip: 'Transparent scoring algorithm',
   },
   {
-    icon: Smile,
+    icon: HeartHandshake,
     label: 'Foundation 03',
     title: 'User-Centered Design',
     desc: 'Providing a simple and understandable experience that keeps users in control without algorithm fatigue or opaque decisions.',
@@ -156,14 +157,14 @@ export function About() {
 
             {/* Mascot showcase */}
             <div className="relative mx-auto w-full max-w-[400px]">
-              <span className="absolute -top-2 left-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-2.5 py-1 text-[9px] font-semibold text-primary shadow-sm">
+              <span className="absolute -top-2 left-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-2.5 py-1 text-[9px] font-semibold text-primary shadow-sm motion-safe:animate-float-sm">
                 <Compass className="h-2.5 w-2.5" />
                 Guided Clarity
               </span>
 
               <div className="rounded-[26px] border border-line bg-white p-3.5 shadow-[0_30px_70px_-45px_rgba(76,29,149,0.55)]">
                 <div className="flex items-center justify-center rounded-2xl bg-[#f6efff] px-4 py-7">
-                  <div className="flex h-[236px] w-[236px] items-center justify-center rounded-full bg-[#ece0ff]">
+                  <div className="flex h-[236px] w-[236px] items-center justify-center rounded-full bg-[#ece0ff] transition-transform duration-300 hover:scale-[1.03]">
                     <img
                       src={chobbyMascot}
                       alt="Chobby mascot"
@@ -181,7 +182,10 @@ export function About() {
                 </div>
               </div>
 
-              <span className="absolute -bottom-3 right-4 inline-flex items-center gap-1.5 rounded-full bg-[#0f9d58] px-2.5 py-1.5 text-[9px] font-semibold text-white shadow-md">
+              <span
+                className="absolute -bottom-3 right-4 inline-flex items-center gap-1.5 rounded-full bg-[#0f9d58] px-2.5 py-1.5 text-[9px] font-semibold text-white shadow-md motion-safe:animate-float-slower"
+                style={{ animationDelay: '1.2s' }}
+              >
                 <SlidersHorizontal className="h-2.5 w-2.5" />
                 Dynamic Weighting
               </span>
@@ -222,7 +226,7 @@ export function About() {
                     </span>
                     <span className="text-[10.5px] font-medium text-ink">{option.name}</span>
                     <span className="ml-auto flex items-center gap-1 text-[9.5px] text-muted">
-                      Score: <span className="font-semibold text-ink">{option.score}</span>
+                      Score: <CountUp value={Number(option.score)} decimals={2} delay={index * 120} className="font-semibold tabular-nums text-ink" />
                       {option.best && <CheckCircle2 className="h-3 w-3 text-[#16a34a]" />}
                     </span>
                   </div>
@@ -276,7 +280,7 @@ export function About() {
             <div className="pointer-events-none absolute -right-16 top-1/2 hidden h-[300px] w-[300px] -translate-y-1/2 items-center justify-center md:flex">
               <div className="absolute h-[300px] w-[300px] rounded-full border border-dashed border-[#e4d7f7]" />
               <div className="absolute h-[210px] w-[210px] rounded-full border border-dashed border-[#e4d7f7]" />
-              <svg viewBox="0 0 100 100" className="relative h-[120px] w-[120px]" aria-hidden="true">
+              <svg viewBox="0 0 100 100" className="relative h-[120px] w-[120px] motion-safe:animate-float-slow" aria-hidden="true">
                 <polygon points="50,10 58,50 50,90 42,50" fill="#e9dcff" />
                 <polygon points="50,10 58,50 50,58 42,50" fill="#c9aef3" />
               </svg>
@@ -326,9 +330,9 @@ export function About() {
             {mission.map((item) => (
               <div
                 key={item.title}
-                className="flex flex-col rounded-2xl border border-line bg-white p-4 shadow-[0_18px_45px_-42px_rgba(76,29,149,0.55)]"
+                className="group flex flex-col rounded-2xl border border-line bg-white p-4 shadow-[0_18px_45px_-42px_rgba(76,29,149,0.55)] transition-all duration-300 hover:-translate-y-1 hover:border-primary-tint hover:shadow-[0_22px_45px_-36px_rgba(76,29,149,0.5)]"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#f1e7ff] text-primary">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#f1e7ff] text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
                   <item.icon className="h-3.5 w-3.5" />
                 </span>
                 <h3 className="mt-4 text-[12.5px] font-bold leading-snug text-ink">{item.title}</h3>
@@ -359,9 +363,9 @@ export function About() {
             {foundations.map((item) => (
               <div
                 key={item.title}
-                className="flex flex-col rounded-2xl border border-line bg-white p-5 shadow-[0_18px_45px_-42px_rgba(76,29,149,0.55)]"
+                className="group flex flex-col rounded-2xl border border-line bg-white p-5 shadow-[0_18px_45px_-42px_rgba(76,29,149,0.55)] transition-all duration-300 hover:-translate-y-1 hover:border-primary-tint hover:shadow-[0_22px_45px_-36px_rgba(76,29,149,0.5)]"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#f1e7ff] text-primary">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#f1e7ff] text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
                   <item.icon className="h-4 w-4" />
                 </span>
                 <p className="mt-4 text-[8px] font-bold uppercase tracking-[0.16em] text-muted">
@@ -437,9 +441,9 @@ export function About() {
             {chobbyStages.map((item) => (
               <div
                 key={item.title}
-                className="flex flex-col rounded-2xl border border-line bg-white p-5"
+                className="group flex flex-col rounded-2xl border border-line bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary-tint hover:shadow-[0_22px_45px_-36px_rgba(76,29,149,0.5)]"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#f1e7ff] text-primary">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#f1e7ff] text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
                   <item.icon className="h-3.5 w-3.5" />
                 </span>
                 <h3 className="mt-4 text-[12.5px] font-bold text-ink">{item.title}</h3>
@@ -477,14 +481,14 @@ export function About() {
                 <div className="mt-5 flex flex-wrap items-center gap-2.5">
                   <Link
                     to="/explore"
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2.5 text-[10.5px] font-bold text-primary transition-colors hover:bg-white/90"
+                    className="btn-interactive inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2.5 text-[10.5px] font-bold text-primary hover:bg-white/90"
                   >
                     Explore MyChoice
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                   <Link
                     to="/features"
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-4 py-2.5 text-[10.5px] font-semibold text-white transition-colors hover:bg-white/25"
+                    className="btn-interactive inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-4 py-2.5 text-[10.5px] font-semibold text-white hover:bg-white/25"
                   >
                     View Decision Matrix
                   </Link>

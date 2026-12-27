@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { AtSign, Download, HelpCircle, Mail } from 'lucide-react'
+import { Camera, Download, HelpCircle, Mail } from 'lucide-react'
 import myChoiceLogo from '@/assets/mychoice-logo.png'
 import { APK_URL } from '@/lib/links'
 
@@ -13,7 +13,7 @@ const navigation = [
 ]
 
 const social = [
-  { name: 'Instagram', href: '#', icon: AtSign },
+  { name: 'Instagram', href: '#', icon: Camera },
   { name: 'Contact', href: '/faq', icon: Mail },
   { name: 'FAQ', href: '/faq', icon: HelpCircle },
 ]
@@ -88,9 +88,9 @@ export function Footer() {
                 <li key={item.name}>
                   <Link
                     to={item.href}
-                    className="flex items-center gap-1.5 text-[11px] text-muted transition-colors hover:text-primary"
+                    className="group flex items-center gap-1.5 text-[11px] text-muted transition-colors hover:text-primary"
                   >
-                    <item.icon className="h-3 w-3" />
+                    <item.icon className="h-3 w-3 transition-transform duration-200 group-hover:scale-110" />
                     {item.name}
                   </Link>
                 </li>

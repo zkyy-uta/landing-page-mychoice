@@ -8,12 +8,13 @@
     --text-h: #08060d;
     --bg: #fff;
     --border: #e5e4e7;
-    --accent: #aa3bff;
+    --accent: #7652cb;
   }
 
   body {
     @apply bg-brand-50 text-text-h font-sans antialiased;
     margin: 0;
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4 {
@@ -69,10 +70,31 @@
   .nav-link {
     @apply text-sm text-text hover:text-brand-600 transition-colors;
   }
+
+  /* Shared hover lift, click feedback and focus ring for links and buttons. */
+  .btn-interactive {
+    @apply transition-all duration-200 ease-out will-change-transform hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45 focus-visible:ring-offset-2;
+  }
+
+  /* Soft lavender tile for outline icons. */
+  .icon-tile {
+    @apply flex items-center justify-center rounded-xl bg-primary-soft text-primary transition-colors duration-300;
+  }
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+}
+
+/* Respect users who ask the system for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

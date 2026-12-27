@@ -65,7 +65,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           >
             {({ isActive }) => (
               <>
-                <item.icon className="h-[15px] w-[15px]" strokeWidth={1.9} />
+                <item.icon className="h-[15px] w-[15px]" strokeWidth={2} />
                 <span className="truncate">{item.label}</span>
                 {item.key === 'notifications' && unreadCount > 0 ? (
                   <span

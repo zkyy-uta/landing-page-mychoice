@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
+  ArrowDown,
+  ArrowUp,
   Boxes,
   Database,
   FolderTree,
@@ -194,7 +196,14 @@ function similarNames(a: string, b: string): boolean {
 function JenisKriteriaBadge({ jenis }: { jenis: AttributeType }) {
   return (
     <Badge tone={jenis === 'benefit' ? 'green' : 'rose'}>
-      {jenis === 'benefit' ? '↑ Benefit' : '↓ Cost'}
+      <span className="inline-flex items-center gap-1">
+        {jenis === 'benefit' ? (
+          <ArrowUp className="h-3 w-3" />
+        ) : (
+          <ArrowDown className="h-3 w-3" />
+        )}
+        {jenis === 'benefit' ? 'Benefit' : 'Cost'}
+      </span>
     </Badge>
   )
 }
@@ -1341,7 +1350,12 @@ export function AdminCatalogue() {
                       }
                     >
                       <span className="flex items-center gap-1.5 text-[12px] font-semibold text-[#2b2138]">
-                        {option.value === 'benefit' ? '↑' : '↓'} {option.title}
+                        {option.value === 'benefit' ? (
+                          <ArrowUp className="h-3 w-3 text-[#6b28d9]" />
+                        ) : (
+                          <ArrowDown className="h-3 w-3 text-[#6b28d9]" />
+                        )}
+                        {option.title}
                       </span>
                       <span className="mt-0.5 block text-[10.5px] text-[#8d84a0]">{option.note}</span>
                     </button>

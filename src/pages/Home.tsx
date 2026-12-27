@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom'
 import {
+  ArrowRight,
   ArrowUpDown,
   BarChart3,
   Check,
@@ -25,6 +26,7 @@ import chobbyHi from '@/assets/chobby-hi.webp'
 import chobbyVerify from '@/assets/chobby-verify.webp'
 import { cn } from '@/lib/utils'
 import { trackEvent } from '@/lib/metrics'
+import { CountUp } from '@/components/motion/CountUp'
 
 const criteria = [
   { label: 'Price', weight: '35%', bar: 100 },
@@ -232,14 +234,14 @@ export function Home() {
                   void trackEvent('hero_try_click', { label: 'Try MyChoice' })
                   navigate('/explore')
                 }}
-                className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-primary/25 transition-all hover:-translate-y-0.5 hover:bg-primary-deep"
+                className="btn-interactive group inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-primary/25 hover:bg-primary-deep hover:shadow-xl hover:shadow-primary/35"
               >
                 Try MyChoice
-                <span aria-hidden="true">→</span>
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
               </button>
               <Link
                 to="/features"
-                className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-6 py-3 text-sm font-semibold text-ink transition-colors hover:bg-primary-soft/40"
+                className="btn-interactive inline-flex items-center gap-2 rounded-xl border border-line bg-white px-6 py-3 text-sm font-semibold text-ink hover:border-primary-tint hover:bg-primary-soft/40"
               >
                 Explore Features
               </Link>
@@ -249,6 +251,22 @@ export function Home() {
 
           {/* Right: comparison preview */}
           <div className="relative mx-auto w-full max-w-[520px] lg:ml-auto">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -left-5 top-20 z-10 hidden items-center gap-1.5 rounded-xl border border-line bg-white/95 px-3 py-2 text-[9px] font-semibold text-primary shadow-[0_14px_32px_-20px_rgba(76,29,149,0.5)] backdrop-blur motion-safe:animate-float-sm lg:inline-flex"
+            >
+              <BarChart3 className="h-3 w-3" />
+              Weighted Ranking
+            </span>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-3 bottom-14 z-10 hidden items-center gap-1.5 rounded-xl border border-line bg-white/95 px-3 py-2 text-[9px] font-semibold text-[#15803d] shadow-[0_14px_32px_-20px_rgba(76,29,149,0.5)] backdrop-blur motion-safe:animate-float-slower lg:inline-flex"
+              style={{ animationDelay: '1.2s' }}
+            >
+              <CheckCircle2 className="h-3 w-3" />
+              Best Match Found
+            </span>
+            <div className="motion-safe:animate-float-slow">
             <div className="rounded-[22px] border border-line bg-white p-5 shadow-[0_24px_60px_-32px_rgba(76,29,149,0.35)]">
               <div className="flex items-center gap-2">
                 <span className="rounded-full bg-primary-soft px-2.5 py-1 text-[9px] font-semibold text-primary">
@@ -310,7 +328,7 @@ export function Home() {
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5 pl-1">
                       <div className="text-right leading-none">
-                        <span className="text-[17px] font-bold text-ink">{item.score}</span>
+                        <CountUp value={Number(item.score)} decimals={1} className="text-[17px] font-bold tabular-nums text-ink" />
                         <span className="ml-0.5 text-[8px] text-muted/70">/ 100</span>
                       </div>
                       {item.best && (
@@ -321,8 +339,8 @@ export function Home() {
                     </div>
                   </div>
                 ))}
-              </div>
-
+                            </div>
+            </div>
             </div>
           </div>
         </div>
@@ -344,12 +362,15 @@ export function Home() {
           </div>
 
           <div className="mt-10 grid gap-5 md:grid-cols-3">
-            {problems.map((p) => (
+            {problems.map((p, index) => (
               <div
                 key={p.title}
                 className="group flex flex-col rounded-2xl border border-line bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-primary-tint hover:shadow-[0_24px_50px_-38px_rgba(76,29,149,0.55)]"
               >
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#f6efff] to-white ring-1 ring-[#f1eafc]">
+                <div
+                  className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#f6efff] to-white ring-1 ring-[#f1eafc] motion-safe:animate-float-sm"
+                  style={{ animationDelay: `${index * 0.6}s` }}
+                >
                   <img
                     src={p.img}
                     alt=""
@@ -455,16 +476,21 @@ export function Home() {
             </p>
 
             <div className="mt-7 grid gap-3.5 sm:grid-cols-2">
-              {assistantTiles.map((tile) => (
+              {assistantTiles.map((tile, index) => (
                 <div
                   key={tile.title}
                   className="group rounded-xl border border-[#f2ecfb] bg-[#faf7fe] p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary-tint hover:bg-white"
                 >
-                  <img
-                    src={tile.img}
-                    alt=""
-                    className="h-10 w-10 rounded-lg bg-white object-contain p-0.5 shadow-[0_1px_2px_rgba(60,20,120,0.06)] transition-transform duration-300 group-hover:scale-110"
-                  />
+                  <span
+                    className="inline-flex motion-safe:animate-float-sm"
+                    style={{ animationDelay: `${index * 0.4}s` }}
+                  >
+                    <img
+                      src={tile.img}
+                      alt=""
+                      className="h-10 w-10 rounded-lg bg-white object-contain p-0.5 shadow-[0_1px_2px_rgba(60,20,120,0.06)] transition-transform duration-300 group-hover:scale-110"
+                    />
+                  </span>
                   <h3 className="mt-3 text-[13px] font-bold text-ink">{tile.title}</h3>
                   <p className="mt-1.5 text-[10.5px] leading-[1.7] text-muted">{tile.desc}</p>
                 </div>
@@ -492,12 +518,12 @@ export function Home() {
 
           <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
             {/* 01 */}
-            <div className="flex flex-col rounded-2xl border border-line bg-white p-5">
+            <div className="group flex flex-col rounded-2xl border border-line bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary-tint hover:shadow-[0_22px_45px_-35px_rgba(76,29,149,0.5)]">
               <div className="flex items-center justify-between">
-                <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-primary-soft text-[10.5px] font-bold text-primary">
+                <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-primary-soft text-[10.5px] font-bold text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
                   01
                 </span>
-                <Compass className="h-4 w-4 text-muted/40" />
+                <Compass className="h-4 w-4 text-muted/40 transition-colors duration-300 group-hover:text-primary" />
               </div>
               <h3 className="mt-4 text-[14px] font-bold text-ink">Create Your Decision</h3>
               <p className="mt-1.5 text-[11px] leading-[1.7] text-muted">
@@ -520,12 +546,12 @@ export function Home() {
             </div>
 
             {/* 02 */}
-            <div className="flex flex-col rounded-2xl border border-line bg-white p-5">
+            <div className="group flex flex-col rounded-2xl border border-line bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary-tint hover:shadow-[0_22px_45px_-35px_rgba(76,29,149,0.5)]">
               <div className="flex items-center justify-between">
-                <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-primary-soft text-[10.5px] font-bold text-primary">
+                <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-primary-soft text-[10.5px] font-bold text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
                   02
                 </span>
-                <SlidersHorizontal className="h-4 w-4 text-muted/40" />
+                <SlidersHorizontal className="h-4 w-4 text-muted/40 transition-colors duration-300 group-hover:text-primary" />
               </div>
               <h3 className="mt-4 text-[14px] font-bold text-ink">Set Your Criteria</h3>
               <p className="mt-1.5 text-[11px] leading-[1.7] text-muted">
@@ -546,12 +572,12 @@ export function Home() {
             </div>
 
             {/* 03 */}
-            <div className="flex flex-col rounded-2xl border border-line bg-white p-5">
+            <div className="group flex flex-col rounded-2xl border border-line bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary-tint hover:shadow-[0_22px_45px_-35px_rgba(76,29,149,0.5)]">
               <div className="flex items-center justify-between">
-                <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-primary-soft text-[10.5px] font-bold text-primary">
+                <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-primary-soft text-[10.5px] font-bold text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
                   03
                 </span>
-                <LayoutGrid className="h-4 w-4 text-muted/40" />
+                <LayoutGrid className="h-4 w-4 text-muted/40 transition-colors duration-300 group-hover:text-primary" />
               </div>
               <h3 className="mt-4 text-[14px] font-bold text-ink">Compare Alternatives</h3>
               <p className="mt-1.5 text-[11px] leading-[1.7] text-muted">
@@ -581,12 +607,12 @@ export function Home() {
             </div>
 
             {/* 04 */}
-            <div className="flex flex-col rounded-2xl border border-line bg-white p-5">
+            <div className="group flex flex-col rounded-2xl border border-line bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary-tint hover:shadow-[0_22px_45px_-35px_rgba(76,29,149,0.5)]">
               <div className="flex items-center justify-between">
-                <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-primary-soft text-[10.5px] font-bold text-primary">
+                <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-primary-soft text-[10.5px] font-bold text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
                   04
                 </span>
-                <Trophy className="h-4 w-4 text-muted/40" />
+                <Trophy className="h-4 w-4 text-muted/40 transition-colors duration-300 group-hover:text-primary" />
               </div>
               <h3 className="mt-4 text-[14px] font-bold text-ink">Get Your Best Match</h3>
               <p className="mt-1.5 text-[11px] leading-[1.7] text-muted">
@@ -623,9 +649,9 @@ export function Home() {
 
           <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {features.map((f) => (
-              <div key={f.title} className="rounded-2xl border border-line bg-white p-6">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
-                  <f.icon className="h-4 w-4" />
+              <div key={f.title} className="group rounded-2xl border border-line bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-primary-tint hover:shadow-[0_22px_45px_-35px_rgba(76,29,149,0.5)]">
+                <div className="icon-tile h-9 w-9 group-hover:bg-primary-tint">
+                  <f.icon className="h-4 w-4 transition-transform duration-300 group-hover:scale-110" />
                 </div>
                 <h3 className="mt-4 text-[14px] font-bold text-ink">{f.title}</h3>
                 <p className="mt-1.5 text-[11px] leading-[1.75] text-muted">{f.desc}</p>
@@ -668,14 +694,14 @@ export function Home() {
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
-                <button className="rounded-md border border-line bg-white px-2.5 py-1.5 text-[9px] font-medium text-muted transition-colors hover:bg-[#faf7fe]">
+                <button className="btn-interactive rounded-md border border-line bg-white px-2.5 py-1.5 text-[9px] font-medium text-muted hover:bg-[#faf7fe] hover:text-primary">
                   View Comparison
                 </button>
-                <button className="inline-flex items-center gap-1 rounded-md border border-line bg-white px-2.5 py-1.5 text-[9px] font-medium text-muted transition-colors hover:bg-[#faf7fe]">
+                <button className="btn-interactive inline-flex items-center gap-1 rounded-md border border-line bg-white px-2.5 py-1.5 text-[9px] font-medium text-muted hover:bg-[#faf7fe] hover:text-primary">
                   <SlidersHorizontal className="h-2.5 w-2.5" />
                   What-If Simulation
                 </button>
-                <button className="rounded-md bg-primary px-3 py-1.5 text-[9px] font-semibold text-white transition-colors hover:bg-primary-deep">
+                <button className="btn-interactive rounded-md bg-primary px-3 py-1.5 text-[9px] font-semibold text-white hover:bg-primary-deep">
                   View Analysis
                 </button>
               </div>
@@ -706,9 +732,12 @@ export function Home() {
                     <h3 className="text-[13.5px] font-bold text-ink">{opt.name}</h3>
                     <p className="mt-0.5 text-[9px] text-muted">{opt.sub}</p>
                     <div className="mt-2 flex items-baseline justify-center gap-1">
-                      <span className="text-[26px] font-extrabold leading-none tracking-[-0.02em] text-primary">
-                        {opt.score}
-                      </span>
+                      <CountUp
+                        value={Number(opt.score)}
+                        decimals={1}
+                        delay={i * 120}
+                        className="text-[26px] font-extrabold leading-none tracking-[-0.02em] tabular-nums text-primary"
+                      />
                       <span className="text-[8.5px] text-muted">SAW Score</span>
                     </div>
                   </div>

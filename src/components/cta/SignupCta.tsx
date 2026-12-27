@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { ArrowRight, CheckCircle2, Lock, Loader2, Users } from 'lucide-react'
+import { ArrowRight, CheckCircle2, Lock, Loader2, MessageCircle, Users } from 'lucide-react'
 import { openChobby } from '@/components/chobby/ChobbyChat'
 import { fetchWaitlistCount, submitSignup, trackEvent } from '@/lib/metrics'
 import chobbyMascot from '@/assets/chobby-mascot.png'
@@ -56,7 +56,7 @@ export function SignupCta() {
 
   return (
     <section id="signup" className="bg-canvas px-6 pb-16 md:px-8 md:pb-20">
-      <div className="relative mx-auto w-full max-w-[1180px] overflow-hidden rounded-[22px] bg-gradient-to-br from-[#8b5cf6] via-[#7c3aed] to-[#6d28d9] px-7 py-10 md:px-12 md:py-12">
+      <div className="motion-skip relative mx-auto w-full max-w-[1180px] overflow-hidden rounded-[22px] bg-gradient-to-br from-[#8b5cf6] via-[#7c3aed] to-[#6d28d9] px-7 py-10 md:px-12 md:py-12">
         <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
         <div className="pointer-events-none absolute -bottom-24 right-24 h-64 w-64 rounded-full bg-white/5 blur-2xl" />
 
@@ -108,7 +108,7 @@ export function SignupCta() {
                   type="submit"
                   onClick={() => void trackEvent('cta_click', { label: 'Claim Now' })}
                   disabled={status === 'loading'}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-white px-5 text-[12px] font-bold text-primary transition-colors hover:bg-[#f7f2ff] disabled:cursor-not-allowed disabled:opacity-70"
+                  className="btn-interactive inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-white px-5 text-[12px] font-bold text-primary hover:bg-[#f7f2ff] disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {status === 'loading' ? (
                     <>
@@ -146,8 +146,8 @@ export function SignupCta() {
           </div>
 
           <div className="flex flex-col items-center gap-3 lg:items-end">
-            <div className="relative flex h-[132px] w-[132px] items-center justify-center rounded-full bg-white/10 ring-1 ring-white/25">
-              <div className="absolute inset-3 rounded-full bg-white/10 ring-1 ring-white/20" />
+            <div className="relative flex h-[132px] w-[132px] items-center justify-center rounded-full bg-white/10 ring-1 ring-white/25 motion-safe:animate-float-slow">
+              <div className="absolute inset-3 rounded-full bg-white/10 ring-1 ring-white/20 motion-safe:animate-glow-pulse" />
               <img
                 src={chobbyMascot}
                 alt="Chobby"
@@ -157,9 +157,10 @@ export function SignupCta() {
             <button
               type="button"
               onClick={openChobby}
-              className="rounded-full bg-white px-3.5 py-1.5 text-[10px] font-semibold text-ink shadow-sm transition-transform hover:-translate-y-0.5"
+              className="btn-interactive inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-[10px] font-semibold text-ink shadow-sm"
             >
-              Say Hi to Chobby 👋
+              <MessageCircle className="h-3 w-3 text-primary" />
+              Say Hi to Chobby
             </button>
           </div>
         </div>

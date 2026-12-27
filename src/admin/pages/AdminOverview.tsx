@@ -8,6 +8,7 @@ import {
   MessageSquare,
   Plus,
   Star,
+  TrendingDown,
   TrendingUp,
   Users,
 } from 'lucide-react'
@@ -174,7 +175,14 @@ export function AdminOverview() {
           hint={
             <>
               <Badge tone={delta >= 0 ? 'green' : 'rose'}>
-                {delta >= 0 ? '↗' : '↘'} {Math.abs(delta).toFixed(1)}%
+                <span className="inline-flex items-center gap-0.5">
+                  {delta >= 0 ? (
+                    <TrendingUp className="h-3 w-3" />
+                  ) : (
+                    <TrendingDown className="h-3 w-3" />
+                  )}
+                  {Math.abs(delta).toFixed(1)}%
+                </span>
               </Badge>
               <span>vs last month</span>
             </>

@@ -26,7 +26,7 @@ type KnowledgeEntry = {
 }
 
 const welcome =
-  "Hi, I'm Chobby 👋 Your Choice Buddy. I can help you get started, explain how the scoring works, or talk through plans and features. What do you need?"
+  "Hi, I'm Chobby, your Choice Buddy. I can help you get started, explain how the scoring works, or talk through plans and features. What do you need?"
 
 const fallbackChips = ['How does MyChoice work?', 'Is it free?', 'What can you help with?']
 
@@ -42,7 +42,7 @@ const knowledge: KnowledgeEntry[] = [
   {
     keywords: ['hello', 'hey', 'halo', 'hai', 'morning', 'evening', 'good afternoon'],
     answer:
-      'Hey there 👋 Great to see you. Ask me anything about MyChoice — starting a decision, setting weights, reading your ranking, or which plan fits you.',
+      'Hey there! Great to see you. Ask me anything about MyChoice — starting a decision, setting weights, reading your ranking, or which plan fits you.',
     chips: fallbackChips,
   },
   {
@@ -156,12 +156,12 @@ const knowledge: KnowledgeEntry[] = [
   {
     keywords: ['thank', 'thanks', 'thx', 'makasih', 'terima kasih'],
     answer:
-      'Anytime 🙌 Good luck with the decision — and if you are still torn, run a What-If Simulation before you commit.',
+      'Anytime! Good luck with the decision — and if you are still torn, run a What-If Simulation before you commit.',
     chips: ['What is What-If Simulation?', 'How do I start?'],
   },
   {
     keywords: ['bye', 'goodbye', 'see you', 'later'],
-    answer: 'See you! I will be right here in the corner whenever another decision shows up 👋',
+    answer: 'See you! I will be right here in the corner whenever another decision shows up.',
     chips: fallbackChips,
   },
 ]
@@ -304,7 +304,7 @@ export function ChobbyChat() {
       {
         id: nextId++,
         from: 'bot',
-        text: `Hi ${firstName} 👋 Thanks for reaching out about “${topic.label.toLowerCase()}”.`,
+        text: `Hi ${firstName}, thanks for reaching out about “${topic.label.toLowerCase()}”.`,
       },
       { id: nextId++, from: 'bot', text: answer },
     ])
@@ -328,7 +328,7 @@ export function ChobbyChat() {
             <img
               src={chobbyMascot}
               alt=""
-              className="h-8 w-8 rounded-full border border-line object-cover"
+              className="h-8 w-8 rounded-full border border-line object-cover motion-safe:animate-float-sm"
             />
             <span className="flex items-center gap-1 text-[12px] font-bold text-ink">
               CS Chobby
@@ -341,7 +341,7 @@ export function ChobbyChat() {
           <button
             type="button"
             onClick={openChobby}
-            className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary py-2 text-[11.5px] font-bold text-white transition-colors hover:bg-primary-deep"
+            className="btn-interactive mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary py-2 text-[11.5px] font-bold text-white hover:bg-primary-deep"
           >
             <Headset className="h-3.5 w-3.5" />
             Start CS Chat
@@ -354,17 +354,20 @@ export function ChobbyChat() {
         onClick={() => (open ? setOpen(false) : openChobby())}
         aria-expanded={open}
         className={cn(
-          'fixed bottom-5 right-5 z-[60] flex items-center gap-2.5 rounded-full border border-line bg-white py-1.5 pl-1.5 pr-4 shadow-[0_18px_40px_-18px_rgba(76,29,149,0.5)] transition-all hover:-translate-y-0.5 hover:shadow-[0_22px_45px_-18px_rgba(76,29,149,0.6)]',
+          'group fixed bottom-5 right-5 z-[60] flex items-center gap-2.5 rounded-full border border-line bg-white py-1.5 pl-1.5 pr-4 shadow-[0_18px_40px_-18px_rgba(76,29,149,0.5)] transition-all duration-200 hover:-translate-y-0.5 hover:border-primary-tint hover:shadow-[0_22px_45px_-18px_rgba(76,29,149,0.6)] active:scale-[0.97]',
           open && 'pointer-events-none translate-y-2 opacity-0'
         )}
       >
-        <span className="relative">
+        <span className="relative motion-safe:animate-float-sm">
           <img
             src={chobbyMascot}
             alt=""
-            className="h-9 w-9 rounded-full border-2 border-white object-cover"
+            className="h-9 w-9 rounded-full border-2 border-white object-cover transition-transform duration-300 group-hover:scale-105"
           />
-          <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-[#16a34a]" />
+          <span className="absolute -bottom-0.5 -right-0.5 flex h-3 w-3">
+            <span className="absolute inline-flex h-full w-full rounded-full bg-[#22c55e] opacity-60 motion-safe:animate-ping" />
+            <span className="relative h-3 w-3 rounded-full border-2 border-white bg-[#16a34a]" />
+          </span>
         </span>
         <span className="text-left leading-tight">
           <span className="block text-[11.5px] font-bold text-ink">Ask Chobby</span>
@@ -377,17 +380,20 @@ export function ChobbyChat() {
         <div
           role="dialog"
           aria-label="Chobby support chat"
-          className="fixed bottom-5 right-4 z-[70] flex h-[min(560px,calc(100vh-2.5rem))] w-[calc(100vw-2rem)] max-w-[372px] animate-fade-in flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_30px_80px_-24px_rgba(76,29,149,0.5)] sm:right-5"
+          className="fixed bottom-5 right-4 z-[70] flex h-[min(560px,calc(100vh-2.5rem))] w-[calc(100vw-2rem)] max-w-[372px] animate-pop-in flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_30px_80px_-24px_rgba(76,29,149,0.5)] sm:right-5"
         >
           {/* Header */}
           <div className="flex items-center gap-3 bg-gradient-to-br from-[#8b5cf6] to-[#6d28d9] px-4 py-3.5 text-white">
-            <span className="relative shrink-0">
+            <span className="relative shrink-0 motion-safe:animate-float-sm">
               <img
                 src={chobbyMascot}
                 alt="Chobby"
                 className="h-10 w-10 rounded-full border-2 border-white/80 object-cover"
               />
-              <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#7c3aed] bg-[#4ade80]" />
+              <span className="absolute -bottom-0.5 -right-0.5 flex h-3 w-3">
+                <span className="absolute inline-flex h-full w-full rounded-full bg-[#4ade80] opacity-60 motion-safe:animate-ping" />
+                <span className="relative h-3 w-3 rounded-full border-2 border-[#7652CB] bg-[#4ade80]" />
+              </span>
             </span>
             <div className="min-w-0 flex-1">
               <p className="flex items-center gap-1.5 text-[13px] font-bold leading-tight">
@@ -492,7 +498,7 @@ export function ChobbyChat() {
 
               <button
                 type="submit"
-                className="mt-5 flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary py-2.5 text-[11.5px] font-bold text-white transition-colors hover:bg-primary-deep"
+                className="btn-interactive mt-5 flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary py-2.5 text-[11.5px] font-bold text-white hover:bg-primary-deep"
               >
                 Start CS Chat
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -511,7 +517,7 @@ export function ChobbyChat() {
           >
             {messages.map((message) =>
               message.from === 'bot' ? (
-                <div key={message.id} className="flex items-end gap-2">
+                <div key={message.id} className="flex items-end gap-2 motion-safe:animate-fade-in">
                   <img
                     src={chobbyMascot}
                     alt=""
@@ -522,7 +528,7 @@ export function ChobbyChat() {
                   </p>
                 </div>
               ) : (
-                <div key={message.id} className="flex justify-end">
+                <div key={message.id} className="flex justify-end motion-safe:animate-fade-in">
                   <p className="max-w-[85%] rounded-2xl rounded-br-md bg-primary px-3 py-2.5 text-[11.5px] leading-[1.65] text-white">
                     {message.text}
                   </p>
@@ -541,7 +547,7 @@ export function ChobbyChat() {
                   {[0, 150, 300].map((delay) => (
                     <span
                       key={delay}
-                      className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary/50"
+                      className="h-1.5 w-1.5 motion-safe:animate-bounce rounded-full bg-primary/50"
                       style={{ animationDelay: `${delay}ms` }}
                     />
                   ))}
@@ -586,7 +592,7 @@ export function ChobbyChat() {
               type="submit"
               disabled={!draft.trim() || typing}
               aria-label="Send message"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-white transition-colors hover:bg-primary-deep disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-white transition-all duration-200 hover:bg-primary-deep active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Send className="h-3.5 w-3.5" />
             </button>

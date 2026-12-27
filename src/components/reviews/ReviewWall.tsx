@@ -83,7 +83,7 @@ function ReviewCard({
   onLike?: (review: PublicReview) => void
 }) {
   return (
-    <figure className="rounded-2xl border border-line bg-white p-4 shadow-[0_18px_45px_-42px_rgba(76,29,149,0.55)]">
+    <figure className="rounded-2xl border border-line bg-white p-4 shadow-[0_18px_45px_-42px_rgba(76,29,149,0.55)] transition-all duration-300 hover:border-primary-tint hover:shadow-[0_20px_45px_-36px_rgba(76,29,149,0.5)]">
       <div className="flex items-center gap-2.5">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[10px] font-bold text-primary">
           {initials(review.author)}
@@ -118,7 +118,7 @@ function ReviewCard({
           aria-pressed={review.liked}
           aria-label={review.liked ? 'Remove your like' : 'Like this review'}
           className={cn(
-            'inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[9px] font-bold transition-colors',
+            'inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[9px] font-bold transition-all duration-200 active:scale-95',
             review.liked
               ? 'border-[#c4a9f7] bg-[#f3ecfe] text-primary'
               : 'border-line bg-white text-muted hover:border-[#d6c4f5] hover:text-primary',
@@ -151,7 +151,9 @@ function Column({
       <div
         className={cn(
           'flex flex-col gap-3 group-hover:[animation-play-state:paused]',
-          direction === 'up' ? 'animate-marquee-up' : 'animate-marquee-down'
+          direction === 'up'
+            ? 'motion-safe:animate-marquee-up'
+            : 'motion-safe:animate-marquee-down'
         )}
         style={{ animationDuration: `${duration}s` }}
       >
@@ -242,7 +244,7 @@ export function ReviewWall() {
             <span
               className={cn(
                 'h-1.5 w-1.5 rounded-full',
-                live ? 'animate-pulse bg-[#22c55e]' : 'bg-primary'
+                live ? 'motion-safe:animate-pulse bg-[#22c55e]' : 'bg-primary'
               )}
             />
             {live ? 'Live user reviews' : 'What users say'}

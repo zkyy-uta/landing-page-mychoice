@@ -14,6 +14,7 @@ import {
   ArrowUp,
   ArrowDown,
   Minus,
+  Calculator,
   CalendarDays,
   Compass,
   Crown,
@@ -33,6 +34,7 @@ import { Navbar } from '@/components/navbar/Navbar'
 import { Footer } from '@/components/footer/Footer'
 import chobbyMascot from '@/assets/chobby-mascot.png'
 import { cn } from '@/lib/utils'
+import { CountUp } from '@/components/motion/CountUp'
 
 /* ─── Hero decision matrix ───────────────────────────────────── */
 const candidates = [
@@ -271,14 +273,14 @@ export function Features() {
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <Link
                 to="/explore"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-[12.5px] font-semibold text-white shadow-[0_14px_30px_-14px_rgba(124,58,237,0.8)] transition-colors hover:bg-primary-deep"
+                className="btn-interactive group inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-[12.5px] font-semibold text-white shadow-[0_14px_30px_-14px_rgba(118,82,203,0.8)] hover:bg-primary-deep"
               >
                 Get Started
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
               </Link>
               <a
                 href="#criteria"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#efe6fb] px-5 py-2.5 text-[12.5px] font-semibold text-primary transition-colors hover:bg-[#e6d8f9]"
+                className="btn-interactive inline-flex items-center gap-1.5 rounded-xl bg-[#efe6fb] px-5 py-2.5 text-[12.5px] font-semibold text-primary hover:bg-[#e6d8f9]"
               >
                 Explore Features
                 <ChevronDown className="h-3.5 w-3.5" />
@@ -340,7 +342,7 @@ export function Features() {
 
                 <div className="mt-4 grid gap-3 md:grid-cols-3">
                   {candidates.map((item) => (
-                    <div key={item.name} className="rounded-xl border border-line bg-white p-4">
+                    <div key={item.name} className="rounded-xl border border-line bg-white p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary-tint hover:shadow-[0_16px_36px_-28px_rgba(76,29,149,0.5)]">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[12.5px] font-bold text-ink">{item.name}</span>
                         <span
@@ -377,7 +379,7 @@ export function Features() {
 
                       <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
                         <span className="text-[10px] text-muted">Total Score</span>
-                        <span className="text-[15px] font-bold text-primary">{item.total}</span>
+                        <CountUp value={Number(item.total)} decimals={1} className="text-[15px] font-bold tabular-nums text-primary" />
                       </div>
                     </div>
                   ))}
@@ -457,8 +459,8 @@ export function Features() {
 
             <div className="mt-7 grid gap-5 sm:grid-cols-2">
               {criteriaTraits.map((trait) => (
-                <div key={trait.title}>
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#f3ecfe] text-primary">
+                <div key={trait.title} className="group">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#f3ecfe] text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
                     <trait.icon className="h-3.5 w-3.5" />
                   </div>
                   <h3 className="mt-2 text-[12px] font-bold text-ink">{trait.title}</h3>
@@ -620,7 +622,7 @@ export function Features() {
                   <td className="px-4 py-4 text-[11.5px] font-semibold text-ink">Computed Ranking</td>
                   <td className="px-4 py-4">
                     <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[9.5px] font-semibold text-white">
-                      <Star className="h-2.5 w-2.5 fill-white" />#1 Best Choice
+                      <Star className="h-2.5 w-2.5" />#1 Best Choice
                     </span>
                   </td>
                   <td className="px-4 py-4">
@@ -660,7 +662,7 @@ export function Features() {
             {ranking.map((item) => (
               <div
                 key={item.name}
-                className="relative rounded-2xl border border-line bg-white p-5 shadow-[0_20px_55px_-45px_rgba(76,29,149,0.6)]"
+                className="relative rounded-2xl border border-line bg-white p-5 shadow-[0_20px_55px_-45px_rgba(76,29,149,0.6)] transition-all duration-300 hover:-translate-y-1 hover:border-primary-tint hover:shadow-[0_26px_55px_-38px_rgba(76,29,149,0.55)]"
               >
                 {item.best && (
                   <span className="absolute -top-3 left-5 inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[9px] font-semibold text-white shadow-sm">
@@ -684,7 +686,7 @@ export function Features() {
                       SAW Score
                     </p>
                     <p className="text-[26px] font-extrabold leading-none tracking-[-0.02em] text-primary">
-                      {item.score}
+                      <CountUp value={Number(item.score)} decimals={1} className="tabular-nums" />
                     </p>
                   </div>
                 </div>
@@ -709,8 +711,8 @@ export function Features() {
           </div>
 
           <div className="mt-6 flex items-start gap-3 rounded-2xl bg-[#f4ecfe] px-5 py-4">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#e3d3fb] text-[12px] font-bold text-primary">
-              2
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#e3d3fb] text-primary">
+              <Calculator className="h-3.5 w-3.5" />
             </span>
             <div>
               <h3 className="text-[12px] font-bold text-ink">
@@ -754,7 +756,7 @@ export function Features() {
               </div>
               <Link
                 to="/explore"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-[11px] font-semibold text-white transition-colors hover:bg-primary-deep"
+                className="btn-interactive inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-[11px] font-semibold text-white hover:bg-primary-deep"
               >
                 <MonitorPlay className="h-3.5 w-3.5" />
                 Try Simulation
@@ -912,10 +914,10 @@ export function Features() {
 
                 <button
                   type="button"
-                  className="mt-3 flex w-full items-center justify-center gap-1 rounded-xl border border-line bg-[#faf7ff] py-1.5 text-[10px] font-semibold text-primary transition-colors hover:bg-primary-soft"
+                  className="btn-interactive group mt-3 flex w-full items-center justify-center gap-1 rounded-xl border border-line bg-[#faf7ff] py-1.5 text-[10px] font-semibold text-primary hover:bg-primary-soft"
                 >
                   View Details
-                  <ArrowRight className="h-2.5 w-2.5" />
+                  <ArrowRight className="h-2.5 w-2.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                 </button>
               </div>
             ))}
@@ -941,7 +943,7 @@ export function Features() {
                 <div className="mt-5 flex flex-wrap items-center gap-3">
                   <Link
                     to="/explore"
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-[11.5px] font-bold text-primary transition-colors hover:bg-white/90"
+                    className="btn-interactive inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-[11.5px] font-bold text-primary hover:bg-white/90"
                   >
                     Get Started for Free
                     <ArrowRight className="h-3.5 w-3.5" />

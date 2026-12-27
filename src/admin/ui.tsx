@@ -1,5 +1,5 @@
 import { useEffect, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react'
-import { X } from 'lucide-react'
+import { Star, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 export const cardClass =
@@ -337,17 +337,14 @@ export function Rating({ value, size = 13 }: { value: number; size?: number }) {
   return (
     <span className="inline-flex items-center gap-0.5" aria-label={`${value} out of 5`}>
       {[1, 2, 3, 4, 5].map((star) => (
-        <svg
+        <Star
           key={star}
           width={size}
           height={size}
-          viewBox="0 0 24 24"
-          fill={star <= value ? '#7c3aed' : 'none'}
-          stroke={star <= value ? '#7c3aed' : '#d7cfe6'}
-          strokeWidth="1.8"
-        >
-          <path d="M12 3.5l2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.9l6.1-.8z" />
-        </svg>
+          fill={star <= value ? '#7652CB' : 'none'}
+          stroke={star <= value ? '#7652CB' : '#d7cfe6'}
+          strokeWidth={2}
+        />
       ))}
     </span>
   )

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Menu, User, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -16,16 +16,43 @@ const links = [
 
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   const location = useLocation()
 
   const isActive = (href: string) =>
     location.pathname === href || (href !== '/' && location.pathname.startsWith(href))
 
+  // The bar turns into a floating glass capsule after a short scroll.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  useEffect(() => {
+    setIsOpen(false)
+  }, [location.pathname])
+
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-[#f1ebfa] bg-white/90 backdrop-blur-md">
-      <div className="mx-auto flex h-[66px] w-full max-w-[1180px] items-center justify-between px-6 md:px-8">
+    <header
+      className={cn(
+        'sticky top-0 z-50 h-[67px] w-full border-b transition-all duration-500',
+        scrolled
+          ? 'border-transparent bg-transparent pt-[6px]'
+          : 'border-[#f1ebfa] bg-white/90 backdrop-blur-md'
+      )}
+    >
+      <div
+        className={cn(
+          'mx-auto flex w-full items-center justify-between transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
+          scrolled
+            ? 'h-[54px] max-w-[1080px] rounded-full border border-white/80 bg-white/70 px-4 shadow-[0_18px_45px_-24px_rgba(76,29,149,0.4)] ring-1 ring-[#e7d9fb]/70 backdrop-blur-xl md:px-5'
+            : 'h-[66px] max-w-[1180px] border border-transparent bg-transparent px-6 md:px-8'
+        )}
+      >
         {/* Logo */}
-        <Link to="/" className="flex shrink-0 items-center">
+        <Link to="/" className="flex shrink-0 items-center transition-transform duration-200 hover:scale-[1.03]">
           <img src={myChoiceLogo} alt="MyChoice" className="h-[28px] w-auto" />
         </Link>
 
@@ -58,14 +85,14 @@ export function Navbar() {
           <Link
             to="/explore"
             onClick={() => void trackEvent('navbar_get_started_click', { location: 'desktop' })}
-            className="rounded-full bg-primary px-5 py-2.5 text-[13px] font-semibold text-white shadow-md shadow-primary/25 transition-all hover:-translate-y-0.5 hover:bg-primary-deep"
+            className="btn-interactive rounded-full bg-primary px-5 py-2.5 text-[13px] font-semibold text-white shadow-md shadow-primary/25 hover:bg-primary-deep hover:shadow-lg hover:shadow-primary/35"
           >
             Try MyChoice
           </Link>
           <Link
             to="/login"
             aria-label="Account"
-            className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-[#2b1b3d] text-white transition-colors hover:bg-[#3b2653]"
+            className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-[#2b1b3d] text-white transition-all duration-200 hover:scale-105 hover:bg-[#3b2653] active:scale-95"
           >
             <User className="h-[13px] w-[13px]" />
           </Link>
@@ -74,7 +101,7 @@ export function Navbar() {
         {/* Mobile toggle */}
         <button
           onClick={() => setIsOpen((o) => !o)}
-          className="rounded-lg p-1.5 text-muted transition-colors hover:bg-primary-soft/60 lg:hidden"
+          className="rounded-lg p-1.5 text-muted transition-colors hover:bg-primary-soft/60 hover:text-primary active:scale-95 lg:hidden"
           aria-label="Toggle menu"
         >
           {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -83,8 +110,8 @@ export function Navbar() {
 
       {/* Mobile menu */}
       {isOpen && (
-        <div className="border-t border-[#f1ebfa] bg-white lg:hidden">
-          <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-1 px-6 py-3">
+        <div className="absolute inset-x-4 top-[calc(100%+8px)] z-50 overflow-hidden rounded-2xl border border-line bg-white p-2 shadow-[0_24px_60px_-28px_rgba(76,29,149,0.5)] lg:hidden">
+          <div className="flex flex-col gap-1">
             {links.map((link) => (
               <Link
                 key={link.name}
@@ -104,7 +131,7 @@ export function Navbar() {
               <Link
                 to="/login"
                 onClick={() => setIsOpen(false)}
-                className="flex-1 rounded-xl border border-line py-2 text-center text-[13px] font-medium text-ink"
+                className="flex-1 rounded-xl border border-line py-2 text-center text-[13px] font-medium text-ink active:scale-[0.97]"
               >
                 Log In
               </Link>
@@ -114,7 +141,7 @@ export function Navbar() {
                   setIsOpen(false)
                   void trackEvent('navbar_get_started_click', { location: 'mobile' })
                 }}
-                className="flex-1 rounded-xl bg-primary py-2 text-center text-[13px] font-semibold text-white"
+                className="flex-1 rounded-xl bg-primary py-2 text-center text-[13px] font-semibold text-white active:scale-[0.97]"
               >
                 Try MyChoice
               </Link>

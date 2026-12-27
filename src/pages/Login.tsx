@@ -31,7 +31,7 @@ export function Login() {
 
           <div className="mt-9 grid gap-4 md:grid-cols-2">
             {/* Admin */}
-            <div className="animate-pop-in rounded-3xl border border-line bg-white p-5 shadow-[0_26px_70px_-52px_rgba(76,29,149,0.6)] md:p-6">
+            <div className="motion-skip animate-pop-in rounded-3xl border border-line bg-white p-5 shadow-[0_26px_70px_-52px_rgba(76,29,149,0.6)] md:p-6">
               <div className="flex items-center justify-between">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
                   <ShieldCheck className="h-4 w-4" />
@@ -49,15 +49,15 @@ export function Login() {
               </p>
               <Link
                 to="/admin/login"
-                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-[12px] font-semibold text-white shadow-md shadow-primary/25 transition-colors hover:bg-primary-deep"
+                className="btn-interactive group mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-[12px] font-semibold text-white shadow-md shadow-primary/25 hover:bg-primary-deep"
               >
                 Continue as Admin
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
               </Link>
             </div>
 
             {/* App user */}
-            <div className="relative animate-pop-in overflow-hidden rounded-3xl border border-[#e7d9fb] bg-gradient-to-br from-[#faf6ff] to-[#f3ecfe] p-5 md:p-6">
+            <div className="motion-skip relative animate-pop-in overflow-hidden rounded-3xl border border-[#e7d9fb] bg-gradient-to-br from-[#faf6ff] to-[#f3ecfe] p-5 md:p-6">
               <div className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-white/60 blur-2xl" />
               <div className="relative flex items-center justify-between">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-primary">
@@ -80,7 +80,7 @@ export function Login() {
                 <a
                   href={APK_URL}
                   download
-                  className="relative mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#2b1b3d] py-2.5 text-[12px] font-semibold text-white transition-colors hover:bg-[#3b2653]"
+                  className="btn-interactive relative mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#2b1b3d] py-2.5 text-[12px] font-semibold text-white hover:bg-[#3b2653]"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Download the App (APK)
