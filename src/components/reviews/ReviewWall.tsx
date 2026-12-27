@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Quote, Star, ThumbsUp } from 'lucide-react'
-import chobbyChecklist from '@/assets/chobby-checklist.webp'
-import chobbyVerify from '@/assets/chobby-verify.webp'
-import chobbyWow from '@/assets/chobby-wow.webp'
+import chobbyAmaze from '@/assets/chobby-amaze.webp'
+import chobbyThinking from '@/assets/chobby-thinking.webp'
+import chobbyWaving from '@/assets/chobby-waving.webp'
 import {
   fetchPublicReviews,
   toggleReviewLike,
@@ -63,7 +63,7 @@ const sampleReviews: Omit<PublicReview, 'likes' | 'liked'>[] = [
   },
 ]
 
-const avatars = [chobbyVerify, chobbyChecklist, chobbyWow]
+const avatars = [chobbyWaving, chobbyAmaze, chobbyThinking]
 
 function initials(name: string) {
   return name
@@ -102,7 +102,7 @@ function ReviewCard({
         <img
           src={avatars[index % avatars.length]}
           alt=""
-          className="h-9 w-9 shrink-0 rounded-full bg-[#ece0ff] object-contain"
+          className="h-9 w-9 shrink-0 rounded-full bg-white/70 object-contain p-0.5 ring-1 ring-white/70 dark:bg-white/10 dark:ring-white/15"
         />
       </div>
       <blockquote className="mt-3 flex gap-1.5 text-[10.5px] leading-[1.75] text-muted">
@@ -234,7 +234,7 @@ export function ReviewWall() {
   }, [list])
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-[#f8f4ff] via-[#f7f2fc] to-[#f6f0fe] px-6 py-20 md:px-8 md:py-24">
+    <section className="relative overflow-hidden bg-gradient-to-b from-transparent via-white/30 to-transparent px-6 py-20 dark:via-white/[0.04] md:px-8 md:py-24">
       <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-[#f3ecfe] opacity-70 blur-[100px]" />
       <div className="pointer-events-none absolute -right-20 bottom-0 h-72 w-72 rounded-full bg-[#ece0ff] opacity-60 blur-[100px]" />
 

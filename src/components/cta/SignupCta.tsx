@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { ArrowRight, CheckCircle2, Lock, Loader2, MessageCircle, Users } from 'lucide-react'
 import { openChobby } from '@/components/chobby/ChobbyChat'
 import { fetchWaitlistCount, submitSignup, trackEvent } from '@/lib/metrics'
-import chobbyMascot from '@/assets/chobby-mascot.png'
+import chobbyWaving from '@/assets/chobby-waving.webp'
 
 type Status = 'idle' | 'loading' | 'success' | 'error'
 
@@ -149,9 +149,9 @@ export function SignupCta() {
             <div className="relative flex h-[132px] w-[132px] items-center justify-center rounded-full bg-white/10 ring-1 ring-white/25 motion-safe:animate-float-slow">
               <div className="absolute inset-3 rounded-full bg-white/10 ring-1 ring-white/20 motion-safe:animate-glow-pulse" />
               <img
-                src={chobbyMascot}
+                src={chobbyWaving}
                 alt="Chobby"
-                className="relative h-[96px] w-[96px] rounded-full object-cover"
+                className="relative h-[118px] w-[118px] object-contain drop-shadow-[0_18px_30px_rgba(0,0,0,0.45)]"
               />
             </div>
             <button

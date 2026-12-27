@@ -16,7 +16,8 @@ import {
 } from 'lucide-react'
 import { Navbar } from '@/components/navbar/Navbar'
 import { Footer } from '@/components/footer/Footer'
-import chobbyMascot from '@/assets/chobby-mascot.png'
+import chobbyAmaze from '@/assets/chobby-amaze.webp'
+import chobbyWaving from '@/assets/chobby-waving.webp'
 import { CountUp } from '@/components/motion/CountUp'
 
 /* ─── Hero ───────────────────────────────────────────────────── */
@@ -117,7 +118,7 @@ export function About() {
       <Navbar />
 
       {/* ── Hero ───────────────────────────────────────────────── */}
-      <section className="bg-gradient-to-b from-[#f4ecfe] via-[#f8f3ff] to-[#fbf8ff] pb-16 pt-8 md:pb-20">
+      <section className="pb-16 pt-8 md:pb-20">
         <div className="mx-auto w-full max-w-[1180px] px-6 md:px-8">
           <nav className="flex items-center gap-1.5 text-[11px] text-muted">
             <Link to="/" className="transition-colors hover:text-primary">
@@ -129,8 +130,8 @@ export function About() {
 
           <div className="mt-10 grid grid-cols-1 items-center gap-12 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
             <div>
-              <span className="inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.18em] text-primary">
-                <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+              <span className="inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.18em] eyebrow-on-bg">
+                <span className="h-1.5 w-1.5 rounded-full bg-white" />
                 About MyChoice
               </span>
               <h1 className="mt-4 max-w-[480px] text-[32px] font-extrabold leading-[1.14] tracking-[-0.035em] text-ink md:text-[44px]">
@@ -166,9 +167,9 @@ export function About() {
                 <div className="flex items-center justify-center rounded-2xl bg-[#f6efff] px-4 py-7">
                   <div className="flex h-[236px] w-[236px] items-center justify-center rounded-full bg-[#ece0ff] transition-transform duration-300 hover:scale-[1.03]">
                     <img
-                      src={chobbyMascot}
+                      src={chobbyWaving}
                       alt="Chobby mascot"
-                      className="h-[200px] w-[200px] rounded-full object-cover"
+                      className="h-[210px] w-[210px] object-contain drop-shadow-[0_18px_26px_rgba(0,0,0,0.4)]"
                     />
                   </div>
                 </div>
@@ -245,7 +246,7 @@ export function About() {
 
           {/* Copy */}
           <div>
-            <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-primary">Our Story</p>
+            <p className="text-[9px] font-bold uppercase tracking-[0.18em] eyebrow-on-bg">Our Story</p>
             <h2 className="mt-2.5 text-[24px] font-extrabold leading-[1.2] tracking-[-0.025em] text-ink md:text-[30px]">
               Why We Created MyChoice.
             </h2>
@@ -278,11 +279,16 @@ export function About() {
           <div className="glass-panel relative overflow-hidden rounded-3xl p-6 md:p-9">
             {/* Compass decoration */}
             <div className="pointer-events-none absolute -right-16 top-1/2 hidden h-[300px] w-[300px] -translate-y-1/2 items-center justify-center md:flex">
-              <div className="absolute h-[300px] w-[300px] rounded-full border border-dashed border-[#e4d7f7]" />
-              <div className="absolute h-[210px] w-[210px] rounded-full border border-dashed border-[#e4d7f7]" />
-              <svg viewBox="0 0 100 100" className="relative h-[120px] w-[120px] motion-safe:animate-float-slow" aria-hidden="true">
-                <polygon points="50,10 58,50 50,90 42,50" fill="#e9dcff" />
-                <polygon points="50,10 58,50 50,58 42,50" fill="#c9aef3" />
+              <div className="absolute h-[300px] w-[300px] rounded-full border border-dashed border-primary/30" />
+              <div className="absolute h-[210px] w-[210px] rounded-full border border-dashed border-primary/25" />
+              <div className="absolute h-[150px] w-[150px] rounded-full border border-primary/20 bg-white/40 dark:bg-white/[0.05]" />
+              <svg viewBox="0 0 100 100" className="relative h-[128px] w-[128px] text-primary motion-safe:animate-float-slow" aria-hidden="true">
+                <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1.5" strokeDasharray="3 4" />
+                <polygon points="50,14 57,50 50,58 43,50" fill="currentColor" />
+                <polygon points="50,86 57,50 50,42 43,50" fill="currentColor" fillOpacity="0.38" />
+                <circle cx="50" cy="50" r="4.5" fill="currentColor" />
+                <circle cx="50" cy="50" r="1.8" fill="#ffffff" />
+                <text x="50" y="28" textAnchor="middle" fontSize="10" fontWeight="700" fill="currentColor">N</text>
               </svg>
             </div>
 
@@ -290,7 +296,7 @@ export function About() {
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#f1e7ff] text-primary">
                 <Compass className="h-4 w-4" />
               </span>
-              <p className="mt-3 text-[8.5px] font-bold uppercase tracking-[0.18em] text-muted">
+              <p className="mt-3 text-[8.5px] font-bold uppercase tracking-[0.18em] text-primary">
                 North Star
               </p>
               <h2 className="mt-1.5 text-[24px] font-extrabold leading-[1.2] tracking-[-0.025em] text-ink md:text-[28px]">
@@ -314,7 +320,7 @@ export function About() {
       <section className="py-14 md:py-16">
         <div className="mx-auto w-full max-w-[1180px] px-6 md:px-8">
           <div className="text-center">
-            <p className="text-[8.5px] font-bold uppercase tracking-[0.2em] text-primary">
+            <p className="text-[8.5px] font-bold uppercase tracking-[0.2em] eyebrow-on-bg">
               Purpose Driven
             </p>
             <h2 className="mt-2.5 text-[24px] font-extrabold leading-[1.2] tracking-[-0.025em] text-ink md:text-[30px]">
@@ -326,7 +332,7 @@ export function About() {
             </p>
           </div>
 
-          <div className="mt-8 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid auto-rows-fr gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
             {mission.map((item) => (
               <div
                 key={item.title}
@@ -348,7 +354,7 @@ export function About() {
       <section className="py-14 md:py-16">
         <div className="mx-auto w-full max-w-[1180px] px-6 md:px-8">
           <div className="text-center">
-            <p className="text-[8.5px] font-bold uppercase tracking-[0.2em] text-primary">
+            <p className="text-[8.5px] font-bold uppercase tracking-[0.2em] eyebrow-on-bg">
               Our Methodology
             </p>
             <h2 className="mt-2.5 text-[24px] font-extrabold leading-[1.2] tracking-[-0.025em] text-ink md:text-[30px]">
@@ -359,7 +365,7 @@ export function About() {
             </p>
           </div>
 
-          <div className="mt-8 grid gap-3.5 md:grid-cols-3">
+          <div className="mt-8 grid auto-rows-fr gap-3.5 md:grid-cols-3">
             {foundations.map((item) => (
               <div
                 key={item.title}
@@ -373,9 +379,11 @@ export function About() {
                 </p>
                 <h3 className="mt-1.5 text-[13.5px] font-bold text-ink">{item.title}</h3>
                 <p className="mt-1.5 flex-1 text-[10.5px] leading-[1.8] text-muted">{item.desc}</p>
-                <span className="mt-4 inline-flex rounded-lg border border-line bg-[#faf7ff] px-2.5 py-1.5 text-[9px] font-medium text-muted">
-                  {item.chip}
-                </span>
+                <div className="mt-auto pt-4">
+                  <span className="inline-flex rounded-lg border border-line bg-[#faf7ff] px-2.5 py-1.5 text-[9px] font-medium text-muted">
+                    {item.chip}
+                  </span>
+                </div>
               </div>
             ))}
           </div>
@@ -386,7 +394,7 @@ export function About() {
       <section className="py-14 md:py-16">
         <div className="mx-auto w-full max-w-[1180px] px-6 md:px-8">
           <div className="text-center">
-            <p className="text-[8.5px] font-bold uppercase tracking-[0.2em] text-primary">
+            <p className="text-[8.5px] font-bold uppercase tracking-[0.2em] eyebrow-on-bg">
               Your Decision Companion
             </p>
             <h2 className="mt-2.5 text-[24px] font-extrabold leading-[1.2] tracking-[-0.025em] text-ink md:text-[30px]">
@@ -403,9 +411,9 @@ export function About() {
               <div className="flex justify-center rounded-2xl border border-white/70 bg-white/75 p-4">
                 <div className="flex h-[190px] w-[190px] items-center justify-center rounded-full bg-[#ece0ff] md:h-[220px] md:w-[220px]">
                   <img
-                    src={chobbyMascot}
+                    src={chobbyAmaze}
                     alt="Chobby mascot"
-                    className="h-[168px] w-[168px] rounded-full object-cover md:h-[196px] md:w-[196px]"
+                    className="h-[176px] w-[176px] object-contain drop-shadow-[0_18px_26px_rgba(0,0,0,0.4)] md:h-[204px] md:w-[204px]"
                   />
                 </div>
               </div>
@@ -498,9 +506,9 @@ export function About() {
               <div className="flex justify-start md:justify-end">
                 <div className="flex h-[112px] w-[112px] items-center justify-center rounded-2xl bg-white/10 md:h-[128px] md:w-[128px]">
                   <img
-                    src={chobbyMascot}
+                    src={chobbyWaving}
                     alt="Chobby mascot"
-                    className="h-[100px] w-[100px] rounded-full object-cover md:h-[114px] md:w-[114px]"
+                    className="h-[104px] w-[104px] object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.4)] md:h-[120px] md:w-[120px]"
                   />
                 </div>
               </div>

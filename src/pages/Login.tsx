@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Download, LockKeyhole, ShieldCheck, Smartphone } from 'lucide-react'
 import { Navbar } from '@/components/navbar/Navbar'
 import { Footer } from '@/components/footer/Footer'
-import chobbyChecklist from '@/assets/chobby-checklist.webp'
+import chobbyWaving from '@/assets/chobby-waving.webp'
 import { APK_URL } from '@/lib/links'
 
 export function Login() {
@@ -64,9 +64,9 @@ export function Login() {
                   <Smartphone className="h-4 w-4" />
                 </span>
                 <img
-                  src={chobbyChecklist}
+                  src={chobbyWaving}
                   alt=""
-                  className="h-12 w-12 animate-float-slow rounded-full object-contain"
+                  className="h-14 w-14 animate-float-slow object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.4)]"
                 />
               </div>
               <h2 className="relative mt-4 text-[17px] font-bold tracking-[-0.01em] text-ink">

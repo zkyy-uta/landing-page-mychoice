@@ -20,6 +20,7 @@ import { useAdminAuth } from './AdminAuth'
 import { AdminLogin } from './pages/AdminLogin'
 import { loadNotifications, useReadNotifications } from './notifications'
 import { useAsyncData } from './useAsync'
+import { ThemeToggle } from '@/components/theme/ThemeToggle'
 
 const navItems = [
   { key: 'overview', label: 'Overview', href: '/admin', icon: LayoutGrid, end: true },
@@ -39,7 +40,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
     <div className="flex h-full flex-col bg-white/70 backdrop-blur-2xl">
       <div className="flex items-center gap-2.5 px-5 pb-5 pt-5">
         <Link to="/" className="flex items-center gap-2.5">
-          <img src="/favicon.png" alt="" className="h-8 w-8 rounded-[10px]" />
+          <img src="/favicon.png" alt="" className="h-8 w-8 rounded-[10px] bg-white/95 p-0.5 ring-1 ring-white/70" />
           <span className="leading-tight">
             <span className="block text-[14.5px] font-semibold tracking-[-0.01em] text-[#171021]">MyChoice</span>
             <span className="block text-[8.5px] font-bold uppercase tracking-[0.22em] text-[#a99fbb]">Admin Core</span>
@@ -175,6 +176,8 @@ function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
         </form>
 
         <div className="ml-auto flex shrink-0 items-center gap-1.5 pl-2">
+          <ThemeToggle className="h-8 w-8" />
+
           <Link
             to="/admin/notifications"
             aria-label="Notifications"
@@ -243,7 +246,7 @@ export function RequireAdmin() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#f3ebfe] via-[#faf6ff] to-[#efe4ff]">
+      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#f3ebfe] via-[#faf6ff] to-[#efe4ff] dark:bg-none">
         <span className="h-6 w-6 animate-spin rounded-full border-2 border-[#ded3f2] border-t-[#6d34d9]" />
       </div>
     )
@@ -256,7 +259,7 @@ export function RequireAdmin() {
     // dashboard is not rendered at all, so nothing behind it stays visible.
     if (sessionExpired) {
       return (
-        <div className="fixed inset-0 z-[100] overflow-y-auto bg-[#f7f2fc]">
+        <div className="fixed inset-0 z-[100] overflow-y-auto bg-[#f7f1ff] dark:bg-[#0f0a24]">
           <AdminLogin from={`${location.pathname}${location.search}`} />
         </div>
       )
@@ -276,7 +279,7 @@ function AdminShell() {
   }, [location.pathname])
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#f3ebfe] via-[#faf6ff] to-[#efe4ff]">
+    <div className="min-h-screen bg-gradient-to-br from-[#f3ebfe] via-[#faf6ff] to-[#efe4ff] dark:bg-none">
       <aside className="fixed inset-y-0 left-0 hidden w-[238px] border-r border-white/60 shadow-[8px_0_30px_-26px_rgba(76,29,149,0.35)] lg:block">
         <SidebarContent />
       </aside>

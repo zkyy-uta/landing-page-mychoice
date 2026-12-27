@@ -42,8 +42,9 @@ import {
 } from 'lucide-react'
 import { Navbar } from '@/components/navbar/Navbar'
 import { Footer } from '@/components/footer/Footer'
-import chobbyChecklist from '@/assets/chobby-checklist.webp'
-import chobbyHi from '@/assets/chobby-hi.webp'
+import chobbyAmaze from '@/assets/chobby-amaze.webp'
+import chobbyThinking from '@/assets/chobby-thinking.webp'
+import chobbyWaving from '@/assets/chobby-waving.webp'
 import { cn } from '@/lib/utils'
 import {
   datasetFor,
@@ -174,9 +175,9 @@ function PromoDialog({ onClose }: { onClose: () => void }) {
         <div className="relative bg-gradient-to-br from-[#f4ecfe] via-[#f8f3ff] to-white px-6 pb-4 pt-7 text-center">
           <div className="pointer-events-none absolute left-1/2 top-3 h-32 w-32 -translate-x-1/2 rounded-full bg-[#e6d8fb] blur-2xl" />
           <img
-            src={chobbyChecklist}
+            src={chobbyWaving}
             alt=""
-            className="relative mx-auto h-24 w-24 animate-float rounded-full object-contain"
+            className="relative mx-auto h-24 w-24 animate-float object-contain drop-shadow-[0_14px_22px_rgba(0,0,0,0.45)]"
           />
           <span className="relative mt-2 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[8.5px] font-bold uppercase tracking-[0.14em] text-primary">
             <Lock className="h-2.5 w-2.5" />
@@ -493,8 +494,8 @@ export function Explore() {
                 {/* Copilot banner */}
                 <div className="rounded-2xl bg-gradient-to-r from-[#f6efff] via-[#f8f3ff] to-[#fbf8ff] p-4 md:p-5">
                   <div className="flex items-start gap-3.5">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-[#eadcff]">
-                      <img src={chobbyHi} alt="Chobby" className="h-full w-full object-cover" />
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/10 ring-1 ring-white/15">
+                      <img src={chobbyThinking} alt="Chobby" className="h-10 w-10 object-contain" />
                     </div>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
@@ -661,7 +662,7 @@ export function Explore() {
                 </div>
 
                 {/* Candidate cards */}
-                <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+                <div className="mt-4 grid min-w-0 auto-rows-fr grid-cols-1 gap-2.5 sm:grid-cols-2">
                   {visible.map((item) => {
                     const isActive = picked.includes(item.name)
                     return (
@@ -670,7 +671,7 @@ export function Explore() {
                         type="button"
                         onClick={() => togglePicked(item.name)}
                         className={cn(
-                          'rounded-xl border p-3.5 text-left transition-colors',
+                          'min-w-0 rounded-xl border p-3.5 text-left transition-colors',
                           isActive ? 'border-[#b190f2] bg-[#fbf8ff]' : 'border-line bg-white hover:bg-[#fdfbff]'
                         )}
                       >
@@ -679,7 +680,7 @@ export function Explore() {
                             <p className="text-[8.5px] font-semibold uppercase tracking-[0.14em] text-muted">
                               {item.brand}
                             </p>
-                            <p className="mt-0.5 truncate text-[12.5px] font-bold text-ink">{item.name}</p>
+                            <p className="mt-0.5 break-words text-[12.5px] font-bold leading-snug text-ink">{item.name}</p>
                           </div>
                           <span
                             className={cn(
@@ -697,7 +698,7 @@ export function Explore() {
                           {item.specs.map((spec) => (
                             <div key={spec.label} className="min-w-0">
                               <p className="text-[8px] uppercase tracking-wide text-muted">{spec.label}</p>
-                              <p className="mt-0.5 truncate text-[9.5px] font-semibold text-ink">{spec.value}</p>
+                              <p className="mt-0.5 break-words text-[9.5px] font-semibold leading-tight text-ink">{spec.value}</p>
                             </div>
                           ))}
                         </div>
@@ -1256,9 +1257,9 @@ export function Explore() {
 
               <div className="flex justify-start md:justify-end">
                 <img
-                  src={chobbyHi}
+                  src={chobbyAmaze}
                   alt="Chobby waving"
-                  className="h-[140px] w-auto animate-float-slow object-contain drop-shadow-[0_24px_40px_rgba(0,0,0,0.25)]"
+                  className="h-[150px] w-auto animate-float-slow object-contain drop-shadow-[0_24px_40px_rgba(0,0,0,0.45)]"
                 />
               </div>
             </div>

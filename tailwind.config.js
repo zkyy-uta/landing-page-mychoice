@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -7,18 +8,19 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: '#171021',
-        muted: '#6a6275',
-        canvas: '#f7f2fc',
-        line: '#ece3f8',
+        /* Theme-aware tokens: light values by default, dark values under html.dark. */
+        ink: 'rgb(var(--c-ink) / <alpha-value>)',
+        muted: 'rgb(var(--c-muted) / <alpha-value>)',
+        canvas: 'rgb(var(--c-canvas) / <alpha-value>)',
+        line: 'rgb(var(--c-line) / <alpha-value>)',
         primary: {
           DEFAULT: '#7652CB',
-          soft: '#f3ecfe',
-          tint: '#e7d9fb',
-          deep: '#5f3daf',
+          soft: 'rgb(var(--c-primary-soft) / <alpha-value>)',
+          tint: 'rgb(var(--c-primary-tint) / <alpha-value>)',
+          deep: 'rgb(var(--c-primary-deep) / <alpha-value>)',
         },
-        text: '#6b6375',
-        'text-h': '#08060d',
+        text: 'rgb(var(--c-muted) / <alpha-value>)',
+        'text-h': 'rgb(var(--c-ink) / <alpha-value>)',
         brand: {
           50: '#f8f4ff',
           100: '#f3e8ff',

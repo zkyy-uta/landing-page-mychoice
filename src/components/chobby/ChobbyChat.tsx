@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowRight, ChevronDown, Headset, Mail, Send, User, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import chobbyMascot from '@/assets/chobby-mascot.png'
+import chobbyThinking from '@/assets/chobby-thinking.webp'
+import chobbyWaving from '@/assets/chobby-waving.webp'
 
 const OPEN_EVENT = 'chobby:open'
 
@@ -240,6 +241,8 @@ export function ChobbyChat() {
   }, [])
 
   useEffect(() => {
+    // Do not auto-open the greeting panel on phones; it covers the page content.
+    if (window.matchMedia('(max-width: 767px)').matches) return
     const timer = window.setTimeout(() => setBubbleOpen(true), 2200)
     return () => window.clearTimeout(timer)
   }, [])
@@ -326,9 +329,9 @@ export function ChobbyChat() {
           </button>
           <div className="flex items-center gap-2">
             <img
-              src={chobbyMascot}
+              src={chobbyThinking}
               alt=""
-              className="h-8 w-8 rounded-full border border-line object-cover motion-safe:animate-float-sm"
+              className="h-9 w-9 object-contain motion-safe:animate-float-sm"
             />
             <span className="flex items-center gap-1 text-[12px] font-bold text-ink">
               CS Chobby
@@ -360,9 +363,9 @@ export function ChobbyChat() {
       >
         <span className="relative motion-safe:animate-float-sm">
           <img
-            src={chobbyMascot}
+            src={chobbyWaving}
             alt=""
-            className="h-9 w-9 rounded-full border-2 border-white object-cover transition-transform duration-300 group-hover:scale-105"
+            className="h-10 w-10 object-contain transition-transform duration-300 group-hover:scale-105"
           />
           <span className="absolute -bottom-0.5 -right-0.5 flex h-3 w-3">
             <span className="absolute inline-flex h-full w-full rounded-full bg-[#22c55e] opacity-60 motion-safe:animate-ping" />
@@ -386,9 +389,9 @@ export function ChobbyChat() {
           <div className="flex items-center gap-3 bg-gradient-to-br from-[#8b5cf6] to-[#6d28d9] px-4 py-3.5 text-white">
             <span className="relative shrink-0 motion-safe:animate-float-sm">
               <img
-                src={chobbyMascot}
+                src={chobbyWaving}
                 alt="Chobby"
-                className="h-10 w-10 rounded-full border-2 border-white/80 object-cover"
+                className="h-12 w-12 object-contain drop-shadow-[0_8px_12px_rgba(0,0,0,0.35)]"
               />
               <span className="absolute -bottom-0.5 -right-0.5 flex h-3 w-3">
                 <span className="absolute inline-flex h-full w-full rounded-full bg-[#4ade80] opacity-60 motion-safe:animate-ping" />
@@ -519,9 +522,9 @@ export function ChobbyChat() {
               message.from === 'bot' ? (
                 <div key={message.id} className="flex items-end gap-2 motion-safe:animate-fade-in">
                   <img
-                    src={chobbyMascot}
+                    src={chobbyThinking}
                     alt=""
-                    className="mb-0.5 h-6 w-6 shrink-0 rounded-full border border-line object-cover"
+                    className="mb-0.5 h-7 w-7 shrink-0 object-contain"
                   />
                   <p className="max-w-[85%] rounded-2xl rounded-bl-md border border-line bg-white px-3 py-2.5 text-[11.5px] leading-[1.65] text-ink shadow-[0_1px_2px_rgba(60,20,120,0.04)]">
                     {message.text}
@@ -539,9 +542,9 @@ export function ChobbyChat() {
             {typing && (
               <div className="flex items-end gap-2">
                 <img
-                  src={chobbyMascot}
+                  src={chobbyThinking}
                   alt=""
-                  className="mb-0.5 h-6 w-6 shrink-0 rounded-full border border-line object-cover"
+                  className="mb-0.5 h-7 w-7 shrink-0 object-contain"
                 />
                 <span className="flex items-center gap-1 rounded-2xl rounded-bl-md border border-line bg-white px-3 py-3">
                   {[0, 150, 300].map((delay) => (

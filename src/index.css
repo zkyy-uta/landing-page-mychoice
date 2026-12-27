@@ -3,24 +3,85 @@
 @tailwind utilities;
 
 @layer base {
+  /* Light theme by default; dark tokens apply only under html.dark. */
   :root {
-    --text: #6b6375;
-    --text-h: #08060d;
-    --bg: #fff;
-    --border: #e5e4e7;
+    --c-ink: 23 16 35;
+    --c-muted: 58 48 82;
+    --c-canvas: 247 242 255;
+    --c-line: 232 222 248;
+    --c-primary-soft: 243 236 255;
+    --c-primary-tint: 229 215 251;
+    --c-primary-deep: 91 47 201;
+    --text: #3a3052;
+    --text-h: #171023;
+    --bg: #f7f2ff;
+    --border: rgba(118, 82, 203, 0.14);
     --accent: #7652cb;
+    color-scheme: light;
+  }
+
+  html.dark {
+    --c-ink: 245 241 255;
+    --c-muted: 185 176 214;
+    --c-canvas: 15 10 36;
+    --c-line: 44 36 72;
+    --c-primary-soft: 36 27 71;
+    --c-primary-tint: 77 60 134;
+    --c-primary-deep: 95 61 175;
+    --text: #b9b0d6;
+    --text-h: #f5f1ff;
+    --bg: #0f0a24;
+    --border: rgba(255, 255, 255, 0.14);
+    --accent: #7652cb;
+    color-scheme: dark;
+  }
+
+  html {
+    background-color: #f6f0ff;
+  }
+
+  html.dark {
+    background-color: #0f0a24;
   }
 
   body {
     @apply text-text-h font-sans antialiased;
     margin: 0;
     overflow-x: clip;
-    background-color: #f7f2fc;
+    color: rgb(var(--c-ink));
+    background-color: #f4eaff;
     background-image:
-      radial-gradient(58rem 38rem at 6% -10%, rgba(214, 190, 255, 0.55), transparent 62%),
-      radial-gradient(46rem 34rem at 102% 2%, rgba(236, 224, 255, 0.8), transparent 64%),
-      radial-gradient(52rem 40rem at 50% 112%, rgba(219, 200, 252, 0.5), transparent 62%);
+      /* soft pink bloom on top of the supplied abstract background */
+      radial-gradient(46rem 40rem at 92% 4%, rgba(255, 190, 236, 0.35), transparent 62%),
+      /* light pastel veil keeps text readable */
+      linear-gradient(150deg, rgba(253, 247, 255, 0.7) 0%, rgba(244, 233, 255, 0.56) 46%, rgba(237, 225, 255, 0.66) 100%),
+      url('./assets/bg-abstract.webp');
+    background-repeat: no-repeat;
+    background-size: auto, auto, cover;
+    background-position: 0 0, 0 0, center;
     background-attachment: fixed;
+  }
+
+  html.dark body {
+    background-color: #0f0a24;
+    background-image:
+      radial-gradient(58rem 40rem at 10% -10%, rgba(255, 168, 76, 0.2), transparent 60%),
+      radial-gradient(52rem 40rem at 98% -4%, rgba(103, 84, 255, 0.4), transparent 62%),
+      radial-gradient(44rem 36rem at 2% 58%, rgba(64, 120, 255, 0.24), transparent 62%),
+      radial-gradient(46rem 36rem at 102% 86%, rgba(255, 150, 70, 0.16), transparent 62%),
+      linear-gradient(160deg, #19123d 0%, #110b2a 46%, #0c081f 100%);
+    background-size: auto;
+    background-position: 0 0;
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background: rgba(118, 82, 203, 0.22);
+  }
+
+  html.dark ::selection {
+    background: rgba(150, 118, 255, 0.45);
+    color: #fff;
   }
 
   h1, h2, h3, h4 {
@@ -79,7 +140,11 @@
 
   /* Shared hover lift, click feedback and focus ring for links and buttons. */
   .btn-interactive {
-    @apply transition-all duration-200 ease-out will-change-transform hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45 focus-visible:ring-offset-2;
+    @apply transition-all duration-200 ease-out will-change-transform hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f6f0ff];
+  }
+
+  html.dark .btn-interactive {
+    --tw-ring-offset-color: #0f0a24;
   }
 
   /* Soft lavender tile for outline icons. */
@@ -87,21 +152,49 @@
     @apply flex items-center justify-center rounded-xl bg-primary-soft text-primary transition-colors duration-300;
   }
 
-  /* Glassmorphism: translucent white over the lavender canvas, kept readable. */
+  /* Glassmorphism: frosted light panels over the pastel canvas. */
   .glass-card {
-    @apply rounded-2xl border border-white/70 bg-white/70 shadow-[0_18px_50px_-34px_rgba(76,29,149,0.38)] backdrop-blur-xl;
+    @apply rounded-2xl border border-white/70 bg-white/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_20px_50px_-30px_rgba(76,29,149,0.38)] backdrop-blur-xl;
   }
 
   .glass-panel {
-    @apply rounded-3xl border border-white/70 bg-white/65 shadow-[0_30px_80px_-48px_rgba(76,29,149,0.45)] backdrop-blur-2xl;
+    @apply rounded-3xl border border-white/75 bg-white/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_34px_80px_-40px_rgba(76,29,149,0.42)] backdrop-blur-2xl;
   }
 
   .glass-chip {
-    @apply border border-white/70 bg-white/70 backdrop-blur-md;
+    @apply border border-white/70 bg-white/55 backdrop-blur-md;
   }
 
   .glass-hover {
-    @apply transition-all duration-300 hover:-translate-y-1 hover:border-white hover:bg-white/80 hover:shadow-[0_26px_60px_-34px_rgba(76,29,149,0.45)];
+    @apply transition-all duration-300 hover:-translate-y-1 hover:border-white hover:bg-white/80 hover:shadow-[inset_0_1px_0_rgba(255,255,255,1),0_28px_60px_-30px_rgba(76,29,149,0.45)];
+  }
+
+  /* Section eyebrows that sit directly on the pastel background stay light. */
+  .eyebrow-on-bg {
+    color: #fdfbff;
+    text-shadow: 0 1px 10px rgba(76, 29, 149, 0.6), 0 0 2px rgba(76, 29, 149, 0.4);
+  }
+
+  html.dark .eyebrow-on-bg {
+    color: #e9e0ff;
+    text-shadow: none;
+  }
+
+  /* Dark glassmorphism: translucent panels over the glowing indigo canvas. */
+  html.dark .glass-card {
+    @apply border-white/15 bg-white/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_24px_60px_-32px_rgba(0,0,0,0.7)];
+  }
+
+  html.dark .glass-panel {
+    @apply border-white/15 bg-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_34px_80px_-40px_rgba(0,0,0,0.75)];
+  }
+
+  html.dark .glass-chip {
+    @apply border-white/15 bg-white/[0.07];
+  }
+
+  html.dark .glass-hover {
+    @apply hover:border-white/30 hover:bg-white/[0.11] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_28px_60px_-30px_rgba(0,0,0,0.75)];
   }
 }
 
@@ -109,6 +202,381 @@
   .text-balance {
     text-wrap: balance;
   }
+}
+
+/* ────────────────────────────────────────────────────────────────
+   Dark glass theme map
+   Existing light utilities across the site and admin are mapped to
+   the dark, translucent palette so every surface stays consistent
+   and text keeps strong contrast. Attribute selectors match exact
+   class tokens, so layouts and responsive rules stay untouched.
+   ──────────────────────────────────────────────────────────────── */
+
+/* Main text: dark hex → near white */
+html.dark body [class~="text-[#08060d]"],
+html.dark body [class~="text-[#171021]"],
+html.dark body [class~="text-[#2b1b3d]"],
+html.dark body [class~="text-[#2b2138]"],
+html.dark body [class~="text-[#3d3448]"],
+html.dark body [class~="text-[#4d445c]"],
+html.dark body [class~="text-[#5c5368]"],
+html.dark body [class~="text-[#5f5769]"],
+html.dark body [class~="hover:text-[#4d445c]"]:hover {
+  color: #f5f1ff;
+}
+
+/* Secondary text */
+html.dark body [class~="text-[#6b6279]"],
+html.dark body [class~="text-[#6f677e]"],
+html.dark body [class~="text-[#79708a]"],
+html.dark body [class~="text-[#857b96]"],
+html.dark body [class~="text-[#8b8298]"],
+html.dark body [class~="text-[#8d84a0]"],
+html.dark body [class~="text-[#9a90ac]"],
+html.dark body [class~="text-[#a39aae]"],
+html.dark body [class~="text-[#a99fbb]"],
+html.dark body [class~="text-[#b3aac2]"],
+html.dark body [class~="text-[#b6a8c9]"],
+html.dark body [class~="text-[#8a7a5c]"],
+html.dark body [class~="placeholder:text-[#a99fbb]"]::placeholder,
+html.dark body [class~="placeholder:text-[#b0a7bf]"]::placeholder {
+  color: #b9b0d6;
+}
+
+/* Faint separators and helper labels */
+html.dark body [class~="text-[#c9c0d6]"] {
+  color: #7f76a0;
+}
+
+/* Purple accent text */
+html.dark body [class~="text-primary"],
+html.dark body [class~="text-[#4a1fa8]"],
+html.dark body [class~="text-[#5b21b6]"],
+html.dark body [class~="text-[#6b28d9]"],
+html.dark body [class~="text-[#6d34d9]"],
+html.dark body [class~="text-[#8b5cf6]"],
+html.dark body [class~="hover:text-primary"]:hover,
+html.dark body [class~="hover:text-primary-deep"]:hover,
+html.dark body [class~="hover:text-[#4a1fa8]"]:hover,
+html.dark body [class~="hover:text-[#6d34d9]"]:hover,
+html.dark .group:hover [class~="group-hover:text-primary"] {
+  color: #c4abff;
+}
+
+/* Green / success text */
+html.dark body [class~="text-[#127a4b]"],
+html.dark body [class~="text-[#137a4c]"],
+html.dark body [class~="text-[#15803d]"],
+html.dark body [class~="text-[#16a34a]"] {
+  color: #6ee7a8;
+}
+
+/* Red / rose text */
+html.dark body [class~="text-[#9c2436]"],
+html.dark body [class~="text-[#a82a39]"],
+html.dark body [class~="text-[#b02a3c]"],
+html.dark body [class~="text-[#b02a5b]"],
+html.dark body [class~="text-[#b91c1c]"],
+html.dark body [class~="text-[#bd2c45]"],
+html.dark body [class~="text-[#bf2b38]"],
+html.dark body [class~="text-[#dc2626]"],
+html.dark body [class~="hover:text-[#b91c1c]"]:hover,
+html.dark body [class~="hover:text-[#c02a3c]"]:hover {
+  color: #ff9fb0;
+}
+
+/* Amber / warning / blue text */
+html.dark body [class~="text-[#8a6212]"],
+html.dark body [class~="text-[#9a6508]"],
+html.dark body [class~="text-[#a26708]"] {
+  color: #ffd18a;
+}
+
+html.dark body [class~="text-[#2455b8]"] {
+  color: #9dc0ff;
+}
+
+/* ── Solid light surfaces → dark glass ─────────────────────────── */
+
+/* Plain white cards, pills and buttons */
+html.dark body [class~="bg-white"],
+html.dark body [class~="bg-[#faf6ff]"],
+html.dark body [class~="bg-[#faf7fe]"],
+html.dark body [class~="bg-[#faf7ff]"],
+html.dark body [class~="bg-[#faf8ff]"],
+html.dark body [class~="bg-[#fbf8ff]"],
+html.dark body [class~="bg-[#fbf8fe]"],
+html.dark body [class~="bg-[#fbf9fd]"],
+html.dark body [class~="bg-[#fbf9fe]"],
+html.dark body [class~="bg-[#fdfaff]"],
+html.dark body [class~="bg-[#fdfbff]"],
+html.dark body [class~="bg-[#f7f2fc]"],
+html.dark body [class~="bg-[#f7f3fd]"],
+html.dark body [class~="bg-[#f8f4fd]"],
+html.dark body [class~="bg-[#f8f4ff]"],
+html.dark body [class~="bg-[#f9f5ff]"],
+html.dark body [class~="bg-[#f4edfe]"],
+html.dark body [class~="bg-[#f5f0fe]"],
+html.dark body [class~="bg-[#f6f2fb]"] {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+/* Soft lavender tints → translucent violet */
+html.dark body [class~="bg-[#e5dff0]"],
+html.dark body [class~="bg-[#e5eefd]"],
+html.dark body [class~="bg-[#e7dbf8]"],
+html.dark body [class~="bg-[#ece4fd]"],
+html.dark body [class~="bg-[#eee7f7]"],
+html.dark body [class~="bg-[#ece0ff]"],
+html.dark body [class~="bg-[#e9dcff]"],
+html.dark body [class~="bg-[#e6d8fb]"],
+html.dark body [class~="bg-[#e3d3fb]"],
+html.dark body [class~="bg-[#efe4ff]"],
+html.dark body [class~="bg-[#efe4fe]"],
+html.dark body [class~="bg-[#efe6fb]"],
+html.dark body [class~="bg-[#efeadf]"],
+html.dark body [class~="bg-[#efe7f8]"],
+html.dark body [class~="bg-[#f0e7fe]"],
+html.dark body [class~="bg-[#f1e7ff]"],
+html.dark body [class~="bg-[#f1e8ff]"],
+html.dark body [class~="bg-[#f1e9fe]"],
+html.dark body [class~="bg-[#f1eafc]"],
+html.dark body [class~="bg-[#f1ebfa]"],
+html.dark body [class~="bg-[#f1ecf9]"],
+html.dark body [class~="bg-[#f2eafe]"],
+html.dark body [class~="bg-[#f2ecfa]"],
+html.dark body [class~="bg-[#f2ecfd]"],
+html.dark body [class~="bg-[#f3ecfe]"],
+html.dark body [class~="bg-[#f4ecfe]"],
+html.dark body [class~="bg-[#f4eefb]"],
+html.dark body [class~="bg-[#f4f1f8]"],
+html.dark body [class~="bg-[#f5efff]"],
+html.dark body [class~="bg-[#f5f0fe]"],
+html.dark body [class~="bg-[#f6efff]"],
+html.dark body [class~="bg-[#f6f0fe]"],
+html.dark body [class~="bg-[#f6f1fd]"],
+html.dark body [class~="bg-[#f7f2ff]"],
+html.dark body [class~="bg-[#f8f2ff]"],
+html.dark body [class~="bg-[#f8f3ff]"] {
+  background-color: rgba(140, 105, 255, 0.16);
+}
+
+/* Green, rose and amber semantic tints */
+html.dark body [class~="bg-[#e2f7ec]"],
+html.dark body [class~="bg-[#e4f8ee]"],
+html.dark body [class~="bg-[#e6f7ed]"],
+html.dark body [class~="bg-[#e9f8ef]"],
+html.dark body [class~="bg-[#e9f9ee]"],
+html.dark body [class~="bg-[#eafaf0]"],
+html.dark body [class~="bg-[#f1fbf4]"],
+html.dark body [class~="bg-[#f2fbf5]"],
+html.dark body [class~="bg-[#f6fdf9]"] {
+  background-color: rgba(52, 211, 153, 0.14);
+}
+
+html.dark body [class~="bg-[#fde8ef]"],
+html.dark body [class~="bg-[#fdecec]"],
+html.dark body [class~="bg-[#fdecef]"],
+html.dark body [class~="bg-[#fdeef0]"],
+html.dark body [class~="bg-[#fdf2f2]"],
+html.dark body [class~="bg-[#fdf3f4]"],
+html.dark body [class~="bg-[#fdf4f5]"] {
+  background-color: rgba(251, 113, 133, 0.14);
+}
+
+html.dark body [class~="bg-[#fdf1dc]"],
+html.dark body [class~="bg-[#fdf3e2]"],
+html.dark body [class~="bg-[#fef9ee]"] {
+  background-color: rgba(251, 191, 36, 0.14);
+}
+
+/* Dark buttons that sat on light pages become glass buttons */
+html.dark body [class~="bg-[#2b1b3d]"],
+html.dark body [class~="bg-[#2b1b3d]/45"] {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+/* White-alpha fills: strong ones read as dark glass, light overlays stay */
+html.dark body [class~="bg-white/30"],
+html.dark body [class~="bg-white/45"],
+html.dark body [class~="bg-white/50"],
+html.dark body [class~="bg-white/55"] {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+html.dark body [class~="bg-white/60"],
+html.dark body [class~="bg-white/65"],
+html.dark body [class~="bg-white/70"],
+html.dark body [class~="bg-white/75"] {
+  background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark body [class~="bg-white/80"],
+html.dark body [class~="bg-white/85"] {
+  background-color: rgba(255, 255, 255, 0.09);
+}
+
+/* Modal panels and menus keep a dark, readable body behind their blur */
+html.dark body [class~="bg-white/90"][class*="backdrop-blur"],
+html.dark body [class~="bg-white/95"][class*="backdrop-blur"] {
+  background-color: rgba(19, 13, 43, 0.86);
+}
+
+/* Small solid-ish input fills become glass */
+html.dark body [class~="bg-[#fdfbff]"][class*="focus:bg-white"]:focus,
+html.dark body [class~="bg-[#faf8ff]"]:focus {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* ── Hover fills ──────────────────────────────────────────────── */
+html.dark body [class~="hover:bg-white"]:hover,
+html.dark body [class~="hover:bg-white/85"]:hover,
+html.dark body [class~="hover:bg-white/90"]:hover,
+html.dark body [class~="hover:bg-[#e6d8f9]"]:hover,
+html.dark body [class~="hover:bg-[#efe6fd]"]:hover,
+html.dark body [class~="hover:bg-[#f1e9ff]"]:hover,
+html.dark body [class~="hover:bg-[#f2eaff]"]:hover,
+html.dark body [class~="hover:bg-[#f4efff]"]:hover,
+html.dark body [class~="hover:bg-[#f5efff]"]:hover,
+html.dark body [class~="hover:bg-[#f6f1ff]"]:hover,
+html.dark body [class~="hover:bg-[#f7f2ff]"]:hover,
+html.dark body [class~="hover:bg-[#f8f4ff]"]:hover,
+html.dark body [class~="hover:bg-[#faf7fe]"]:hover,
+html.dark body [class~="hover:bg-[#faf7ff]"]:hover,
+html.dark body [class~="hover:bg-[#fbf8ff]"]:hover,
+html.dark body [class~="hover:bg-[#fdfbff]"]:hover,
+html.dark body [class~="hover:bg-[#3b2653]"]:hover {
+  background-color: rgba(255, 255, 255, 0.11);
+}
+
+html.dark body [class~="hover:bg-[#fbe9eb]"]:hover,
+html.dark body [class~="hover:bg-[#fdf3f4]"]:hover,
+html.dark body [class~="hover:bg-[#fdeef0]"]:hover {
+  background-color: rgba(251, 113, 133, 0.16);
+}
+
+/* ── Borders and rings ────────────────────────────────────────── */
+html.dark body [class~="border-line"],
+html.dark body [class~="border-[#c4a9f7]"],
+html.dark body [class~="border-[#6d34d9]"],
+html.dark body [class~="border-[#7652CB]"] {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+html.dark body [class~="border-white"],
+html.dark body [class~="border-white/60"],
+html.dark body [class~="border-white/70"],
+html.dark body [class~="border-white/80"],
+html.dark body [class~="hover:border-white"]:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+html.dark body [class~="hover:border-white"]:hover {
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+html.dark body [class~="border-[#a78bfa]"],
+html.dark body [class~="border-[#b190f2]"],
+html.dark body [class~="border-[#d6c4f5]"],
+html.dark body [class~="border-[#d9c4fb]"],
+html.dark body [class~="border-[#d9c6fb]"],
+html.dark body [class~="border-[#e2d8f1]"],
+html.dark body [class~="border-[#e3d5fb]"],
+html.dark body [class~="border-[#e4d7f7]"],
+html.dark body [class~="border-[#e7d9fb]"],
+html.dark body [class~="border-[#eae2f7]"],
+html.dark body [class~="border-[#ece4f8]"],
+html.dark body [class~="border-[#eee7f7]"],
+html.dark body [class~="border-[#ded3f2]"],
+html.dark body [class~="border-[#f0eaf9]"],
+html.dark body [class~="border-[#f1eafc]"],
+html.dark body [class~="border-[#f2ecfa]"],
+html.dark body [class~="border-[#f3edfb]"],
+html.dark body [class~="border-[#f3eefb]"],
+html.dark body [class~="border-[#f4eefb]"],
+html.dark body [class~="border-[#f5effc]"],
+html.dark body [class~="border-[#f5f0fb]"],
+html.dark body [class~="hover:border-[#d6c4f5]"]:hover,
+html.dark body [class~="hover:border-primary-tint"]:hover,
+html.dark body [class~="focus:border-[#7c3aed]"]:focus,
+html.dark body [class~="focus:border-[#c4a9f7]"]:focus {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+html.dark body [class~="border-[#d9f0e2]"],
+html.dark body [class~="border-[#e7f7ee]"] {
+  border-color: rgba(52, 211, 153, 0.3);
+}
+
+html.dark body [class~="border-[#f6d5d8]"],
+html.dark body [class~="border-[#f6d9de]"],
+html.dark body [class~="border-[#f8d9dc]"] {
+  border-color: rgba(251, 113, 133, 0.35);
+}
+
+html.dark body [class~="border-[#f7e3bd]"] {
+  border-color: rgba(251, 191, 36, 0.35);
+}
+
+html.dark body [class~="ring-[#d9c4fb]"],
+html.dark body [class~="ring-[#e7d9fb]/70"],
+html.dark body [class~="ring-[#eadcff]"],
+html.dark body [class~="ring-[#f0eaf9]"],
+html.dark body [class~="ring-[#f1eafc]"],
+html.dark body [class~="focus:ring-primary-tint"]:focus,
+html.dark body [class~="focus:ring-[#7c3aed]/15"]:focus {
+  --tw-ring-color: rgba(255, 255, 255, 0.14);
+}
+
+html.dark body [class~="ring-[#dff3e6]"] {
+  --tw-ring-color: rgba(52, 211, 153, 0.3);
+}
+
+html.dark body [class~="divide-[#f5f0fb]"] > :not([hidden]) ~ :not([hidden]),
+html.dark body [class~="divide-[#f5f0fc]"] > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Focus fills on inputs */
+html.dark body [class~="focus:bg-white"]:focus {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* ── Pastel gradients → violet/indigo glows ───────────────────── */
+html.dark body [class~="from-[#f3ebfe]"],
+html.dark body [class~="from-[#f4ecfe]"],
+html.dark body [class~="from-[#f6f0fe]"],
+html.dark body [class~="from-[#f8f4ff]"] {
+  --tw-gradient-from: rgba(118, 86, 235, 0.28) var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(118 86 235 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+
+html.dark body [class~="from-[#f6efff]"],
+html.dark body [class~="from-[#faf6ff]"],
+html.dark body [class~="from-white/75"] {
+  --tw-gradient-from: rgba(140, 105, 255, 0.16) var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(140 105 255 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+
+html.dark body [class~="via-[#f0e4ff]"],
+html.dark body [class~="via-[#f8f3ff]"],
+html.dark body [class~="via-[#faf6ff]"],
+html.dark body [class~="via-[#f7f2fc]"] {
+  --tw-gradient-via: rgba(126, 96, 255, 0.2) var(--tw-gradient-via-position);
+  --tw-gradient-to: rgb(126 96 255 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to);
+}
+
+html.dark body [class~="to-white"],
+html.dark body [class~="to-[#efe4ff]"],
+html.dark body [class~="to-[#f6f0fe]"],
+html.dark body [class~="to-[#f7f0ff]"],
+html.dark body [class~="to-[#fbf8ff]"],
+html.dark body [class~="to-[#fdfaff]"],
+html.dark body [class~="to-[#f3ecfe]/80"] {
+  --tw-gradient-to: rgba(20, 14, 46, 0.12) var(--tw-gradient-to-position);
 }
 
 /* Respect users who ask the system for less motion. */

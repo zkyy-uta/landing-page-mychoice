@@ -26,10 +26,10 @@ import { Navbar } from '@/components/navbar/Navbar'
 import { Footer } from '@/components/footer/Footer'
 import { SignupCta } from '@/components/cta/SignupCta'
 import { ReviewWall } from '@/components/reviews/ReviewWall'
-import chobbyChecklist from '@/assets/chobby-checklist.webp'
-import chobbyCurious from '@/assets/chobby-curious.webp'
-import chobbyHi from '@/assets/chobby-hi.webp'
-import chobbyVerify from '@/assets/chobby-verify.webp'
+import chobbyAmaze from '@/assets/chobby-amaze.webp'
+import chobbyThinking from '@/assets/chobby-thinking.webp'
+import chobbyWaving from '@/assets/chobby-waving.webp'
+import chobbyMascot from '@/assets/chobby-mascot.png'
 import { cn } from '@/lib/utils'
 import { trackEvent } from '@/lib/metrics'
 import { CountUp } from '@/components/motion/CountUp'
@@ -65,19 +65,19 @@ const ranking = [
 
 const problems = [
   {
-    img: chobbyCurious,
+    img: chobbyThinking,
     title: 'Too Many Choices',
     desc: 'Comparing multiple alternatives can make it difficult to identify the option that truly fits your needs, resulting in analysis paralysis.',
     tag: 'Option saturation',
   },
   {
-    img: chobbyChecklist,
+    img: chobbyWaving,
     title: 'Unclear Priorities',
     desc: "Not every factor matters equally, but determining which criteria deserve more importance isn't always easy without objective weighting.",
     tag: 'Subjective trade-offs',
   },
   {
-    img: chobbyHi,
+    img: chobbyAmaze,
     title: 'Time-Consuming Research',
     desc: 'Collecting information from different sources and comparing alternatives manually takes immense time, effort, and spreadsheet juggling.',
     tag: 'Fragmented data',
@@ -93,22 +93,22 @@ const suggestedCriteria = [
 
 const assistantTiles = [
   {
-    img: chobbyCurious,
+    img: chobbyThinking,
     title: 'AI-Assisted Criteria',
     desc: 'Get relevant criteria suggestions based on your decision category and personal needs.',
   },
   {
-    img: chobbyChecklist,
+    img: chobbyWaving,
     title: 'Personalized Priorities',
     desc: 'Adjust the importance of each criterion according to your personal preferences.',
   },
   {
-    img: chobbyVerify,
+    img: chobbyAmaze,
     title: 'Structured Comparison',
     desc: 'Evaluate alternatives through a systematic and weighted decision-making process.',
   },
   {
-    img: chobbyHi,
+    img: chobbyMascot,
     title: 'Explainable Results',
     desc: 'Understand your rankings through clear comparisons and AI-assisted explanations.',
   },
@@ -325,23 +325,8 @@ export function Home() {
 
           {/* Right: comparison preview */}
           <div className="relative mx-auto w-full max-w-[520px] lg:ml-auto">
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-6 left-5 z-10 hidden items-center gap-1.5 rounded-xl border border-white/70 bg-white/80 px-3 py-2 text-[9px] font-semibold text-primary shadow-[0_14px_32px_-20px_rgba(76,29,149,0.5)] backdrop-blur-xl motion-safe:animate-float-sm lg:inline-flex"
-            >
-              <BarChart3 className="h-3 w-3" />
-              Weighted Ranking
-            </span>
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-6 right-8 z-10 hidden items-center gap-1.5 rounded-xl border border-white/70 bg-white/80 px-3 py-2 text-[9px] font-semibold text-[#15803d] shadow-[0_14px_32px_-20px_rgba(76,29,149,0.5)] backdrop-blur-xl motion-safe:animate-float-slower lg:inline-flex"
-              style={{ animationDelay: '1.2s' }}
-            >
-              <CheckCircle2 className="h-3 w-3" />
-              Best Match Found
-            </span>
             <div className="motion-safe:animate-float-slow">
-            <div className="rounded-[22px] border border-white/70 bg-white/70 p-5 shadow-[0_24px_60px_-32px_rgba(76,29,149,0.35)] backdrop-blur-xl">
+            <div className="glass-panel rounded-[22px] p-5">
               <div className="flex items-center gap-2">
                 <span className="rounded-full bg-primary-soft px-2.5 py-1 text-[9px] font-semibold text-primary">
                   Technology
@@ -356,7 +341,7 @@ export function Home() {
                 Choose Your Programming Laptop
               </h2>
 
-              <p className="mt-4 text-[8.5px] font-bold uppercase tracking-[0.14em] text-muted/80">
+              <p className="mt-4 text-[8.5px] font-bold uppercase tracking-[0.14em] text-primary">
                 Criteria &amp; Importance Weights
               </p>
               <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -371,7 +356,7 @@ export function Home() {
                 ))}
               </div>
 
-              <p className="mt-4 text-[8.5px] font-bold uppercase tracking-[0.14em] text-muted/80">
+              <p className="mt-4 text-[8.5px] font-bold uppercase tracking-[0.14em] text-primary">
                 Ranking Analysis (SAW Score)
               </p>
               <div className="mt-2 space-y-2">
@@ -424,7 +409,7 @@ export function Home() {
       <section className="px-6 py-20 md:px-8 md:py-24">
         <div className="mx-auto w-full max-w-[1180px]">
           <div className="mx-auto max-w-[660px] text-center">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] eyebrow-on-bg">
               Cognitive Overload
             </p>
             <h2 className="mt-3 text-[28px] font-extrabold tracking-[-0.025em] text-ink md:text-[32px]">
@@ -467,27 +452,27 @@ export function Home() {
 
       {/* ── Solution ─────────────────────────────────────────── */}
       <section className="px-6 pb-20 md:px-8 md:pb-24">
-        <div className="mx-auto grid w-full max-w-[1180px] items-start gap-10 lg:grid-cols-[1fr_1.05fr]">
+        <div className="mx-auto grid w-full max-w-[1180px] items-stretch gap-10 lg:grid-cols-[1fr_1.05fr]">
           {/* Setup mock */}
-          <div className="glass-card p-5 md:p-6">
+          <div className="glass-card flex h-full flex-col justify-between p-5 md:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[8.5px] font-bold uppercase tracking-[0.16em] text-muted/80">
+                <p className="text-[8.5px] font-bold uppercase tracking-[0.16em] text-primary">
                   Step 01 / Setup
                 </p>
                 <h3 className="mt-1 text-[19px] font-bold tracking-[-0.02em] text-ink">
                   Create Your Decision
                 </h3>
               </div>
-              <span className="mt-2 shrink-0 rounded-full bg-[#faf7fe] px-2.5 py-1 text-[9px] font-medium text-muted">
+              <span className="mt-2 shrink-0 rounded-full bg-[#faf7fe] px-2.5 py-1 text-[9px] font-medium text-primary">
                 Technology Category
               </span>
             </div>
 
             <div className="mt-4 flex items-center gap-2 rounded-xl border border-line bg-[#fbf9fd] px-3 py-2.5">
-              <Search className="h-3.5 w-3.5 shrink-0 text-muted/70" />
+              <Search className="h-3.5 w-3.5 shrink-0 text-primary" />
               <div>
-                <p className="text-[8px] font-bold uppercase tracking-[0.14em] text-muted/70">
+                <p className="text-[8px] font-bold uppercase tracking-[0.14em] text-primary">
                   Decision Scope
                 </p>
                 <p className="mt-0.5 text-[11.5px] font-medium text-ink">
@@ -537,8 +522,8 @@ export function Home() {
           </div>
 
           {/* Copy + tiles */}
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">
+          <div className="flex flex-col">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] eyebrow-on-bg">
               The MyChoice Solution
             </p>
             <h2 className="mt-3 text-[30px] font-extrabold leading-[1.15] tracking-[-0.03em] text-ink md:text-[36px]">
@@ -549,20 +534,20 @@ export function Home() {
               you evaluate alternatives based on what matters most to you.
             </p>
 
-            <div className="mt-7 grid gap-3.5 sm:grid-cols-2">
+            <div className="mt-7 grid flex-1 auto-rows-fr gap-3.5 sm:grid-cols-2">
               {assistantTiles.map((tile, index) => (
                 <div
                   key={tile.title}
-                  className="glass-chip group rounded-xl p-4 transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/85 hover:shadow-[0_18px_40px_-30px_rgba(76,29,149,0.45)]"
+                  className="glass-chip group flex flex-col rounded-xl p-4 transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/85 hover:shadow-[0_18px_40px_-30px_rgba(76,29,149,0.45)]"
                 >
                   <span
-                    className="inline-flex motion-safe:animate-float-sm"
+                    className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-white/70 ring-1 ring-white/70 motion-safe:animate-float-sm dark:bg-white/10 dark:ring-white/15"
                     style={{ animationDelay: `${index * 0.4}s` }}
                   >
                     <img
                       src={tile.img}
                       alt=""
-                      className="h-10 w-10 rounded-lg bg-white object-contain p-0.5 shadow-[0_1px_2px_rgba(60,20,120,0.06)] transition-transform duration-300 group-hover:scale-110"
+                      className="h-12 w-12 object-contain drop-shadow-[0_8px_14px_rgba(0,0,0,0.45)] transition-transform duration-300 group-hover:scale-110"
                     />
                   </span>
                   <h3 className="mt-3 text-[13px] font-bold text-ink">{tile.title}</h3>
@@ -575,10 +560,10 @@ export function Home() {
       </section>
 
       {/* ── Steps ────────────────────────────────────────────── */}
-      <section className="border-y border-white/60 bg-white/25 px-6 py-20 md:px-8 md:py-24">
+      <section className="bg-gradient-to-b from-transparent via-white/35 to-transparent px-6 py-20 dark:via-white/[0.04] md:px-8 md:py-24">
         <div className="mx-auto w-full max-w-[1180px]">
           <div className="mx-auto max-w-[660px] text-center">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] eyebrow-on-bg">
               Step-by-Step Guidance
             </p>
             <h2 className="mt-3 text-[28px] font-extrabold tracking-[-0.025em] text-ink md:text-[32px]">
@@ -590,7 +575,7 @@ export function Home() {
             </p>
           </div>
 
-          <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid auto-rows-fr gap-5 md:grid-cols-2 lg:grid-cols-4">
             {/* 01 */}
             <div className="glass-card glass-hover group flex flex-col p-5">
               <div className="flex items-center justify-between">
@@ -603,7 +588,7 @@ export function Home() {
               <p className="mt-1.5 text-[11px] leading-[1.7] text-muted">
                 Choose a category and describe what you need to decide.
               </p>
-              <div className="mt-4 grid grid-cols-2 gap-1.5">
+              <div className="mt-auto grid grid-cols-2 gap-1.5 pt-4">
                 <span className="rounded-md bg-primary px-2 py-1.5 text-center text-[9.5px] font-semibold text-white">
                   Laptop
                 </span>
@@ -631,7 +616,7 @@ export function Home() {
               <p className="mt-1.5 text-[11px] leading-[1.7] text-muted">
                 Review AI-generated criteria suggestions and customize your priorities.
               </p>
-              <div className="mt-4">
+              <div className="mt-auto pt-4">
                 <div className="flex items-center justify-between">
                   <span className="text-[9px] font-medium text-muted">Importance Weight</span>
                   <span className="text-[8.5px] font-bold text-primary">100% Total</span>
@@ -657,9 +642,10 @@ export function Home() {
               <p className="mt-1.5 text-[11px] leading-[1.7] text-muted">
                 Add your options and evaluate them using your selected criteria.
               </p>
-              <table className="mt-4 w-full text-left">
+              <div className="mt-auto pt-4">
+              <table className="w-full text-left">
                 <thead>
-                  <tr className="text-[8px] uppercase tracking-wide text-muted/60">
+                  <tr className="text-[8px] uppercase tracking-wide text-muted">
                     <th className="pb-1 font-medium">Option</th>
                     <th className="pb-1 font-medium">Spec</th>
                     <th className="pb-1 text-right font-medium">Val</th>
@@ -678,6 +664,7 @@ export function Home() {
                   </tr>
                 </tbody>
               </table>
+              </div>
             </div>
 
             {/* 04 */}
@@ -692,7 +679,7 @@ export function Home() {
               <p className="mt-1.5 text-[11px] leading-[1.7] text-muted">
                 Explore ranked results, understand the analysis, and make your final choice.
               </p>
-              <div className="mt-4 flex items-center gap-2 rounded-lg bg-[#faf7fe] px-2.5 py-2 ring-1 ring-line">
+              <div className="mt-auto flex items-center gap-2 rounded-lg bg-[#faf7fe] px-2.5 py-2 ring-1 ring-line">
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-[8px] font-bold text-white">
                   1
                 </span>
@@ -709,7 +696,7 @@ export function Home() {
       <section className="px-6 py-20 md:px-8 md:py-24">
         <div className="mx-auto w-full max-w-[1180px]">
           <div className="mx-auto max-w-[660px] text-center">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] eyebrow-on-bg">
               Powerful Features
             </p>
             <h2 className="mt-3 text-[28px] font-extrabold tracking-[-0.025em] text-ink md:text-[32px]">
@@ -721,9 +708,9 @@ export function Home() {
             </p>
           </div>
 
-          <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid auto-rows-fr gap-5 md:grid-cols-2 lg:grid-cols-3">
             {features.map((f) => (
-              <div key={f.title} className="glass-card glass-hover group p-6">
+              <div key={f.title} className="glass-card glass-hover group flex flex-col p-6">
                 <div className="icon-tile h-9 w-9 group-hover:bg-primary-tint">
                   <f.icon className="h-4 w-4 transition-transform duration-300 group-hover:scale-110" />
                 </div>
@@ -739,7 +726,7 @@ export function Home() {
       <section className="px-6 py-20 md:px-8 md:py-24">
         <div className="mx-auto w-full max-w-[1180px]">
           <div className="mx-auto max-w-[660px] text-center">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] eyebrow-on-bg">
               Interactive Interface
             </p>
             <h2 className="mt-3 text-[28px] font-extrabold tracking-[-0.025em] text-ink md:text-[32px]">

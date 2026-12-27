@@ -18,7 +18,8 @@ import {
 } from 'lucide-react'
 import { Navbar } from '@/components/navbar/Navbar'
 import { Footer } from '@/components/footer/Footer'
-import chobbyMascot from '@/assets/chobby-mascot.png'
+import chobbyAmaze from '@/assets/chobby-amaze.webp'
+import chobbyWaving from '@/assets/chobby-waving.webp'
 import { cn } from '@/lib/utils'
 import { CountUp } from '@/components/motion/CountUp'
 
@@ -357,9 +358,9 @@ export function HowItWorks() {
                 <div className="absolute inset-0 rounded-full bg-[#f1e7ff] motion-safe:animate-glow-pulse" />
                 <div className="absolute inset-[18px] rounded-full bg-[#e9dcff]" />
                 <img
-                  src={chobbyMascot}
+                  src={chobbyWaving}
                   alt="Chobby mascot"
-                  className="relative h-[236px] w-[236px] rounded-full object-cover md:h-[270px] md:w-[270px]"
+                  className="relative h-[250px] w-[250px] object-contain drop-shadow-[0_22px_34px_rgba(0,0,0,0.45)] md:h-[286px] md:w-[286px]"
                 />
               </div>
 
@@ -393,7 +394,7 @@ export function HowItWorks() {
       <section className="py-16 md:py-20">
         <div className="mx-auto w-full max-w-[1180px] px-6 md:px-8">
           <div className="text-center">
-            <p className="text-[9.5px] font-bold uppercase tracking-[0.2em] text-primary">
+            <p className="text-[9.5px] font-bold uppercase tracking-[0.2em] eyebrow-on-bg">
               The Methodology
             </p>
             <h2 className="mt-2.5 text-[26px] font-extrabold leading-[1.2] tracking-[-0.02em] text-ink md:text-[32px]">
@@ -557,11 +558,11 @@ export function HowItWorks() {
               </div>
 
               <div className="flex justify-start md:justify-end">
-                <div className="flex h-[108px] w-[108px] items-center justify-center rounded-full bg-white ring-4 ring-white/20 md:h-[124px] md:w-[124px]">
+                <div className="flex h-[116px] w-[116px] items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25 md:h-[132px] md:w-[132px]">
                   <img
-                    src={chobbyMascot}
+                    src={chobbyAmaze}
                     alt="Chobby mascot"
-                    className="h-full w-full rounded-full object-cover"
+                    className="h-[104px] w-[104px] object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.4)] md:h-[118px] md:w-[118px]"
                   />
                 </div>
               </div>

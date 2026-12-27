@@ -4,6 +4,7 @@ import { Menu, User, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import myChoiceLogo from '@/assets/mychoice-logo.png'
 import { trackEvent } from '@/lib/metrics'
+import { ThemeToggle } from '@/components/theme/ThemeToggle'
 
 const links = [
   { name: 'Home', href: '/' },
@@ -53,7 +54,7 @@ export function Navbar() {
       >
         {/* Logo */}
         <Link to="/" className="flex shrink-0 items-center transition-transform duration-200 hover:scale-[1.03]">
-          <img src={myChoiceLogo} alt="MyChoice" className="h-[34px] w-auto" />
+          <img src={myChoiceLogo} alt="MyChoice" className="h-[34px] w-auto dark:brightness-125" />
         </Link>
 
         {/* Desktop nav */}
@@ -76,6 +77,7 @@ export function Navbar() {
 
         {/* Desktop actions */}
         <div className="hidden items-center gap-4 lg:flex">
+          <ThemeToggle />
           <Link
             to="/login"
             className="text-[14px] font-medium text-muted transition-colors hover:text-ink"
@@ -98,14 +100,17 @@ export function Navbar() {
           </Link>
         </div>
 
-        {/* Mobile toggle */}
-        <button
-          onClick={() => setIsOpen((o) => !o)}
-          className="rounded-lg p-1.5 text-muted transition-colors hover:bg-primary-soft/60 hover:text-primary active:scale-95 lg:hidden"
-          aria-label="Toggle menu"
-        >
-          {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
+        {/* Mobile actions */}
+        <div className="flex items-center gap-1.5 lg:hidden">
+          <ThemeToggle className="h-8 w-8" />
+          <button
+            onClick={() => setIsOpen((o) => !o)}
+            className="rounded-lg p-1.5 text-muted transition-colors hover:bg-primary-soft/60 hover:text-primary active:scale-95"
+            aria-label="Toggle menu"
+          >
+            {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile menu */}

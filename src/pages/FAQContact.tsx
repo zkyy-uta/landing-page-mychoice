@@ -18,7 +18,7 @@ import {
 } from 'lucide-react'
 import { Navbar } from '@/components/navbar/Navbar'
 import { Footer } from '@/components/footer/Footer'
-import chobbyMascot from '@/assets/chobby-mascot.png'
+import chobbyWaving from '@/assets/chobby-waving.webp'
 import { cn } from '@/lib/utils'
 
 type Category = 'general' | 'ai' | 'saw' | 'plans'
@@ -566,9 +566,9 @@ export function FAQContact() {
               <div className="flex justify-start md:justify-end">
                 <div className="flex h-[112px] w-[112px] items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25 transition-transform duration-300 hover:scale-[1.04] md:h-[124px] md:w-[124px]">
                   <img
-                    src={chobbyMascot}
+                    src={chobbyWaving}
                     alt="Chobby mascot"
-                    className="h-full w-full rounded-full object-cover"
+                    className="h-[104px] w-[104px] object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.4)] md:h-[116px] md:w-[116px]"
                   />
                 </div>
               </div>

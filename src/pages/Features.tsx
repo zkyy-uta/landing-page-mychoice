@@ -34,7 +34,7 @@ import {
 } from 'lucide-react'
 import { Navbar } from '@/components/navbar/Navbar'
 import { Footer } from '@/components/footer/Footer'
-import chobbyMascot from '@/assets/chobby-mascot.png'
+import chobbyAmaze from '@/assets/chobby-amaze.webp'
 import { cn } from '@/lib/utils'
 import { CountUp } from '@/components/motion/CountUp'
 
@@ -649,7 +649,7 @@ export function Features() {
 
           {/* Copy */}
           <div>
-            <p className="text-[9.5px] font-bold uppercase tracking-[0.18em] text-primary">
+            <p className="text-[9.5px] font-bold uppercase tracking-[0.18em] eyebrow-on-bg">
               Intelligent Assistance
             </p>
             <h2 className="mt-3 text-[26px] font-extrabold leading-[1.2] tracking-[-0.02em] text-ink md:text-[32px]">
@@ -660,19 +660,22 @@ export function Features() {
               criteria based on your decision category and personal needs.
             </p>
 
-            <div className="mt-7 grid gap-5 sm:grid-cols-2">
+            <div className="mt-7 grid gap-4 sm:grid-cols-2">
               {criteriaTraits.map((trait) => (
-                <div key={trait.title} className="group">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#f3ecfe] text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
-                    <trait.icon className="h-3.5 w-3.5" />
+                <div
+                  key={trait.title}
+                  className="glass-chip group rounded-2xl p-4 transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/85"
+                >
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#f3ecfe] text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
+                    <trait.icon className="h-4 w-4" />
                   </div>
-                  <h3 className="mt-2 text-[12px] font-bold text-ink">{trait.title}</h3>
-                  <p className="mt-1 text-[11px] leading-[1.7] text-muted">{trait.desc}</p>
+                  <h3 className="mt-3 text-[12px] font-bold text-ink">{trait.title}</h3>
+                  <p className="mt-1.5 text-[11px] leading-[1.7] text-muted">{trait.desc}</p>
                 </div>
               ))}
             </div>
 
-            <div className="mt-7 flex gap-2.5 rounded-2xl bg-[#f6f0fe] px-4 py-3">
+            <div className="glass-chip mt-6 flex gap-2.5 rounded-2xl px-4 py-3.5">
               <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
               <p className="text-[11px] leading-[1.75] text-muted">
                 <span className="font-semibold text-ink">Transparent Philosophy:</span> AI only
@@ -685,10 +688,10 @@ export function Features() {
       </section>
 
       {/* ── Precision tuning ───────────────────────────────────── */}
-      <section className="bg-white/30 py-16 md:py-20">
+      <section className="bg-gradient-to-b from-transparent via-white/35 to-transparent py-16 dark:via-white/[0.04] md:py-20">
         <div className="mx-auto grid w-full max-w-[1180px] items-center gap-12 px-6 md:px-8 lg:grid-cols-2">
           <div>
-            <p className="text-[9.5px] font-bold uppercase tracking-[0.18em] text-primary">
+            <p className="text-[9.5px] font-bold uppercase tracking-[0.18em] eyebrow-on-bg">
               Precision Tuning
             </p>
             <h2 className="mt-3 text-[26px] font-extrabold leading-[1.2] tracking-[-0.02em] text-ink md:text-[32px]">
@@ -772,7 +775,7 @@ export function Features() {
       <section className="py-16 md:py-20">
         <div className="mx-auto w-full max-w-[1180px] px-6 md:px-8">
           <div className="text-center">
-            <p className="text-[9.5px] font-bold uppercase tracking-[0.2em] text-muted">
+            <p className="text-[9.5px] font-bold uppercase tracking-[0.2em] eyebrow-on-bg">
               Comprehensive Matrix
             </p>
             <h2 className="mt-3 text-[26px] font-extrabold leading-[1.2] tracking-[-0.02em] text-ink md:text-[32px]">
@@ -785,10 +788,11 @@ export function Features() {
             <p className="mt-2 text-[10px] italic text-muted/60">* Illustrative interface example</p>
           </div>
 
-          <div className="mt-9 overflow-x-auto">
+          <div className="mt-9 overflow-hidden rounded-2xl border border-white/70 bg-white/80 shadow-[0_26px_70px_-45px_rgba(76,29,149,0.5)] backdrop-blur-2xl">
+            <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] border-collapse text-left">
               <thead>
-                <tr className="border-y border-line bg-[#fbf8ff]">
+                <tr className="border-b border-line bg-[#fbf8ff]">
                   <th className="px-4 py-3 text-[10px] font-semibold text-muted">
                     Evaluation Criteria
                   </th>
@@ -821,7 +825,7 @@ export function Features() {
                     ))}
                   </tr>
                 ))}
-                <tr className="border-b border-line">
+                <tr className="bg-[#fbf8ff]">
                   <td className="px-4 py-4 text-[11.5px] font-semibold text-ink">Computed Ranking</td>
                   <td className="px-4 py-4">
                     <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[9.5px] font-semibold text-white">
@@ -841,15 +845,16 @@ export function Features() {
                 </tr>
               </tbody>
             </table>
+            </div>
           </div>
         </div>
       </section>
 
       {/* ── Algorithmic rigor ──────────────────────────────────── */}
-      <section className="bg-white/30 py-16 md:py-20">
+      <section className="bg-gradient-to-b from-transparent via-white/35 to-transparent py-16 dark:via-white/[0.04] md:py-20">
         <div className="mx-auto w-full max-w-[1180px] px-6 md:px-8">
           <div className="text-center">
-            <p className="text-[9.5px] font-bold uppercase tracking-[0.2em] text-muted">
+            <p className="text-[9.5px] font-bold uppercase tracking-[0.2em] eyebrow-on-bg">
               Algorithmic Rigor
             </p>
             <h2 className="mt-3 text-[26px] font-extrabold leading-[1.2] tracking-[-0.02em] text-ink md:text-[32px]">
@@ -861,7 +866,7 @@ export function Features() {
             </p>
           </div>
 
-          <div className="mt-10 grid gap-4 md:grid-cols-3">
+          <div className="mt-10 grid auto-rows-fr gap-4 md:grid-cols-3">
             {ranking.map((item) => (
               <div
                 key={item.name}
@@ -913,7 +918,7 @@ export function Features() {
             ))}
           </div>
 
-          <div className="mt-6 flex items-start gap-3 rounded-2xl bg-[#f4ecfe] px-5 py-4">
+          <div className="glass-chip mt-6 flex items-start gap-3 rounded-2xl px-5 py-4">
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#e3d3fb] text-primary">
               <Calculator className="h-3.5 w-3.5" />
             </span>
@@ -935,7 +940,7 @@ export function Features() {
       <section className="py-16 md:py-20">
         <div className="mx-auto w-full max-w-[1180px] px-6 md:px-8">
           <div className="text-center">
-            <p className="text-[9.5px] font-bold uppercase tracking-[0.2em] text-muted">
+            <p className="text-[9.5px] font-bold uppercase tracking-[0.2em] eyebrow-on-bg">
               Dynamic Exploration
             </p>
             <h2 className="mt-3 text-[26px] font-extrabold leading-[1.2] tracking-[-0.02em] text-ink md:text-[32px]">
@@ -1061,10 +1066,10 @@ export function Features() {
       </section>
 
       {/* ── Decision history + CTA ─────────────────────────────── */}
-      <section className="bg-white/30 py-16 md:py-20">
+      <section className="bg-gradient-to-b from-transparent via-white/35 to-transparent py-16 dark:via-white/[0.04] md:py-20">
         <div className="mx-auto w-full max-w-[1180px] px-6 md:px-8">
           <div className="text-center">
-            <p className="text-[9.5px] font-bold uppercase tracking-[0.2em] text-muted">
+            <p className="text-[9.5px] font-bold uppercase tracking-[0.2em] eyebrow-on-bg">
               Long-Term Continuity
             </p>
             <h2 className="mt-3 text-[26px] font-extrabold leading-[1.2] tracking-[-0.02em] text-ink md:text-[32px]">
@@ -1075,7 +1080,7 @@ export function Features() {
             </p>
           </div>
 
-          <div className="mt-9 grid gap-4 md:grid-cols-3">
+          <div className="mt-9 grid auto-rows-fr gap-4 md:grid-cols-3">
             {history.map((item) => (
               <div
                 key={item.title}
@@ -1158,9 +1163,9 @@ export function Features() {
               <div className="flex justify-start md:justify-end">
                 <div className="flex h-[104px] w-[104px] items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25 md:h-[118px] md:w-[118px]">
                   <img
-                    src={chobbyMascot}
+                    src={chobbyAmaze}
                     alt="Chobby mascot"
-                    className="h-full w-full rounded-full object-cover"
+                    className="h-[96px] w-[96px] object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.4)] md:h-[110px] md:w-[110px]"
                   />
                 </div>
               </div>
