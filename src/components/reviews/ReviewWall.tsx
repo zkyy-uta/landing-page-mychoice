@@ -83,7 +83,7 @@ function ReviewCard({
   onLike?: (review: PublicReview) => void
 }) {
   return (
-    <figure className="rounded-2xl border border-line bg-white p-4 shadow-[0_18px_45px_-42px_rgba(76,29,149,0.55)] transition-all duration-300 hover:border-primary-tint hover:shadow-[0_20px_45px_-36px_rgba(76,29,149,0.5)]">
+    <figure className="glass-card p-4 transition-all duration-300 hover:border-white hover:bg-white/85 hover:shadow-[0_20px_45px_-30px_rgba(76,29,149,0.45)]">
       <div className="flex items-center gap-2.5">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[10px] font-bold text-primary">
           {initials(review.author)}
@@ -166,8 +166,8 @@ function Column({
           />
         ))}
       </div>
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-white to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-white to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[#f8f4ff] to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#f6f0fe] to-transparent" />
     </div>
   )
 }
@@ -234,7 +234,7 @@ export function ReviewWall() {
   }, [list])
 
   return (
-    <section className="relative overflow-hidden bg-white px-6 py-20 md:px-8 md:py-24">
+    <section className="relative overflow-hidden bg-gradient-to-b from-[#f8f4ff] via-[#f7f2fc] to-[#f6f0fe] px-6 py-20 md:px-8 md:py-24">
       <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-[#f3ecfe] opacity-70 blur-[100px]" />
       <div className="pointer-events-none absolute -right-20 bottom-0 h-72 w-72 rounded-full bg-[#ece0ff] opacity-60 blur-[100px]" />
 
@@ -270,13 +270,11 @@ export function ReviewWall() {
           ))}
         </div>
 
-        <p className="mt-6 text-center text-[9.5px] text-muted/70">
-          {likeError
-            ? likeError
-            : loaded && !live
-              ? 'No published review yet — showing example reviews until the first one arrives.'
-              : 'Hover to pause · like a review you find helpful.'}
-        </p>
+        {(likeError || (loaded && !live)) && (
+          <p className="mt-6 text-center text-[9.5px] text-muted/70">
+            {likeError || 'No published review yet — showing example reviews until the first one arrives.'}
+          </p>
+        )}
       </div>
     </section>
   )

@@ -36,7 +36,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const unreadCount = (notifications ?? []).filter((item) => !readIds.includes(item.id)).length
 
   return (
-    <div className="flex h-full flex-col bg-white">
+    <div className="flex h-full flex-col bg-white/70 backdrop-blur-2xl">
       <div className="flex items-center gap-2.5 px-5 pb-5 pt-5">
         <Link to="/" className="flex items-center gap-2.5">
           <img src="/favicon.png" alt="" className="h-8 w-8 rounded-[10px]" />
@@ -83,7 +83,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         ))}
 
         <div className="mt-auto pb-4">
-          <div className="rounded-[12px] border border-[#f2ecfa] bg-[#faf7ff] px-3 py-3">
+          <div className="rounded-[12px] border border-white/70 bg-white/70 px-3 py-3 backdrop-blur-md">
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-[#8d84a0]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#22c55e]" /> Active
@@ -138,7 +138,7 @@ function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
   }, [menuOpen])
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#f2ecfa] bg-white/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-white/60 bg-white/65 shadow-[0_10px_30px_-26px_rgba(76,29,149,0.35)] backdrop-blur-xl">
       <div className="flex h-[60px] items-center gap-3 px-4 sm:px-6">
         <button
           onClick={onOpenMenu}
@@ -159,7 +159,7 @@ function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
         </div>
 
         <form
-          className="ml-2 hidden w-full max-w-[320px] items-center gap-2 rounded-[10px] border border-transparent bg-[#f7f3fd] px-3 md:flex"
+          className="ml-2 hidden w-full max-w-[320px] items-center gap-2 rounded-[10px] border border-white/70 bg-white/70 px-3 backdrop-blur-md md:flex"
           onSubmit={(event) => {
             event.preventDefault()
             navigate(`/admin/users${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ''}`)
@@ -211,7 +211,7 @@ function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
             </button>
 
             {menuOpen ? (
-              <div className="absolute right-0 top-11 w-56 rounded-[14px] border border-[#f0eaf9] bg-white p-1.5 shadow-[0_18px_38px_-22px_rgba(28,15,46,0.45)]">
+              <div className="absolute right-0 top-11 w-56 rounded-[14px] border border-white/70 bg-white/90 p-1.5 shadow-[0_18px_38px_-22px_rgba(28,15,46,0.45)] backdrop-blur-2xl">
                 <div className="px-2.5 py-2">
                   <p className="truncate text-[12px] font-semibold text-[#2b2138]">{profile?.email}</p>
                   <p className="text-[10.5px] text-[#9a90ac]">Administrator</p>
@@ -243,7 +243,7 @@ export function RequireAdmin() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#fbf8fe]">
+      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#f3ebfe] via-[#faf6ff] to-[#efe4ff]">
         <span className="h-6 w-6 animate-spin rounded-full border-2 border-[#ded3f2] border-t-[#6d34d9]" />
       </div>
     )
@@ -256,7 +256,7 @@ export function RequireAdmin() {
     // dashboard is not rendered at all, so nothing behind it stays visible.
     if (sessionExpired) {
       return (
-        <div className="fixed inset-0 z-[100] overflow-y-auto bg-[#fbf8fe]">
+        <div className="fixed inset-0 z-[100] overflow-y-auto bg-[#f7f2fc]">
           <AdminLogin from={`${location.pathname}${location.search}`} />
         </div>
       )
@@ -276,15 +276,15 @@ function AdminShell() {
   }, [location.pathname])
 
   return (
-    <div className="min-h-screen bg-[#fbf8fe]">
-      <aside className="fixed inset-y-0 left-0 hidden w-[238px] border-r border-[#f2ecfa] lg:block">
+    <div className="min-h-screen bg-gradient-to-br from-[#f3ebfe] via-[#faf6ff] to-[#efe4ff]">
+      <aside className="fixed inset-y-0 left-0 hidden w-[238px] border-r border-white/60 shadow-[8px_0_30px_-26px_rgba(76,29,149,0.35)] lg:block">
         <SidebarContent />
       </aside>
 
       {mobileOpen ? (
         <div className="fixed inset-0 z-[70] lg:hidden">
-          <div className="absolute inset-0 bg-[#251a38]/40 backdrop-blur-sm" onClick={() => setMobileOpen(false)} />
-          <div className="absolute inset-y-0 left-0 w-[260px] border-r border-[#f2ecfa] shadow-xl">
+          <div className="absolute inset-0 bg-[#171021]/45 backdrop-blur-md" onClick={() => setMobileOpen(false)} />
+          <div className="absolute inset-y-0 left-0 w-[260px] border-r border-white/60 bg-white/90 shadow-xl backdrop-blur-2xl">
             <button
               onClick={() => setMobileOpen(false)}
               aria-label="Close navigation"

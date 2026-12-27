@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -29,6 +30,7 @@ import {
   PenLine,
   MousePointerClick,
   Star,
+  X,
 } from 'lucide-react'
 import { Navbar } from '@/components/navbar/Navbar'
 import { Footer } from '@/components/footer/Footer'
@@ -213,6 +215,21 @@ const history = [
     date: 'Oct 24, 2025',
     alternatives: 3,
     done: true,
+    details: {
+      criteria: [
+        { label: 'Price', weight: 35 },
+        { label: 'Performance', weight: 30 },
+        { label: 'Memory (RAM)', weight: 20 },
+        { label: 'Battery Life', weight: 15 },
+      ],
+      ranking: [
+        { name: 'MacBook Air M3', score: '92.4', note: 'Best balance of performance and battery life' },
+        { name: 'ThinkPad T14s Gen 4', score: '84.1', note: 'Lowest price, slightly lower battery' },
+        { name: 'Dell XPS 13 Plus', score: '79.8', note: 'Strong display, higher cost and lower battery' },
+      ],
+      insight:
+        'MacBook Air M3 leads because it scores high on performance and battery life while staying inside the budget.',
+    },
   },
   {
     tag: 'Career',
@@ -222,6 +239,22 @@ const history = [
     date: 'Nov 02, 2025',
     alternatives: 4,
     done: false,
+    details: {
+      criteria: [
+        { label: 'Stipend', weight: 30 },
+        { label: 'Mentorship Quality', weight: 25 },
+        { label: 'Learning Runway', weight: 25 },
+        { label: 'Offer Terms', weight: 20 },
+      ],
+      ranking: [
+        { name: 'Northwind Tech', score: '89.2', note: 'Strong mentorship and the widest learning runway' },
+        { name: 'Bright Labs', score: '85.4', note: 'Best stipend, smaller team' },
+        { name: 'Cloudline Studio', score: '81.0', note: 'Flexible hours, lower stipend' },
+        { name: 'Vertex Digital', score: '76.5', note: 'Offer terms are still unconfirmed' },
+      ],
+      insight:
+        'The ranking is provisional. Confirm the remaining offer terms from Vertex Digital before you decide.',
+    },
   },
   {
     tag: 'Education',
@@ -231,8 +264,176 @@ const history = [
     date: 'Dec 18, 2025',
     alternatives: 3,
     done: true,
+    details: {
+      criteria: [
+        { label: 'Curriculum Depth', weight: 40 },
+        { label: 'Certification Value', weight: 30 },
+        { label: 'Study Hours', weight: 15 },
+        { label: 'Cost', weight: 15 },
+      ],
+      ranking: [
+        { name: 'Cloud Architecture Track', score: '91.0', note: 'Deepest curriculum and a recognised certificate' },
+        { name: 'DevOps Foundations', score: '86.2', note: 'Good labs, lighter certification value' },
+        { name: 'Cloud Practitioner Basics', score: '80.5', note: 'Shortest course, entry-level depth' },
+      ],
+      insight:
+        'Cloud Architecture Track wins because the largest weight sits on curriculum depth and its certificate is recognised by employers.',
+    },
   },
 ]
+
+/* ─── Saved decision details dialog ─────────────────────────── */
+function HistoryDetailDialog({
+  item,
+  onClose,
+}: {
+  item: (typeof history)[number]
+  onClose: () => void
+}) {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+    }
+  }, [onClose])
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="history-detail-title"
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-[#171021]/45 p-4 backdrop-blur-md"
+      onClick={onClose}
+    >
+      <div
+        className="relative max-h-[88vh] w-full max-w-[520px] animate-pop-in overflow-y-auto rounded-3xl border border-white/70 bg-white/90 p-6 shadow-[0_40px_100px_-30px_rgba(76,29,149,0.55)] backdrop-blur-2xl"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close details"
+          autoFocus
+          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-white/80 text-muted transition-colors hover:bg-primary-soft hover:text-primary"
+        >
+          <X className="h-4 w-4" />
+        </button>
+
+        <div className="flex flex-wrap items-center gap-2 pr-10">
+          <span className="rounded-md bg-[#f3ecfe] px-2 py-0.5 text-[9px] font-semibold text-primary">
+            {item.tag}
+          </span>
+          <span
+            className={cn(
+              'flex items-center gap-1 text-[9px] font-medium',
+              item.done ? 'text-[#15803d]' : 'text-primary'
+            )}
+          >
+            <span className={cn('h-1.5 w-1.5 rounded-full', item.done ? 'bg-[#22c55e]' : 'bg-primary')} />
+            {item.status}
+          </span>
+        </div>
+
+        <h2 id="history-detail-title" className="mt-3 text-[18px] font-extrabold leading-snug tracking-[-0.02em] text-ink">
+          {item.title}
+        </h2>
+        <p className="mt-1.5 text-[10.5px] leading-[1.75] text-muted">{item.desc}</p>
+        <div className="mt-3 flex flex-wrap items-center gap-3 text-[9px] text-muted">
+          <span className="flex items-center gap-1">
+            <CalendarDays className="h-2.5 w-2.5" />
+            {item.date}
+          </span>
+          <span className="flex items-center gap-1">
+            <Layers className="h-2.5 w-2.5" />
+            {item.alternatives} Alternatives
+          </span>
+        </div>
+
+        <div className="mt-5 rounded-2xl border border-white/70 bg-white/70 p-4 backdrop-blur-md">
+          <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-muted">
+            Criteria Weights
+          </p>
+          <div className="mt-2.5 space-y-2.5">
+            {item.details.criteria.map((row) => (
+              <div key={row.label}>
+                <div className="flex items-center justify-between text-[10px] text-ink">
+                  <span className="font-medium">{row.label}</span>
+                  <span className="font-bold text-primary">{row.weight}%</span>
+                </div>
+                <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#efe7f8]">
+                  <div className="h-1.5 rounded-full bg-primary" style={{ width: `${row.weight}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-4">
+          <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-muted">
+            Ranked Alternatives
+          </p>
+          <ol className="mt-2.5 space-y-2">
+            {item.details.ranking.map((row, index) => (
+              <li
+                key={row.name}
+                className={cn(
+                  'flex items-start gap-2.5 rounded-xl border px-3 py-2.5',
+                  index === 0 ? 'border-primary-tint bg-[#faf6ff]' : 'border-white/70 bg-white/65'
+                )}
+              >
+                <span
+                  className={cn(
+                    'flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[8.5px] font-bold',
+                    index === 0 ? 'bg-primary text-white' : 'bg-[#f1ebfa] text-muted'
+                  )}
+                >
+                  {index + 1}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="flex flex-wrap items-center gap-1.5 text-[10.5px] font-semibold text-ink">
+                    {row.name}
+                    {index === 0 && (
+                      <span className="inline-flex items-center gap-0.5 rounded-full bg-primary-soft px-1.5 py-0.5 text-[7.5px] font-bold uppercase tracking-wide text-primary">
+                        <Star className="h-2 w-2" />
+                        Best Match
+                      </span>
+                    )}
+                  </p>
+                  <p className="mt-0.5 text-[9px] leading-[1.6] text-muted">{row.note}</p>
+                </div>
+                <span className="shrink-0 text-[12px] font-bold tabular-nums text-primary">
+                  {row.score}
+                  <span className="text-[8px] font-medium text-muted"> /100</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <p className="mt-4 flex items-start gap-2 rounded-xl bg-[#f3ecfe] px-3.5 py-3 text-[9.5px] leading-[1.7] text-muted">
+          <Lightbulb className="mt-0.5 h-3 w-3 shrink-0 text-primary" />
+          <span>
+            <span className="font-semibold text-ink">Chobby insight: </span>
+            {item.details.insight}
+          </span>
+        </p>
+
+        <button
+          type="button"
+          onClick={onClose}
+          className="btn-interactive mt-4 w-full rounded-xl bg-primary py-2.5 text-[11.5px] font-semibold text-white hover:bg-primary-deep"
+        >
+          Close details
+        </button>
+      </div>
+    </div>
+  )
+}
 
 const trendIcon = {
   up: ArrowUp,
@@ -241,12 +442,14 @@ const trendIcon = {
 }
 
 export function Features() {
+  const [detail, setDetail] = useState<(typeof history)[number] | null>(null)
+
   return (
-    <div className="bg-white">
+    <div className="text-ink">
       <Navbar />
 
       {/* ── Hero ───────────────────────────────────────────────── */}
-      <section className="bg-[#f9f5ff] pb-14 pt-8">
+      <section className="pb-14 pt-8">
         <div className="mx-auto w-full max-w-[1180px] px-6 md:px-8">
           {/* Breadcrumb */}
           <nav className="flex items-center gap-1.5 text-[11px] text-muted">
@@ -289,7 +492,7 @@ export function Features() {
           </div>
 
           {/* Live decision matrix */}
-          <div className="mt-12 overflow-hidden rounded-2xl border border-line bg-white shadow-[0_36px_90px_-50px_rgba(76,29,149,0.45)]">
+          <div className="mt-12 overflow-hidden rounded-2xl border border-white/70 bg-white/65 shadow-[0_36px_90px_-50px_rgba(76,29,149,0.45)] backdrop-blur-2xl">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
               <div className="flex items-center gap-2.5">
                 <span className="flex gap-1.5">
@@ -342,7 +545,7 @@ export function Features() {
 
                 <div className="mt-4 grid gap-3 md:grid-cols-3">
                   {candidates.map((item) => (
-                    <div key={item.name} className="rounded-xl border border-line bg-white p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary-tint hover:shadow-[0_16px_36px_-28px_rgba(76,29,149,0.5)]">
+                    <div key={item.name} className="glass-chip rounded-xl p-4 transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/85 hover:shadow-[0_16px_36px_-24px_rgba(76,29,149,0.45)]">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[12.5px] font-bold text-ink">{item.name}</span>
                         <span
@@ -394,7 +597,7 @@ export function Features() {
       <section id="criteria" className="scroll-mt-24 py-16 md:py-20">
         <div className="mx-auto grid w-full max-w-[1180px] items-center gap-12 px-6 md:px-8 lg:grid-cols-[1.02fr_1fr]">
           {/* Mockup */}
-          <div className="rounded-3xl border border-line bg-[#fbf8ff] p-5 shadow-[0_26px_70px_-45px_rgba(76,29,149,0.5)] md:p-6">
+          <div className="rounded-3xl border border-white/70 bg-white/60 p-5 shadow-[0_26px_70px_-45px_rgba(76,29,149,0.5)] backdrop-blur-2xl md:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-[13px] font-bold text-ink">
                 <Lightbulb className="h-3.5 w-3.5 text-primary" />
@@ -406,7 +609,7 @@ export function Features() {
               </span>
             </div>
 
-            <div className="mt-4 rounded-2xl border border-line bg-white px-4 py-3">
+            <div className="mt-4 rounded-2xl border border-white/70 bg-white/80 px-4 py-3 backdrop-blur-md">
               <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-muted/70">
                 Decision Scope
               </p>
@@ -482,7 +685,7 @@ export function Features() {
       </section>
 
       {/* ── Precision tuning ───────────────────────────────────── */}
-      <section className="bg-[#fbf8ff] py-16 md:py-20">
+      <section className="bg-white/30 py-16 md:py-20">
         <div className="mx-auto grid w-full max-w-[1180px] items-center gap-12 px-6 md:px-8 lg:grid-cols-2">
           <div>
             <p className="text-[9.5px] font-bold uppercase tracking-[0.18em] text-primary">
@@ -514,7 +717,7 @@ export function Features() {
             </p>
           </div>
 
-          <div className="rounded-3xl border border-line bg-white p-5 shadow-[0_26px_70px_-45px_rgba(76,29,149,0.45)] md:p-6">
+          <div className="rounded-3xl border border-white/70 bg-white/65 p-5 shadow-[0_26px_70px_-45px_rgba(76,29,149,0.45)] backdrop-blur-2xl md:p-6">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <h3 className="text-[13.5px] font-bold text-ink">Criteria Weighting</h3>
@@ -643,7 +846,7 @@ export function Features() {
       </section>
 
       {/* ── Algorithmic rigor ──────────────────────────────────── */}
-      <section className="bg-[#fbf8ff] py-16 md:py-20">
+      <section className="bg-white/30 py-16 md:py-20">
         <div className="mx-auto w-full max-w-[1180px] px-6 md:px-8">
           <div className="text-center">
             <p className="text-[9.5px] font-bold uppercase tracking-[0.2em] text-muted">
@@ -662,7 +865,7 @@ export function Features() {
             {ranking.map((item) => (
               <div
                 key={item.name}
-                className="relative rounded-2xl border border-line bg-white p-5 shadow-[0_20px_55px_-45px_rgba(76,29,149,0.6)] transition-all duration-300 hover:-translate-y-1 hover:border-primary-tint hover:shadow-[0_26px_55px_-38px_rgba(76,29,149,0.55)]"
+                className="glass-card glass-hover relative p-5"
               >
                 {item.best && (
                   <span className="absolute -top-3 left-5 inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[9px] font-semibold text-white shadow-sm">
@@ -744,7 +947,7 @@ export function Features() {
             </p>
           </div>
 
-          <div className="mt-9 rounded-3xl border border-line bg-white p-5 shadow-[0_30px_80px_-55px_rgba(76,29,149,0.5)] md:p-6">
+          <div className="glass-panel mt-9 rounded-3xl p-5 md:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <span className="inline-flex rounded-md bg-[#f3ecfe] px-2 py-0.5 text-[9px] font-semibold text-primary">
@@ -765,7 +968,7 @@ export function Features() {
 
             <div className="mt-5 grid gap-4 md:grid-cols-2">
               {/* Original */}
-              <div className="rounded-2xl border border-line bg-[#fbf8ff] p-4">
+              <div className="rounded-2xl border border-white/70 bg-white/60 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-muted">
                     Original Result
@@ -803,7 +1006,7 @@ export function Features() {
               </div>
 
               {/* Simulated */}
-              <div className="rounded-2xl border border-line bg-[#fbf8ff] p-4">
+              <div className="rounded-2xl border border-white/70 bg-white/60 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-muted">
                     Simulated Result
@@ -858,7 +1061,7 @@ export function Features() {
       </section>
 
       {/* ── Decision history + CTA ─────────────────────────────── */}
-      <section className="bg-[#fbf8ff] py-16 md:py-20">
+      <section className="bg-white/30 py-16 md:py-20">
         <div className="mx-auto w-full max-w-[1180px] px-6 md:px-8">
           <div className="text-center">
             <p className="text-[9.5px] font-bold uppercase tracking-[0.2em] text-muted">
@@ -876,7 +1079,7 @@ export function Features() {
             {history.map((item) => (
               <div
                 key={item.title}
-                className="flex flex-col rounded-2xl border border-line bg-white p-4 shadow-[0_18px_50px_-45px_rgba(76,29,149,0.55)]"
+                className="glass-card glass-hover flex flex-col p-4"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="rounded-md bg-[#f3ecfe] px-2 py-0.5 text-[9px] font-semibold text-primary">
@@ -914,7 +1117,8 @@ export function Features() {
 
                 <button
                   type="button"
-                  className="btn-interactive group mt-3 flex w-full items-center justify-center gap-1 rounded-xl border border-line bg-[#faf7ff] py-1.5 text-[10px] font-semibold text-primary hover:bg-primary-soft"
+                  onClick={() => setDetail(item)}
+                  className="btn-interactive group mt-3 flex w-full items-center justify-center gap-1 rounded-xl border border-white/70 bg-white/70 py-2 text-[10px] font-semibold text-primary backdrop-blur-md hover:bg-primary-soft"
                 >
                   View Details
                   <ArrowRight className="h-2.5 w-2.5 transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -964,6 +1168,8 @@ export function Features() {
           </div>
         </div>
       </section>
+
+      {detail && <HistoryDetailDialog item={detail} onClose={() => setDetail(null)} />}
 
       <Footer />
     </div>

@@ -20,12 +20,12 @@ const social = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-[#f1ebfa] bg-white">
+    <footer className="border-t border-white/60 bg-white/55 backdrop-blur-xl">
       <div className="mx-auto w-full max-w-[1180px] px-6 py-12 md:px-8 md:py-14">
         <div className="grid grid-cols-2 gap-10 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
           <div className="col-span-2 md:col-span-1">
             <Link to="/" className="flex items-center">
-              <img src={myChoiceLogo} alt="MyChoice" className="h-[28px] w-auto" />
+              <img src={myChoiceLogo} alt="MyChoice" className="h-[32px] w-auto" />
             </Link>
             <p className="mt-3 max-w-[240px] text-[11px] leading-[1.8] text-muted">
               Your personal decision-support assistant, helping you make informed choices through

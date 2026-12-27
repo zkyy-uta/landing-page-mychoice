@@ -177,7 +177,7 @@ function FAQItem({
   onToggle: () => void
 }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-white">
+    <div className="glass-chip overflow-hidden rounded-xl">
       <button
         type="button"
         onClick={onToggle}
@@ -237,7 +237,7 @@ export function FAQContact() {
   }
 
   return (
-    <div className="bg-white">
+    <div className="text-ink">
       <Navbar />
 
       <div className="mx-auto w-full max-w-[1180px] px-6 pt-6 md:px-8">
@@ -277,7 +277,7 @@ export function FAQContact() {
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search for a question or keyword (e.g. SAW, weights, AI)..."
                 aria-label="Search questions"
-                className="h-10 w-full rounded-full border border-line bg-white pl-10 pr-4 text-[11px] text-ink shadow-[0_14px_35px_-28px_rgba(76,29,149,0.6)] placeholder:text-muted/60 focus:border-primary-tint focus:outline-none focus:ring-2 focus:ring-primary-tint"
+                className="h-10 w-full rounded-full border border-white/70 bg-white/75 pl-10 pr-4 text-[11px] text-ink shadow-[0_14px_35px_-28px_rgba(76,29,149,0.6)] backdrop-blur-md placeholder:text-muted/60 focus:border-primary-tint focus:outline-none focus:ring-2 focus:ring-primary-tint"
               />
             </div>
 
@@ -307,7 +307,7 @@ export function FAQContact() {
         <div className="mx-auto grid w-full max-w-[1180px] gap-8 px-6 md:px-8 lg:grid-cols-[220px_1fr]">
           {/* Quick navigation */}
           <aside className="hidden lg:block">
-            <div className="sticky top-[86px] rounded-2xl border border-line bg-white p-3">
+            <div className="glass-card sticky top-[96px] p-3">
               <p className="px-2 text-[8px] font-bold uppercase tracking-[0.16em] text-muted">
                 Quick Navigation
               </p>
@@ -340,7 +340,7 @@ export function FAQContact() {
           {/* Sections */}
           <div className="space-y-8">
             {visibleSections.length === 0 && (
-              <div className="rounded-2xl border border-line bg-[#fbf8ff] px-5 py-8 text-center">
+              <div className="rounded-2xl border border-white/70 bg-white/50 px-5 py-8 text-center">
                 <p className="text-[11.5px] font-medium text-ink">No questions match “{query}”.</p>
                 <p className="mt-1 text-[10.5px] text-muted">
                   Try another keyword, or send us a message below.
@@ -379,7 +379,7 @@ export function FAQContact() {
       </section>
 
       {/* ── Contact ────────────────────────────────────────────── */}
-      <section className="bg-[#fbf8ff] py-12 md:py-14">
+      <section className="py-12 md:py-14">
         <div className="mx-auto grid w-full max-w-[1180px] gap-8 px-6 md:px-8 lg:grid-cols-2">
           <div>
             <span className="inline-flex items-center gap-1.5 text-[9px] font-semibold text-[#15803d]">
@@ -400,7 +400,7 @@ export function FAQContact() {
                 { icon: Zap, label: 'Response Commitment', value: 'Average response in under 2 hours' },
                 { icon: Mail, label: 'Direct Email', value: 'support@mychoice.app', mail: true },
               ].map((item) => (
-                <div key={item.label} className="flex items-start gap-2.5 rounded-xl border border-line bg-white px-3 py-2.5">
+                <div key={item.label} className="glass-chip flex items-start gap-2.5 rounded-xl px-3 py-2.5">
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#f6f0fe] text-primary">
                     <item.icon className="h-3.5 w-3.5" />
                   </span>
@@ -433,7 +433,7 @@ export function FAQContact() {
           </div>
 
           {/* Form */}
-          <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_24px_60px_-50px_rgba(76,29,149,0.5)] md:p-6">
+          <div className="glass-panel rounded-2xl p-5 md:p-6">
             <h3 className="text-[14px] font-bold text-ink">Send Us a Message</h3>
             <p className="mt-1 text-[10px] leading-[1.7] text-muted">
               Fill out the form and our specialist team will review your inquiry immediately.

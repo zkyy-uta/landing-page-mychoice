@@ -55,7 +55,7 @@ export function SignupCta() {
   }
 
   return (
-    <section id="signup" className="bg-canvas px-6 pb-16 md:px-8 md:pb-20">
+    <section id="signup" className="px-6 pb-16 md:px-8 md:pb-20">
       <div className="motion-skip relative mx-auto w-full max-w-[1180px] overflow-hidden rounded-[22px] bg-gradient-to-br from-[#8b5cf6] via-[#7c3aed] to-[#6d28d9] px-7 py-10 md:px-12 md:py-12">
         <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
         <div className="pointer-events-none absolute -bottom-24 right-24 h-64 w-64 rounded-full bg-white/5 blur-2xl" />

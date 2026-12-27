@@ -315,7 +315,7 @@ export function ChobbyChat() {
     <>
       {/* Greeting bubble */}
       {!open && bubbleOpen && (
-        <div className="fixed bottom-[88px] right-5 z-[55] w-[300px] max-w-[calc(100vw-2.5rem)] animate-fade-in rounded-2xl border border-line bg-white p-4 shadow-[0_24px_60px_-28px_rgba(76,29,149,0.55)]">
+        <div className="fixed bottom-[88px] right-5 z-[55] w-[300px] max-w-[calc(100vw-2.5rem)] animate-fade-in rounded-2xl border border-white/70 bg-white/85 p-4 shadow-[0_24px_60px_-28px_rgba(76,29,149,0.55)] backdrop-blur-2xl">
           <button
             type="button"
             onClick={() => setBubbleOpen(false)}
@@ -380,7 +380,7 @@ export function ChobbyChat() {
         <div
           role="dialog"
           aria-label="Chobby support chat"
-          className="fixed bottom-5 right-4 z-[70] flex h-[min(560px,calc(100vh-2.5rem))] w-[calc(100vw-2rem)] max-w-[372px] animate-pop-in flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_30px_80px_-24px_rgba(76,29,149,0.5)] sm:right-5"
+          className="fixed bottom-5 right-4 z-[70] flex h-[min(560px,calc(100vh-2.5rem))] w-[calc(100vw-2rem)] max-w-[372px] animate-pop-in flex-col overflow-hidden rounded-2xl border border-white/70 bg-white/90 shadow-[0_30px_80px_-24px_rgba(76,29,149,0.5)] backdrop-blur-2xl sm:right-5"
         >
           {/* Header */}
           <div className="flex items-center gap-3 bg-gradient-to-br from-[#8b5cf6] to-[#6d28d9] px-4 py-3.5 text-white">

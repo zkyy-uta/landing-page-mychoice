@@ -1,17 +1,23 @@
+import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
+  ArrowDown,
   ArrowRight,
+  ArrowUp,
   ArrowUpDown,
   BarChart3,
   Check,
   CheckCircle2,
   Compass,
+  Eye,
   History,
   Info,
   Laptop,
   LayoutGrid,
   Lightbulb,
+  Minus,
   RefreshCw,
+  RotateCcw,
   Search,
   SlidersHorizontal,
   Trophy,
@@ -197,11 +203,79 @@ const options: Option[] = [
   },
 ]
 
+/* ─── Interactive cockpit views ──────────────────────────────── */
+type CockpitView = 'analysis' | 'comparison' | 'whatif'
+
+const cockpitTabs: { id: CockpitView; label: string; icon: typeof BarChart3 }[] = [
+  { id: 'comparison', label: 'View Comparison', icon: Eye },
+  { id: 'whatif', label: 'What-If Simulation', icon: SlidersHorizontal },
+  { id: 'analysis', label: 'View Analysis', icon: BarChart3 },
+]
+
+const comparisonRows = [
+  { label: 'Price', values: ['$1,199', '$999', '$1,349'], best: 1 },
+  { label: 'Performance', values: ['9.6 / 10', '8.8 / 10', '9.1 / 10'], best: 0 },
+  { label: 'RAM Capacity', values: ['16 GB Unified', '16 GB DDR5', '16 GB LPDDR5'], best: -1 },
+  { label: 'Battery Life', values: ['18 Hours', '14 Hours', '11 Hours'], best: 0 },
+]
+
+const whatIfCriteria = [
+  { id: 'price', label: 'Price', type: 'cost' as const, weight: 35 },
+  { id: 'performance', label: 'Performance', type: 'benefit' as const, weight: 30 },
+  { id: 'ram', label: 'RAM', type: 'benefit' as const, weight: 20 },
+  { id: 'battery', label: 'Battery Life', type: 'benefit' as const, weight: 15 },
+]
+
+const whatIfValues: Record<string, Record<string, number>> = {
+  'MacBook Air M3': { price: 1199, performance: 9.6, ram: 16, battery: 18 },
+  'ThinkPad T14s': { price: 999, performance: 8.8, ram: 16, battery: 14 },
+  'Dell XPS 13 Plus': { price: 1349, performance: 9.1, ram: 16, battery: 11 },
+}
+
+const baseOrder = options.map((opt) => opt.name)
+
+const defaultWhatIf = whatIfCriteria.reduce<Record<string, number>>((acc, item) => {
+  acc[item.id] = item.weight
+  return acc
+}, {})
+
 export function Home() {
   const navigate = useNavigate()
+  const [view, setView] = useState<CockpitView>('analysis')
+  const [simWeights, setSimWeights] = useState<Record<string, number>>(defaultWhatIf)
+
+  // Recalculate the ranking with the simulated weights. Nothing is saved.
+  const simRanking = useMemo(() => {
+    const total = whatIfCriteria.reduce((sum, item) => sum + (simWeights[item.id] ?? 0), 0) || 1
+    const ranges: Record<string, { min: number; max: number }> = {}
+    whatIfCriteria.forEach((item) => {
+      const values = baseOrder.map((name) => whatIfValues[name][item.id])
+      ranges[item.id] = { min: Math.min(...values), max: Math.max(...values) }
+    })
+    return baseOrder
+      .map((name) => {
+        const score =
+          whatIfCriteria.reduce((sum, item) => {
+            const value = whatIfValues[name][item.id]
+            const { min, max } = ranges[item.id]
+            const norm = item.type === 'cost' ? min / value : value / max
+            return sum + norm * (simWeights[item.id] ?? 0)
+          }, 0) / total
+        return {
+          name,
+          score: score * 100,
+          sub: options.find((opt) => opt.name === name)?.sub ?? '',
+        }
+      })
+      .sort((a, b) => b.score - a.score)
+  }, [simWeights])
+
+  const topSimCriterion = whatIfCriteria
+    .slice()
+    .sort((a, b) => (simWeights[b.id] ?? 0) - (simWeights[a.id] ?? 0))[0]
 
   return (
-    <div className="bg-canvas text-ink antialiased">
+    <div className="text-ink antialiased">
       <Navbar />
 
       {/* ── Hero ─────────────────────────────────────────────── */}
@@ -253,21 +327,21 @@ export function Home() {
           <div className="relative mx-auto w-full max-w-[520px] lg:ml-auto">
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -left-5 top-20 z-10 hidden items-center gap-1.5 rounded-xl border border-line bg-white/95 px-3 py-2 text-[9px] font-semibold text-primary shadow-[0_14px_32px_-20px_rgba(76,29,149,0.5)] backdrop-blur motion-safe:animate-float-sm lg:inline-flex"
+              className="pointer-events-none absolute -top-6 left-5 z-10 hidden items-center gap-1.5 rounded-xl border border-white/70 bg-white/80 px-3 py-2 text-[9px] font-semibold text-primary shadow-[0_14px_32px_-20px_rgba(76,29,149,0.5)] backdrop-blur-xl motion-safe:animate-float-sm lg:inline-flex"
             >
               <BarChart3 className="h-3 w-3" />
               Weighted Ranking
             </span>
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -right-3 bottom-14 z-10 hidden items-center gap-1.5 rounded-xl border border-line bg-white/95 px-3 py-2 text-[9px] font-semibold text-[#15803d] shadow-[0_14px_32px_-20px_rgba(76,29,149,0.5)] backdrop-blur motion-safe:animate-float-slower lg:inline-flex"
+              className="pointer-events-none absolute -bottom-6 right-8 z-10 hidden items-center gap-1.5 rounded-xl border border-white/70 bg-white/80 px-3 py-2 text-[9px] font-semibold text-[#15803d] shadow-[0_14px_32px_-20px_rgba(76,29,149,0.5)] backdrop-blur-xl motion-safe:animate-float-slower lg:inline-flex"
               style={{ animationDelay: '1.2s' }}
             >
               <CheckCircle2 className="h-3 w-3" />
               Best Match Found
             </span>
             <div className="motion-safe:animate-float-slow">
-            <div className="rounded-[22px] border border-line bg-white p-5 shadow-[0_24px_60px_-32px_rgba(76,29,149,0.35)]">
+            <div className="rounded-[22px] border border-white/70 bg-white/70 p-5 shadow-[0_24px_60px_-32px_rgba(76,29,149,0.35)] backdrop-blur-xl">
               <div className="flex items-center gap-2">
                 <span className="rounded-full bg-primary-soft px-2.5 py-1 text-[9px] font-semibold text-primary">
                   Technology
@@ -365,7 +439,7 @@ export function Home() {
             {problems.map((p, index) => (
               <div
                 key={p.title}
-                className="group flex flex-col rounded-2xl border border-line bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-primary-tint hover:shadow-[0_24px_50px_-38px_rgba(76,29,149,0.55)]"
+                className="glass-card glass-hover group flex flex-col p-6"
               >
                 <div
                   className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#f6efff] to-white ring-1 ring-[#f1eafc] motion-safe:animate-float-sm"
@@ -395,7 +469,7 @@ export function Home() {
       <section className="px-6 pb-20 md:px-8 md:pb-24">
         <div className="mx-auto grid w-full max-w-[1180px] items-start gap-10 lg:grid-cols-[1fr_1.05fr]">
           {/* Setup mock */}
-          <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_18px_45px_-30px_rgba(76,29,149,0.4)] md:p-6">
+          <div className="glass-card p-5 md:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-[8.5px] font-bold uppercase tracking-[0.16em] text-muted/80">
@@ -479,7 +553,7 @@ export function Home() {
               {assistantTiles.map((tile, index) => (
                 <div
                   key={tile.title}
-                  className="group rounded-xl border border-[#f2ecfb] bg-[#faf7fe] p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary-tint hover:bg-white"
+                  className="glass-chip group rounded-xl p-4 transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/85 hover:shadow-[0_18px_40px_-30px_rgba(76,29,149,0.45)]"
                 >
                   <span
                     className="inline-flex motion-safe:animate-float-sm"
@@ -501,7 +575,7 @@ export function Home() {
       </section>
 
       {/* ── Steps ────────────────────────────────────────────── */}
-      <section className="border-y border-[#f2ebfb] bg-gradient-to-b from-white to-[#f7f2fc] px-6 py-20 md:px-8 md:py-24">
+      <section className="border-y border-white/60 bg-white/25 px-6 py-20 md:px-8 md:py-24">
         <div className="mx-auto w-full max-w-[1180px]">
           <div className="mx-auto max-w-[660px] text-center">
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">
@@ -518,7 +592,7 @@ export function Home() {
 
           <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
             {/* 01 */}
-            <div className="group flex flex-col rounded-2xl border border-line bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary-tint hover:shadow-[0_22px_45px_-35px_rgba(76,29,149,0.5)]">
+            <div className="glass-card glass-hover group flex flex-col p-5">
               <div className="flex items-center justify-between">
                 <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-primary-soft text-[10.5px] font-bold text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
                   01
@@ -546,7 +620,7 @@ export function Home() {
             </div>
 
             {/* 02 */}
-            <div className="group flex flex-col rounded-2xl border border-line bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary-tint hover:shadow-[0_22px_45px_-35px_rgba(76,29,149,0.5)]">
+            <div className="glass-card glass-hover group flex flex-col p-5">
               <div className="flex items-center justify-between">
                 <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-primary-soft text-[10.5px] font-bold text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
                   02
@@ -572,7 +646,7 @@ export function Home() {
             </div>
 
             {/* 03 */}
-            <div className="group flex flex-col rounded-2xl border border-line bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary-tint hover:shadow-[0_22px_45px_-35px_rgba(76,29,149,0.5)]">
+            <div className="glass-card glass-hover group flex flex-col p-5">
               <div className="flex items-center justify-between">
                 <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-primary-soft text-[10.5px] font-bold text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
                   03
@@ -607,7 +681,7 @@ export function Home() {
             </div>
 
             {/* 04 */}
-            <div className="group flex flex-col rounded-2xl border border-line bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary-tint hover:shadow-[0_22px_45px_-35px_rgba(76,29,149,0.5)]">
+            <div className="glass-card glass-hover group flex flex-col p-5">
               <div className="flex items-center justify-between">
                 <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-primary-soft text-[10.5px] font-bold text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
                   04
@@ -632,7 +706,7 @@ export function Home() {
       </section>
 
       {/* ── Features ─────────────────────────────────────────── */}
-      <section className="bg-white px-6 py-20 md:px-8 md:py-24">
+      <section className="px-6 py-20 md:px-8 md:py-24">
         <div className="mx-auto w-full max-w-[1180px]">
           <div className="mx-auto max-w-[660px] text-center">
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">
@@ -649,7 +723,7 @@ export function Home() {
 
           <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {features.map((f) => (
-              <div key={f.title} className="group rounded-2xl border border-line bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-primary-tint hover:shadow-[0_22px_45px_-35px_rgba(76,29,149,0.5)]">
+              <div key={f.title} className="glass-card glass-hover group p-6">
                 <div className="icon-tile h-9 w-9 group-hover:bg-primary-tint">
                   <f.icon className="h-4 w-4 transition-transform duration-300 group-hover:scale-110" />
                 </div>
@@ -662,7 +736,7 @@ export function Home() {
       </section>
 
       {/* ── Interactive interface ────────────────────────────── */}
-      <section className="bg-canvas px-6 py-20 md:px-8 md:py-24">
+      <section className="px-6 py-20 md:px-8 md:py-24">
         <div className="mx-auto w-full max-w-[1180px]">
           <div className="mx-auto max-w-[660px] text-center">
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">
@@ -676,7 +750,7 @@ export function Home() {
             </p>
           </div>
 
-          <div className="mt-9 rounded-2xl border border-line bg-white p-4 shadow-[0_20px_60px_-40px_rgba(76,29,149,0.45)] md:p-5">
+          <div className="mt-9 rounded-2xl border border-white/70 bg-white/65 p-4 shadow-[0_20px_60px_-40px_rgba(76,29,149,0.45)] backdrop-blur-2xl md:p-5">
             <div className="flex flex-col gap-3 border-b border-[#f3edfb] pb-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5">
@@ -694,20 +768,224 @@ export function Home() {
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
-                <button className="btn-interactive rounded-md border border-line bg-white px-2.5 py-1.5 text-[9px] font-medium text-muted hover:bg-[#faf7fe] hover:text-primary">
-                  View Comparison
-                </button>
-                <button className="btn-interactive inline-flex items-center gap-1 rounded-md border border-line bg-white px-2.5 py-1.5 text-[9px] font-medium text-muted hover:bg-[#faf7fe] hover:text-primary">
-                  <SlidersHorizontal className="h-2.5 w-2.5" />
-                  What-If Simulation
-                </button>
-                <button className="btn-interactive rounded-md bg-primary px-3 py-1.5 text-[9px] font-semibold text-white hover:bg-primary-deep">
-                  View Analysis
-                </button>
+                {cockpitTabs.map((tab) => {
+                  const Icon = tab.icon
+                  const active = view === tab.id
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setView(tab.id)}
+                      className={cn(
+                        'btn-interactive inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-[9.5px] font-semibold transition-colors',
+                        active
+                          ? 'bg-primary text-white shadow-md shadow-primary/25 hover:bg-primary-deep'
+                          : 'glass-chip text-muted hover:bg-white hover:text-primary'
+                      )}
+                    >
+                      <Icon className="h-2.5 w-2.5" />
+                      {tab.label}
+                    </button>
+                  )
+                })}
               </div>
             </div>
 
-            <div className="mt-6 grid gap-4 md:grid-cols-3">
+            <div key={view} className="mt-6 motion-safe:animate-pop-in">
+              {view === 'comparison' && (
+                <div className="overflow-x-auto rounded-xl border border-white/70 bg-white/60 backdrop-blur-md">
+                  <table className="w-full min-w-[620px] border-collapse text-left">
+                    <thead>
+                      <tr className="border-b border-white/70">
+                        <th className="px-4 py-3 text-[9px] font-bold uppercase tracking-[0.12em] text-muted">
+                          Criteria
+                        </th>
+                        {options.map((opt) => (
+                          <th key={opt.name} className="px-4 py-3">
+                            <span className="block text-[11.5px] font-bold text-ink">{opt.name}</span>
+                            <span className="block text-[8.5px] font-normal text-muted">{opt.sub}</span>
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {comparisonRows.map((row) => (
+                        <tr key={row.label} className="border-b border-white/60">
+                          <td className="px-4 py-2.5 text-[9.5px] font-semibold text-muted">{row.label}</td>
+                          {row.values.map((value, index) => (
+                            <td
+                              key={index}
+                              className={cn(
+                                'px-4 py-2.5 text-[10px] font-semibold',
+                                index === row.best ? 'text-[#15803d]' : 'text-ink'
+                              )}
+                            >
+                              {value}
+                              {index === row.best && (
+                                <span className="ml-1.5 rounded bg-[#e9f9ee] px-1 py-0.5 text-[7.5px] font-bold uppercase text-[#15803d]">
+                                  Best
+                                </span>
+                              )}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                      <tr>
+                        <td className="px-4 py-3 text-[9.5px] font-semibold text-muted">SAW Score</td>
+                        {options.map((opt) => (
+                          <td key={opt.name} className="px-4 py-3">
+                            <span className="text-[15px] font-extrabold tabular-nums text-primary">
+                              {opt.score}
+                            </span>
+                            <span className="ml-1 text-[8px] text-muted">/ 100</span>
+                            {opt.best && (
+                              <span className="ml-2 inline-flex items-center gap-0.5 rounded-full bg-primary-soft px-1.5 py-0.5 text-[7.5px] font-bold text-primary">
+                                <Trophy className="h-2 w-2" />
+                                Best Match
+                              </span>
+                            )}
+                          </td>
+                        ))}
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {view === 'whatif' && (
+                <div className="grid gap-4 lg:grid-cols-[300px_1fr]">
+                  <div className="rounded-xl border border-white/70 bg-white/60 p-4 backdrop-blur-md">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="flex items-center gap-1.5 text-[10px] font-bold text-ink">
+                        <SlidersHorizontal className="h-3 w-3 text-primary" />
+                        Adjust Weights
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setSimWeights(defaultWhatIf)}
+                        className="inline-flex items-center gap-1 rounded-full border border-white/70 bg-white/70 px-2 py-1 text-[8.5px] font-semibold text-muted transition-colors hover:text-primary"
+                      >
+                        <RotateCcw className="h-2.5 w-2.5" />
+                        Reset
+                      </button>
+                    </div>
+                    <div className="mt-3 space-y-3">
+                      {whatIfCriteria.map((item) => (
+                        <label key={item.id} className="block">
+                          <span className="flex items-center justify-between text-[9.5px] font-medium text-muted">
+                            <span>{item.label}</span>
+                            <span className="font-bold tabular-nums text-primary">
+                              {simWeights[item.id] ?? 0}%
+                            </span>
+                          </span>
+                          <input
+                            type="range"
+                            min={0}
+                            max={100}
+                            step={5}
+                            value={simWeights[item.id] ?? 0}
+                            aria-label={`${item.label} weight`}
+                            onChange={(event) =>
+                              setSimWeights((prev) => ({
+                                ...prev,
+                                [item.id]: Number(event.target.value),
+                              }))
+                            }
+                            className="mt-1.5 w-full cursor-pointer accent-[#7652CB]"
+                          />
+                        </label>
+                      ))}
+                    </div>
+                    <p className="mt-3 text-[8.5px] leading-[1.6] text-muted/80">
+                      The simulation normalises your weights and recalculates the ranking. It does
+                      not change the saved decision.
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-white/70 bg-white/60 p-4 backdrop-blur-md">
+                    <div className="flex items-center justify-between">
+                      <p className="text-[10px] font-bold text-ink">Simulated Ranking</p>
+                      <span className="rounded-full bg-[#f3ecfe] px-2 py-0.5 text-[8px] font-semibold text-primary">
+                        Live preview
+                      </span>
+                    </div>
+                    <ol className="mt-3 space-y-2">
+                      {simRanking.map((item, index) => {
+                        const movement = baseOrder.indexOf(item.name) - index
+                        return (
+                          <li
+                            key={item.name}
+                            className={cn(
+                              'rounded-xl border px-3 py-2.5',
+                              index === 0
+                                ? 'border-primary-tint bg-white/85'
+                                : 'border-white/70 bg-white/55'
+                            )}
+                          >
+                            <div className="flex items-center gap-2">
+                              <span
+                                className={cn(
+                                  'flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[8.5px] font-bold',
+                                  index === 0 ? 'bg-primary text-white' : 'bg-[#f1ebfa] text-muted'
+                                )}
+                              >
+                                {index + 1}
+                              </span>
+                              <div className="min-w-0 flex-1">
+                                <p className="truncate text-[10.5px] font-semibold text-ink">
+                                  {item.name}
+                                </p>
+                                <p className="truncate text-[8.5px] text-muted">{item.sub}</p>
+                              </div>
+                              <span
+                                className={cn(
+                                  'flex shrink-0 items-center gap-0.5 text-[8.5px] font-semibold',
+                                  movement > 0
+                                    ? 'text-[#15803d]'
+                                    : movement < 0
+                                      ? 'text-[#b91c1c]'
+                                      : 'text-muted/70'
+                                )}
+                              >
+                                {movement > 0 ? (
+                                  <ArrowUp className="h-2.5 w-2.5" />
+                                ) : movement < 0 ? (
+                                  <ArrowDown className="h-2.5 w-2.5" />
+                                ) : (
+                                  <Minus className="h-2.5 w-2.5" />
+                                )}
+                                {movement === 0 ? 'Same' : Math.abs(movement)}
+                              </span>
+                              <span className="w-[52px] shrink-0 text-right text-[13px] font-bold tabular-nums text-primary">
+                                {item.score.toFixed(1)}
+                                <span className="text-[8px] font-medium text-muted"> /100</span>
+                              </span>
+                            </div>
+                            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#f1ebfa]">
+                              <div
+                                className={cn(
+                                  'h-1.5 rounded-full transition-[width] duration-300',
+                                  index === 0 ? 'bg-primary' : 'bg-[#b18cf0]'
+                                )}
+                                style={{ width: `${item.score}%` }}
+                              />
+                            </div>
+                          </li>
+                        )
+                      })}
+                    </ol>
+                    <p className="mt-3 flex items-start gap-1.5 rounded-lg bg-[#f6efff] px-2.5 py-2 text-[8.5px] leading-[1.6] text-muted">
+                      <Lightbulb className="mt-0.5 h-3 w-3 shrink-0 text-primary" />
+                      Chobby: {simRanking[0].name} leads with these weights. {topSimCriterion.label}{' '}
+                      has the largest share at {simWeights[topSimCriterion.id] ?? 0}%.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {view === 'analysis' && (
+            <div className="grid gap-4 md:grid-cols-3">
               {options.map((opt, i) => (
                 <div
                   key={opt.name}
@@ -776,6 +1054,8 @@ export function Home() {
                   </div>
                 </div>
               ))}
+            </div>
+              )}
             </div>
 
           </div>

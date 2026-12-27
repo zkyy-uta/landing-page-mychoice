@@ -7,7 +7,7 @@ import { APK_URL } from '@/lib/links'
 
 export function Login() {
   return (
-    <div className="bg-white">
+    <div className="text-ink">
       <Navbar />
 
       <section className="relative overflow-hidden bg-gradient-to-b from-[#f6f0fe] via-[#faf6ff] to-white px-6 pb-16 pt-12 md:px-8 md:pb-24 md:pt-16">
@@ -16,7 +16,7 @@ export function Login() {
 
         <div className="relative mx-auto w-full max-w-[920px]">
           <div className="text-center">
-            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1.5 text-[9px] font-bold uppercase tracking-[0.16em] text-primary">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/75 px-3.5 py-1.5 text-[9px] font-bold uppercase tracking-[0.16em] text-primary backdrop-blur-md">
               <LockKeyhole className="h-3 w-3" />
               Sign in
             </span>
@@ -31,7 +31,7 @@ export function Login() {
 
           <div className="mt-9 grid gap-4 md:grid-cols-2">
             {/* Admin */}
-            <div className="motion-skip animate-pop-in rounded-3xl border border-line bg-white p-5 shadow-[0_26px_70px_-52px_rgba(76,29,149,0.6)] md:p-6">
+            <div className="motion-skip animate-pop-in rounded-3xl border border-white/70 bg-white/70 p-5 shadow-[0_26px_70px_-52px_rgba(76,29,149,0.6)] backdrop-blur-2xl md:p-6">
               <div className="flex items-center justify-between">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
                   <ShieldCheck className="h-4 w-4" />
@@ -57,7 +57,7 @@ export function Login() {
             </div>
 
             {/* App user */}
-            <div className="motion-skip relative animate-pop-in overflow-hidden rounded-3xl border border-[#e7d9fb] bg-gradient-to-br from-[#faf6ff] to-[#f3ecfe] p-5 md:p-6">
+            <div className="motion-skip relative animate-pop-in overflow-hidden rounded-3xl border border-white/70 bg-gradient-to-br from-white/75 to-[#f3ecfe]/80 p-5 shadow-[0_26px_70px_-52px_rgba(76,29,149,0.6)] backdrop-blur-2xl md:p-6">
               <div className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-white/60 blur-2xl" />
               <div className="relative flex items-center justify-between">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-primary">

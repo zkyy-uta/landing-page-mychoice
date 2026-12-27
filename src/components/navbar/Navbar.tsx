@@ -37,35 +37,35 @@ export function Navbar() {
   return (
     <header
       className={cn(
-        'sticky top-0 z-50 h-[67px] w-full border-b transition-all duration-500',
+        'sticky top-0 z-[60] h-[78px] w-full border-b transition-all duration-500',
         scrolled
-          ? 'border-transparent bg-transparent pt-[6px]'
-          : 'border-[#f1ebfa] bg-white/90 backdrop-blur-md'
+          ? 'border-transparent bg-transparent pt-[8px]'
+          : 'border-white/60 bg-white/65 shadow-[0_10px_30px_-26px_rgba(76,29,149,0.35)] backdrop-blur-xl'
       )}
     >
       <div
         className={cn(
           'mx-auto flex w-full items-center justify-between transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
           scrolled
-            ? 'h-[54px] max-w-[1080px] rounded-full border border-white/80 bg-white/70 px-4 shadow-[0_18px_45px_-24px_rgba(76,29,149,0.4)] ring-1 ring-[#e7d9fb]/70 backdrop-blur-xl md:px-5'
-            : 'h-[66px] max-w-[1180px] border border-transparent bg-transparent px-6 md:px-8'
+            ? 'h-[60px] max-w-[1140px] rounded-full border border-white/70 bg-white/65 px-5 shadow-[0_20px_50px_-24px_rgba(76,29,149,0.4)] ring-1 ring-[#e7d9fb]/70 backdrop-blur-2xl md:px-6'
+            : 'h-[77px] max-w-[1180px] border border-transparent bg-transparent px-6 md:px-8'
         )}
       >
         {/* Logo */}
         <Link to="/" className="flex shrink-0 items-center transition-transform duration-200 hover:scale-[1.03]">
-          <img src={myChoiceLogo} alt="MyChoice" className="h-[28px] w-auto" />
+          <img src={myChoiceLogo} alt="MyChoice" className="h-[34px] w-auto" />
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden items-center gap-6 lg:flex xl:gap-7">
+        <nav className="hidden items-center gap-7 lg:flex xl:gap-8">
           {links.map((link) => (
             <Link
               key={link.name}
               to={link.href}
               className={cn(
-                'relative text-[13px] transition-colors after:absolute after:-bottom-1.5 after:left-0 after:h-[2px] after:rounded-full after:bg-primary after:transition-all after:duration-300',
+                'relative text-[14.5px] transition-colors after:absolute after:-bottom-1.5 after:left-0 after:h-[2px] after:rounded-full after:bg-primary after:transition-all after:duration-300',
                 isActive(link.href)
-                  ? 'font-medium text-ink after:w-full'
+                  ? 'font-semibold text-ink after:w-full'
                   : 'text-muted after:w-0 hover:text-ink hover:after:w-full'
               )}
             >
@@ -78,23 +78,23 @@ export function Navbar() {
         <div className="hidden items-center gap-4 lg:flex">
           <Link
             to="/login"
-            className="text-[13px] font-medium text-muted transition-colors hover:text-ink"
+            className="text-[14px] font-medium text-muted transition-colors hover:text-ink"
           >
             Log In
           </Link>
           <Link
             to="/explore"
             onClick={() => void trackEvent('navbar_get_started_click', { location: 'desktop' })}
-            className="btn-interactive rounded-full bg-primary px-5 py-2.5 text-[13px] font-semibold text-white shadow-md shadow-primary/25 hover:bg-primary-deep hover:shadow-lg hover:shadow-primary/35"
+            className="btn-interactive rounded-full bg-primary px-6 py-2.5 text-[14px] font-semibold text-white shadow-md shadow-primary/25 hover:bg-primary-deep hover:shadow-lg hover:shadow-primary/35"
           >
             Try MyChoice
           </Link>
           <Link
             to="/login"
             aria-label="Account"
-            className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-[#2b1b3d] text-white transition-all duration-200 hover:scale-105 hover:bg-[#3b2653] active:scale-95"
+            className="flex h-[36px] w-[36px] items-center justify-center rounded-full bg-[#2b1b3d] text-white transition-all duration-200 hover:scale-105 hover:bg-[#3b2653] active:scale-95"
           >
-            <User className="h-[13px] w-[13px]" />
+            <User className="h-[15px] w-[15px]" />
           </Link>
         </div>
 
@@ -104,13 +104,13 @@ export function Navbar() {
           className="rounded-lg p-1.5 text-muted transition-colors hover:bg-primary-soft/60 hover:text-primary active:scale-95 lg:hidden"
           aria-label="Toggle menu"
         >
-          {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
       </div>
 
       {/* Mobile menu */}
       {isOpen && (
-        <div className="absolute inset-x-4 top-[calc(100%+8px)] z-50 overflow-hidden rounded-2xl border border-line bg-white p-2 shadow-[0_24px_60px_-28px_rgba(76,29,149,0.5)] lg:hidden">
+        <div className="absolute inset-x-4 top-[calc(100%+8px)] z-50 overflow-hidden rounded-2xl border border-white/70 bg-white/95 p-2 shadow-[0_24px_60px_-28px_rgba(76,29,149,0.5)] backdrop-blur-2xl lg:hidden">
           <div className="flex flex-col gap-1">
             {links.map((link) => (
               <Link
@@ -118,7 +118,7 @@ export function Navbar() {
                 to={link.href}
                 onClick={() => setIsOpen(false)}
                 className={cn(
-                  'rounded-lg px-3 py-2 text-[13px] font-medium transition-colors',
+                  'rounded-lg px-3 py-2.5 text-[14.5px] font-medium transition-colors',
                   isActive(link.href)
                     ? 'bg-primary-soft text-primary'
                     : 'text-muted hover:bg-[#faf7fe] hover:text-ink'
@@ -131,7 +131,7 @@ export function Navbar() {
               <Link
                 to="/login"
                 onClick={() => setIsOpen(false)}
-                className="flex-1 rounded-xl border border-line py-2 text-center text-[13px] font-medium text-ink active:scale-[0.97]"
+                className="flex-1 rounded-xl border border-line py-2.5 text-center text-[14px] font-medium text-ink active:scale-[0.97]"
               >
                 Log In
               </Link>
@@ -141,7 +141,7 @@ export function Navbar() {
                   setIsOpen(false)
                   void trackEvent('navbar_get_started_click', { location: 'mobile' })
                 }}
-                className="flex-1 rounded-xl bg-primary py-2 text-center text-[13px] font-semibold text-white active:scale-[0.97]"
+                className="flex-1 rounded-xl bg-primary py-2.5 text-center text-[14px] font-semibold text-white active:scale-[0.97]"
               >
                 Try MyChoice
               </Link>

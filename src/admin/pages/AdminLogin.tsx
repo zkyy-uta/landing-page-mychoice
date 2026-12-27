@@ -32,7 +32,7 @@ export function AdminLogin({ from: fromOverride }: { from?: string } = {}) {
   }
 
   return (
-    <div className="grid min-h-screen bg-[#fbf8fe] lg:grid-cols-[1.05fr_1fr]">
+    <div className="grid min-h-screen bg-gradient-to-br from-[#f3ebfe] via-[#faf6ff] to-[#efe4ff] lg:grid-cols-[1.05fr_1fr]">
       {/* Brand panel */}
       <div className="relative hidden overflow-hidden bg-gradient-to-br from-[#4c1d95] via-[#6d28d9] to-[#8b5cf6] p-10 lg:flex lg:flex-col lg:justify-between">
         <div
@@ -83,8 +83,10 @@ export function AdminLogin({ from: fromOverride }: { from?: string } = {}) {
       </div>
 
       {/* Form */}
-      <div className="flex items-center justify-center px-5 py-10 sm:px-10">
-        <div className="w-full max-w-[380px]">
+      <div className="relative flex items-center justify-center overflow-hidden px-5 py-10 sm:px-10">
+        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#e3d3fb] opacity-70 blur-[90px]" />
+        <div className="pointer-events-none absolute -bottom-24 left-0 h-72 w-72 rounded-full bg-[#efe4ff] opacity-80 blur-[90px]" />
+        <div className="relative w-full max-w-[400px] rounded-[26px] border border-white/70 bg-white/70 p-6 shadow-[0_30px_80px_-45px_rgba(76,29,149,0.45)] backdrop-blur-2xl sm:p-8">
           <Link
             to="/"
             className="mb-8 inline-flex items-center gap-1.5 text-[11.5px] font-medium text-[#8d84a0] hover:text-[#6d34d9]"

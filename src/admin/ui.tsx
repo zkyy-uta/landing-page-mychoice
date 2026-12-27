@@ -3,7 +3,7 @@ import { Star, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 export const cardClass =
-  'rounded-[18px] border border-[#f0eaf9] bg-white shadow-[0_1px_2px_rgba(16,8,30,0.04)]'
+  'rounded-[18px] border border-white/70 bg-white/75 shadow-[0_18px_45px_-34px_rgba(76,29,149,0.35)] backdrop-blur-xl'
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
   return <div className={cn(cardClass, className)}>{children}</div>
@@ -56,7 +56,7 @@ export function Button({ variant = 'outline', size = 'md', className, children, 
         size === 'sm' ? 'h-9 px-3 text-[12px]' : 'h-10 px-4 text-[12.5px]',
         variant === 'primary' &&
           'bg-[#6d34d9] text-white shadow-[0_8px_18px_-10px_rgba(109,52,217,0.9)] hover:bg-[#5b26bd]',
-        variant === 'outline' && 'border border-[#eae2f7] bg-white text-[#4d445c] hover:bg-[#faf7ff]',
+        variant === 'outline' && 'border border-white/70 bg-white/80 text-[#4d445c] backdrop-blur-md hover:bg-white',
         variant === 'ghost' && 'text-[#6b6279] hover:bg-[#f7f2ff]',
         variant === 'danger' && 'border border-[#f6d5d8] bg-[#fdf3f4] text-[#bf2b38] hover:bg-[#fbe9eb]',
         className
@@ -199,7 +199,7 @@ export function Field({
 }
 
 export const inputClass =
-  'h-10 w-full rounded-[10px] border border-[#ece4f8] bg-white px-3 text-[12.5px] text-[#2b2138] placeholder:text-[#b0a7bf] focus:border-[#7c3aed] focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/15'
+  'h-10 w-full rounded-[10px] border border-white/70 bg-white/85 px-3 text-[12.5px] text-[#2b2138] placeholder:text-[#b0a7bf] focus:border-[#7c3aed] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/15'
 
 export function TextInput({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={cn(inputClass, className)} />
@@ -280,10 +280,10 @@ export function Modal({
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto bg-[#251a38]/40 p-4 backdrop-blur-sm sm:p-8">
+    <div className="fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto bg-[#171021]/45 p-4 backdrop-blur-md sm:p-8">
       <div
         className={cn(
-          'my-auto w-full overflow-hidden rounded-[20px] border border-[#efe8f9] bg-white shadow-[0_32px_70px_-30px_rgba(28,15,46,0.55)]',
+          'my-auto w-full overflow-hidden rounded-[20px] border border-white/70 bg-white/90 shadow-[0_32px_70px_-30px_rgba(28,15,46,0.55)] backdrop-blur-2xl',
           width
         )}
       >
@@ -303,7 +303,7 @@ export function Modal({
         </div>
         <div className="max-h-[68vh] overflow-y-auto px-5 py-5">{children}</div>
         {footer ? (
-          <div className="flex items-center justify-end gap-2 border-t border-[#f3eefb] bg-[#fdfbff] px-5 py-3.5">
+          <div className="flex items-center justify-end gap-2 border-t border-white/60 bg-white/60 px-5 py-3.5">
             {footer}
           </div>
         ) : null}

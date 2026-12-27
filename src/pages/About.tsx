@@ -113,7 +113,7 @@ const chobbyStages = [
 
 export function About() {
   return (
-    <div className="bg-white">
+    <div className="text-ink">
       <Navbar />
 
       {/* ── Hero ───────────────────────────────────────────────── */}
@@ -146,7 +146,7 @@ export function About() {
                 {heroStats.map((stat) => (
                   <div
                     key={stat.label}
-                    className="rounded-xl border border-line bg-white px-3 py-3 shadow-[0_12px_30px_-26px_rgba(76,29,149,0.6)]"
+                    className="glass-chip rounded-xl px-3 py-3 shadow-[0_12px_30px_-26px_rgba(76,29,149,0.6)]"
                   >
                     <p className="text-[14px] font-bold leading-none text-ink">{stat.value}</p>
                     <p className="mt-1.5 text-[9px] leading-tight text-muted">{stat.label}</p>
@@ -162,7 +162,7 @@ export function About() {
                 Guided Clarity
               </span>
 
-              <div className="rounded-[26px] border border-line bg-white p-3.5 shadow-[0_30px_70px_-45px_rgba(76,29,149,0.55)]">
+              <div className="rounded-[26px] border border-white/70 bg-white/70 p-3.5 shadow-[0_30px_70px_-45px_rgba(76,29,149,0.55)] backdrop-blur-xl">
                 <div className="flex items-center justify-center rounded-2xl bg-[#f6efff] px-4 py-7">
                   <div className="flex h-[236px] w-[236px] items-center justify-center rounded-full bg-[#ece0ff] transition-transform duration-300 hover:scale-[1.03]">
                     <img
@@ -198,8 +198,8 @@ export function About() {
       <section className="py-14 md:py-16">
         <div className="mx-auto grid w-full max-w-[1180px] items-start gap-10 px-6 md:px-8 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
           {/* Mockup */}
-          <div className="rounded-2xl border border-line bg-[#f6f0fe] p-4 md:p-5">
-            <div className="rounded-xl border border-line bg-white p-4">
+          <div className="rounded-2xl border border-white/70 bg-white/45 p-4 backdrop-blur-xl md:p-5">
+            <div className="rounded-xl border border-white/70 bg-white/80 p-4">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2.5">
                   <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#f1e7ff] text-primary">
@@ -275,7 +275,7 @@ export function About() {
       {/* ── Vision ─────────────────────────────────────────────── */}
       <section className="pb-14 md:pb-16">
         <div className="mx-auto w-full max-w-[1180px] px-6 md:px-8">
-          <div className="relative overflow-hidden rounded-3xl border border-line bg-white p-6 md:p-9">
+          <div className="glass-panel relative overflow-hidden rounded-3xl p-6 md:p-9">
             {/* Compass decoration */}
             <div className="pointer-events-none absolute -right-16 top-1/2 hidden h-[300px] w-[300px] -translate-y-1/2 items-center justify-center md:flex">
               <div className="absolute h-[300px] w-[300px] rounded-full border border-dashed border-[#e4d7f7]" />
@@ -311,7 +311,7 @@ export function About() {
       </section>
 
       {/* ── Mission ────────────────────────────────────────────── */}
-      <section className="bg-[#f8f4ff] py-14 md:py-16">
+      <section className="py-14 md:py-16">
         <div className="mx-auto w-full max-w-[1180px] px-6 md:px-8">
           <div className="text-center">
             <p className="text-[8.5px] font-bold uppercase tracking-[0.2em] text-primary">
@@ -330,7 +330,7 @@ export function About() {
             {mission.map((item) => (
               <div
                 key={item.title}
-                className="group flex flex-col rounded-2xl border border-line bg-white p-4 shadow-[0_18px_45px_-42px_rgba(76,29,149,0.55)] transition-all duration-300 hover:-translate-y-1 hover:border-primary-tint hover:shadow-[0_22px_45px_-36px_rgba(76,29,149,0.5)]"
+                className="glass-card glass-hover group flex flex-col p-4"
               >
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#f1e7ff] text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
                   <item.icon className="h-3.5 w-3.5" />
@@ -363,7 +363,7 @@ export function About() {
             {foundations.map((item) => (
               <div
                 key={item.title}
-                className="group flex flex-col rounded-2xl border border-line bg-white p-5 shadow-[0_18px_45px_-42px_rgba(76,29,149,0.55)] transition-all duration-300 hover:-translate-y-1 hover:border-primary-tint hover:shadow-[0_22px_45px_-36px_rgba(76,29,149,0.5)]"
+                className="glass-card glass-hover group flex flex-col p-5"
               >
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#f1e7ff] text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
                   <item.icon className="h-4 w-4" />
@@ -383,7 +383,7 @@ export function About() {
       </section>
 
       {/* ── Chobby ─────────────────────────────────────────────── */}
-      <section className="bg-[#f8f4ff] py-14 md:py-16">
+      <section className="py-14 md:py-16">
         <div className="mx-auto w-full max-w-[1180px] px-6 md:px-8">
           <div className="text-center">
             <p className="text-[8.5px] font-bold uppercase tracking-[0.2em] text-primary">
@@ -398,9 +398,9 @@ export function About() {
             </p>
           </div>
 
-          <div className="mt-8 rounded-3xl border border-line bg-[#f3ecfe] p-4 md:p-5">
+          <div className="rounded-3xl border border-white/70 bg-white/60 p-4 shadow-[0_26px_70px_-48px_rgba(76,29,149,0.45)] backdrop-blur-2xl md:p-5">
             <div className="grid items-center gap-5 md:grid-cols-[0.75fr_1fr]">
-              <div className="flex justify-center rounded-2xl bg-white p-4">
+              <div className="flex justify-center rounded-2xl border border-white/70 bg-white/75 p-4">
                 <div className="flex h-[190px] w-[190px] items-center justify-center rounded-full bg-[#ece0ff] md:h-[220px] md:w-[220px]">
                   <img
                     src={chobbyMascot}
@@ -441,7 +441,7 @@ export function About() {
             {chobbyStages.map((item) => (
               <div
                 key={item.title}
-                className="group flex flex-col rounded-2xl border border-line bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary-tint hover:shadow-[0_22px_45px_-36px_rgba(76,29,149,0.5)]"
+                className="glass-card glass-hover group flex flex-col p-5"
               >
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#f1e7ff] text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
                   <item.icon className="h-3.5 w-3.5" />

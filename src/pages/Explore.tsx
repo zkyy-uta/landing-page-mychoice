@@ -155,11 +155,11 @@ function PromoDialog({ onClose }: { onClose: () => void }) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="promo-title"
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-[#171021]/60 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-[#171021]/45 p-4 backdrop-blur-md"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-[400px] animate-pop-in overflow-hidden rounded-3xl bg-white shadow-[0_40px_100px_-30px_rgba(76,29,149,0.6)]"
+        className="relative w-full max-w-[400px] animate-pop-in overflow-hidden rounded-3xl border border-white/70 bg-white/90 shadow-[0_40px_100px_-30px_rgba(76,29,149,0.6)] backdrop-blur-2xl"
         onClick={(event) => event.stopPropagation()}
       >
         <button
@@ -392,7 +392,7 @@ export function Explore() {
     .sort((a, b) => (weights[b.id] ?? 0) - (weights[a.id] ?? 0))[0]
 
   return (
-    <div className="min-h-screen bg-[#faf7ff] antialiased">
+    <div className="min-h-screen text-ink antialiased">
       <Navbar />
 
       <main className="mx-auto w-full max-w-[1180px] px-6 pb-14 pt-6 md:px-8">
@@ -406,7 +406,7 @@ export function Explore() {
         </nav>
 
         {/* ── Wizard card ──────────────────────────────────────── */}
-        <div className="mt-5 overflow-hidden rounded-2xl border border-line bg-white shadow-[0_30px_80px_-60px_rgba(76,29,149,0.5)]">
+        <div className="mt-5 overflow-hidden rounded-2xl border border-white/70 bg-white/70 shadow-[0_30px_80px_-60px_rgba(76,29,149,0.5)] backdrop-blur-2xl">
           <div className="px-5 pt-5 md:px-7 md:pt-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>

@@ -305,11 +305,11 @@ export function HowItWorks() {
   }, [paused])
 
   return (
-    <div className="bg-white">
+    <div className="text-ink">
       <Navbar />
 
       {/* ── Hero ───────────────────────────────────────────────── */}
-      <section className="bg-[#f9f5ff] pb-16 pt-8 md:pb-20">
+      <section className="pb-16 pt-8 md:pb-20">
         <div className="mx-auto w-full max-w-[1180px] px-6 md:px-8">
           <nav className="flex items-center gap-1.5 text-[11px] text-muted">
             <Link to="/" className="transition-colors hover:text-primary">
@@ -363,7 +363,7 @@ export function HowItWorks() {
                 />
               </div>
 
-              <div className="absolute -right-1 top-2 rounded-xl border border-line bg-white px-3 py-2 shadow-[0_18px_40px_-28px_rgba(76,29,149,0.55)] motion-safe:animate-float-sm md:right-2">
+              <div className="glass-chip absolute -right-1 top-2 rounded-xl px-3 py-2 shadow-[0_18px_40px_-28px_rgba(76,29,149,0.55)] motion-safe:animate-float-sm md:right-2">
                 <p className="flex items-center gap-1 text-[8.5px] font-semibold uppercase tracking-[0.1em] text-muted">
                   <CheckCircle2 className="h-2.5 w-2.5 text-[#16a34a]" />
                   Top Match
@@ -375,7 +375,7 @@ export function HowItWorks() {
               </div>
 
               <div
-                className="absolute -left-1 bottom-2 rounded-xl border border-line bg-white px-3 py-2 shadow-[0_18px_40px_-28px_rgba(76,29,149,0.55)] motion-safe:animate-float-slower md:left-2"
+                className="glass-chip absolute -left-1 bottom-2 rounded-xl px-3 py-2 shadow-[0_18px_40px_-28px_rgba(76,29,149,0.55)] motion-safe:animate-float-slower md:left-2"
                 style={{ animationDelay: '1.4s' }}
               >
                 <p className="flex items-center gap-1.5 text-[8.5px] font-medium text-muted">
@@ -413,7 +413,7 @@ export function HowItWorks() {
             {steps.map((step) => (
               <div
                 key={step.number}
-                className="group flex flex-col rounded-2xl border border-line bg-white p-5 shadow-[0_20px_50px_-45px_rgba(76,29,149,0.55)] transition-all duration-300 hover:-translate-y-1 hover:border-primary-tint hover:shadow-[0_22px_48px_-38px_rgba(76,29,149,0.55)]"
+                className="glass-card glass-hover group flex flex-col p-5"
               >
                 <div className="flex items-start justify-between">
                   <span className="text-[15px] font-bold leading-none text-ink transition-colors duration-300 group-hover:text-primary">{step.number}</span>
@@ -438,7 +438,7 @@ export function HowItWorks() {
       </section>
 
       {/* ── Realistic walkthrough ──────────────────────────────── */}
-      <section id="walkthrough" className="scroll-mt-24 bg-[#fbf8ff] py-16 md:py-20">
+      <section id="walkthrough" className="scroll-mt-24 py-16 md:py-20">
         <div className="mx-auto w-full max-w-[1180px] px-6 md:px-8">
           <div
             ref={walkthroughRef}
@@ -446,7 +446,7 @@ export function HowItWorks() {
             onMouseLeave={() => setPaused(false)}
             onFocusCapture={() => setPaused(true)}
             onBlurCapture={() => setPaused(false)}
-            className="rounded-3xl border border-line bg-[#f9f5ff] p-5 md:p-6"
+            className="glass-panel rounded-3xl p-5 md:p-6"
           >
             <div className="flex flex-wrap items-start justify-between gap-3 px-1">
               <div>
@@ -511,7 +511,7 @@ export function HowItWorks() {
                 </p>
               </div>
 
-              <div className="rounded-xl border border-line bg-white p-4">
+              <div className="rounded-xl border border-white/70 bg-white/75 p-4 backdrop-blur-md">
                 <p className="text-[8.5px] font-semibold text-muted">{stage.metaLabel}</p>
                 <p className="mt-1 flex items-center gap-1.5 text-[11px] font-semibold text-ink">
                   <LayoutGrid className="h-3 w-3 text-primary" />
