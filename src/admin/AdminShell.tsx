@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type Ref } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   Bell,
@@ -122,7 +122,13 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   )
 }
 
-function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
+function Topbar({
+  onOpenMenu,
+  menuButtonRef,
+}: {
+  onOpenMenu: () => void
+  menuButtonRef: Ref<HTMLButtonElement>
+}) {
   const { profile, signOut } = useAdminAuth()
   const { data: notifications } = useAsyncData(loadNotifications)
   const { readIds } = useReadNotifications()
@@ -142,6 +148,7 @@ function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
     <header className="sticky top-0 z-40 border-b border-white/60 bg-white/65 shadow-[0_10px_30px_-26px_rgba(76,29,149,0.35)] backdrop-blur-xl">
       <div className="flex h-[60px] items-center gap-3 px-4 sm:px-6">
         <button
+          ref={menuButtonRef}
           onClick={onOpenMenu}
           aria-label="Open navigation"
           className="flex h-8 w-8 items-center justify-center rounded-lg text-[#6b6279] hover:bg-[#f6f1ff] lg:hidden"
@@ -270,13 +277,113 @@ export function RequireAdmin() {
   return <AdminShell />
 }
 
+function IdleWarningDialog({
+  onStay,
+  onSignOut,
+}: {
+  onStay: () => void
+  onSignOut: () => void
+}) {
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        onStay()
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [onStay])
+
+  return (
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-[#171021]/45 p-4 backdrop-blur-md">
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="idle-warning-title"
+        aria-describedby="idle-warning-description"
+        className="w-full max-w-[380px] rounded-[16px] border border-white/70 bg-white/95 p-5 shadow-[0_24px_60px_-24px_rgba(28,15,46,0.55)] backdrop-blur-2xl"
+      >
+        <h2 id="idle-warning-title" className="text-[15px] font-semibold text-[#171021]">
+          Your session will end soon
+        </h2>
+        <p id="idle-warning-description" className="mt-2 text-[12px] leading-relaxed text-[#5f5769]">
+          You have been idle for a while. You will be signed out in about one minute. Stay signed
+          in to keep any unsaved changes.
+        </p>
+        <div className="mt-5 flex items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={onSignOut}
+            className="rounded-[10px] px-3.5 py-2 text-[12px] font-semibold text-[#b02a3c] hover:bg-[#fdf3f4]"
+          >
+            Sign out now
+          </button>
+          <button
+            type="button"
+            onClick={onStay}
+            autoFocus
+            className="rounded-[10px] bg-gradient-to-r from-[#7c3aed] to-[#6127c7] px-3.5 py-2 text-[12px] font-semibold text-white shadow-[0_10px_22px_-14px_rgba(97,39,199,0.95)] hover:brightness-105"
+          >
+            Stay signed in
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function AdminShell() {
+  const { idleWarning, staySignedIn, signOut } = useAdminAuth()
   const [mobileOpen, setMobileOpen] = useState(false)
   const location = useLocation()
+  const drawerRef = useRef<HTMLDivElement>(null)
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     setMobileOpen(false)
   }, [location.pathname])
+
+  // While the drawer is open: focus starts on the close button, Tab and
+  // Shift+Tab wrap inside the drawer, and Escape closes it. On close, focus
+  // goes back to the menu button.
+  useEffect(() => {
+    if (!mobileOpen) return
+    const panel = drawerRef.current
+    if (!panel) return
+
+    const focusable = () =>
+      Array.from(panel.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'))
+
+    focusable()[0]?.focus()
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        setMobileOpen(false)
+        return
+      }
+      if (event.key !== 'Tab') return
+
+      const items = focusable()
+      const first = items[0]
+      const last = items[items.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      menuButtonRef.current?.focus()
+    }
+  }, [mobileOpen])
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#f3ebfe] via-[#faf6ff] to-[#efe4ff] dark:bg-none">
@@ -287,11 +394,17 @@ function AdminShell() {
       {mobileOpen ? (
         <div className="fixed inset-0 z-[70] lg:hidden">
           <div className="absolute inset-0 bg-[#171021]/45 backdrop-blur-md" onClick={() => setMobileOpen(false)} />
-          <div className="absolute inset-y-0 left-0 w-[260px] border-r border-white/60 bg-white/90 shadow-xl backdrop-blur-2xl">
+          <div
+            ref={drawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Admin navigation"
+            className="absolute inset-y-0 left-0 w-[260px] border-r border-white/60 bg-white/90 shadow-xl backdrop-blur-2xl"
+          >
             <button
               onClick={() => setMobileOpen(false)}
               aria-label="Close navigation"
-              className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-lg text-[#6b6279] hover:bg-[#f6f1ff]"
+              className="absolute right-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-lg text-[#6b6279] hover:bg-[#f6f1ff]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -301,11 +414,15 @@ function AdminShell() {
       ) : null}
 
       <div className="lg:pl-[238px]">
-        <Topbar onOpenMenu={() => setMobileOpen(true)} />
+        <Topbar onOpenMenu={() => setMobileOpen(true)} menuButtonRef={menuButtonRef} />
         <main className="mx-auto w-full max-w-[1220px] px-4 py-6 sm:px-6">
           <Outlet />
         </main>
       </div>
+
+      {idleWarning ? (
+        <IdleWarningDialog onStay={staySignedIn} onSignOut={() => void signOut()} />
+      ) : null}
     </div>
   )
 }

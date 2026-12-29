@@ -29,6 +29,7 @@ import {
 } from '../api'
 import { formatCurrency } from '../format'
 import { useAsyncData } from '../useAsync'
+import { useFormDraft } from '../useFormDraft'
 import type { CriterionUsage } from '../api'
 import type {
   AttributeType,
@@ -56,8 +57,13 @@ import {
 const OPTION_PAGE = 25
 
 type KategoriDraft = { id_kategori?: number; nama_kategori: string; deskripsi: string }
-type SubDraft = { id_sub_kategori?: number; nama_sub_kategori: string }
+type SubDraft = {
+  id_kategori: number
+  id_sub_kategori?: number
+  nama_sub_kategori: string
+}
 type KriteriaDraft = {
+  id_sub_kategori: number
   id_kriteria?: number
   nama_kriteria: string
   jenis_kriteria: AttributeType
@@ -66,6 +72,7 @@ type KriteriaDraft = {
 }
 type AtributRow = { key: string; value: string }
 type PilihanDraft = {
+  id_sub_kategori: number
   id_pilihan_katalog?: string
   nama_pilihan: string
   harga: string
@@ -80,16 +87,23 @@ function emptyKategori(): KategoriDraft {
   return { nama_kategori: '', deskripsi: '' }
 }
 
-function emptySub(): SubDraft {
-  return { nama_sub_kategori: '' }
+function emptySub(id_kategori: number): SubDraft {
+  return { id_kategori, nama_sub_kategori: '' }
 }
 
-function emptyKriteria(): KriteriaDraft {
-  return { nama_kriteria: '', jenis_kriteria: 'benefit', satuan: '', atribut_key: '' }
-}
-
-function emptyPilihan(): PilihanDraft {
+function emptyKriteria(id_sub_kategori: number): KriteriaDraft {
   return {
+    id_sub_kategori,
+    nama_kriteria: '',
+    jenis_kriteria: 'benefit',
+    satuan: '',
+    atribut_key: '',
+  }
+}
+
+function emptyPilihan(id_sub_kategori: number): PilihanDraft {
+  return {
+    id_sub_kategori,
     nama_pilihan: '',
     harga: '',
     rating: '',
@@ -106,6 +120,7 @@ function toPilihanDraft(pilihan: PilihanKatalog): PilihanDraft {
     value: String(value),
   }))
   return {
+    id_sub_kategori: pilihan.id_sub_kategori,
     id_pilihan_katalog: pilihan.id_pilihan_katalog,
     nama_pilihan: pilihan.nama_pilihan,
     harga: pilihan.harga === null ? '' : String(pilihan.harga),
@@ -275,15 +290,31 @@ function PilihanName({ row }: { row: PilihanKatalog }) {
 }
 
 export function AdminCatalogue() {
-  const [kategoriId, setKategoriId] = useState<number | null>(null)
-  const [subId, setSubId] = useState<number | null>(null)
+  // Edits and the selected category/sub category live in sessionStorage, so a
+  // restored draft reopens with the right parent after a session expiry.
+  const { value: kategoriId, setValue: setKategoriId } = useFormDraft<number | null>(
+    'catalogue:kategori-id',
+    null
+  )
+  const { value: subId, setValue: setSubId } = useFormDraft<number | null>(
+    'catalogue:sub-id',
+    null
+  )
   const [tab, setTab] = useState<'criteria' | 'dataset'>('criteria')
   const [query, setQuery] = useState('')
   const [visible, setVisible] = useState(OPTION_PAGE)
-  const [kategoriDraft, setKategoriDraft] = useState<KategoriDraft | null>(null)
-  const [subDraft, setSubDraft] = useState<SubDraft | null>(null)
-  const [kriteriaDraft, setKriteriaDraft] = useState<KriteriaDraft | null>(null)
-  const [pilihanDraft, setPilihanDraft] = useState<PilihanDraft | null>(null)
+  const { value: kategoriDraft, setValue: setKategoriDraft } = useFormDraft<KategoriDraft | null>(
+    'catalogue:kategori',
+    null
+  )
+  const { value: subDraft, setValue: setSubDraft } = useFormDraft<SubDraft | null>(
+    'catalogue:sub',
+    null
+  )
+  const { value: kriteriaDraft, setValue: setKriteriaDraft } =
+    useFormDraft<KriteriaDraft | null>('catalogue:kriteria', null)
+  const { value: pilihanDraft, setValue: setPilihanDraft } =
+    useFormDraft<PilihanDraft | null>('catalogue:pilihan', null)
   const [saving, setSaving] = useState(false)
   const [modalError, setModalError] = useState<string | null>(null)
   const [pageError, setPageError] = useState<string | null>(null)
@@ -346,6 +377,21 @@ export function AdminCatalogue() {
         : [],
     [pilihan, activeSub]
   )
+
+  // Restored drafts carry their own parent id. They may only save once that
+  // parent exists in the loaded catalogue, never against the fallback row.
+  const subParent = subDraft
+    ? (kategori.find((row) => row.id_kategori === subDraft.id_kategori) ?? null)
+    : null
+  const kriteriaParent = kriteriaDraft
+    ? (subKategori.find((row) => row.id_sub_kategori === kriteriaDraft.id_sub_kategori) ?? null)
+    : null
+  const pilihanParent = pilihanDraft
+    ? (subKategori.find((row) => row.id_sub_kategori === pilihanDraft.id_sub_kategori) ?? null)
+    : null
+  const pilihanParentKriteria = pilihanParent
+    ? kriteria.filter((row) => row.id_sub_kategori === pilihanParent.id_sub_kategori)
+    : []
 
   // A name is a suggestion when the sub category has no criteria with that name or attribute key.
   const knownCriterionNames = useMemo(() => {
@@ -459,6 +505,7 @@ export function AdminCatalogue() {
   function editKriteria(row: Kriteria) {
     setModalError(null)
     setKriteriaDraft({
+      id_sub_kategori: row.id_sub_kategori,
       id_kriteria: row.id_kriteria,
       nama_kriteria: row.nama_kriteria,
       jenis_kriteria: row.jenis_kriteria,
@@ -482,6 +529,7 @@ export function AdminCatalogue() {
     setModalError(null)
     if (existing) {
       setKriteriaDraft({
+        id_sub_kategori: existing.id_sub_kategori,
         id_kriteria: existing.id_kriteria,
         nama_kriteria: existing.nama_kriteria,
         jenis_kriteria: existing.jenis_kriteria,
@@ -491,6 +539,7 @@ export function AdminCatalogue() {
       return
     }
     setKriteriaDraft({
+      id_sub_kategori: activeSub.id_sub_kategori,
       nama_kriteria: group.label,
       jenis_kriteria: 'benefit',
       satuan: '',
@@ -536,13 +585,13 @@ export function AdminCatalogue() {
   }
 
   async function submitSub() {
-    if (!subDraft || !activeKategori) return
+    if (!subDraft || !subParent) return
     setSaving(true)
     setModalError(null)
     try {
       await saveSubKategori({
         id_sub_kategori: subDraft.id_sub_kategori,
-        id_kategori: activeKategori.id_kategori,
+        id_kategori: subDraft.id_kategori,
         nama_sub_kategori: subDraft.nama_sub_kategori,
       })
       setSubDraft(null)
@@ -555,13 +604,13 @@ export function AdminCatalogue() {
   }
 
   async function submitKriteria() {
-    if (!kriteriaDraft || !activeSub) return
+    if (!kriteriaDraft || !kriteriaParent) return
     setSaving(true)
     setModalError(null)
     try {
       await saveKriteria({
         id_kriteria: kriteriaDraft.id_kriteria,
-        id_sub_kategori: activeSub.id_sub_kategori,
+        id_sub_kategori: kriteriaDraft.id_sub_kategori,
         nama_kriteria: kriteriaDraft.nama_kriteria,
         jenis_kriteria: kriteriaDraft.jenis_kriteria,
         satuan: kriteriaDraft.satuan,
@@ -577,7 +626,7 @@ export function AdminCatalogue() {
   }
 
   async function submitPilihan() {
-    if (!pilihanDraft || !activeSub) return
+    if (!pilihanDraft || !pilihanParent) return
     setSaving(true)
     setModalError(null)
     try {
@@ -591,14 +640,14 @@ export function AdminCatalogue() {
       }
       await savePilihan({
         id_pilihan_katalog: pilihanDraft.id_pilihan_katalog,
-        id_sub_kategori: activeSub.id_sub_kategori,
+        id_sub_kategori: pilihanDraft.id_sub_kategori,
         nama_pilihan: pilihanDraft.nama_pilihan,
         harga,
         rating: pilihanDraft.rating.trim() === '' ? null : Number(pilihanDraft.rating),
         mata_uang: pilihanDraft.mata_uang,
         sumber_url: pilihanDraft.sumber_url,
         lisensi_data: pilihanDraft.lisensi_data,
-        spesifikasi: buildSpesifikasi(atribut, subKriteria, harga),
+        spesifikasi: buildSpesifikasi(atribut, pilihanParentKriteria, harga),
         atribut,
       })
       setPilihanDraft(null)
@@ -665,7 +714,7 @@ export function AdminCatalogue() {
   const draftAtribut = pilihanDraft ? toAtributObject(pilihanDraft.atribut) : {}
   const draftHarga =
     pilihanDraft && pilihanDraft.harga.trim() !== '' ? Number(pilihanDraft.harga) : null
-  const draftSpesifikasi = buildSpesifikasi(draftAtribut, subKriteria, draftHarga)
+  const draftSpesifikasi = buildSpesifikasi(draftAtribut, pilihanParentKriteria, draftHarga)
 
   return (
     <div>
@@ -691,8 +740,9 @@ export function AdminCatalogue() {
               variant="primary"
               disabled={!activeKategori}
               onClick={() => {
+                if (!activeKategori) return
                 setModalError(null)
-                setSubDraft(emptySub())
+                setSubDraft(emptySub(activeKategori.id_kategori))
               }}
             >
               <Plus className="h-3.5 w-3.5" /> Add sub category
@@ -847,6 +897,7 @@ export function AdminCatalogue() {
                     onClick={() => {
                       setModalError(null)
                       setSubDraft({
+                        id_kategori: activeSub.id_kategori,
                         id_sub_kategori: activeSub.id_sub_kategori,
                         nama_sub_kategori: activeSub.nama_sub_kategori,
                       })
@@ -888,8 +939,9 @@ export function AdminCatalogue() {
                     size="sm"
                     variant="primary"
                     onClick={() => {
+                      if (!activeSub) return
                       setModalError(null)
-                      setKriteriaDraft(emptyKriteria())
+                      setKriteriaDraft(emptyKriteria(activeSub.id_sub_kategori))
                     }}
                   >
                     <Plus className="h-3.5 w-3.5" /> Add criteria
@@ -899,8 +951,9 @@ export function AdminCatalogue() {
                     size="sm"
                     variant="primary"
                     onClick={() => {
+                      if (!activeSub) return
                       setModalError(null)
-                      setPilihanDraft(emptyPilihan())
+                      setPilihanDraft(emptyPilihan(activeSub.id_sub_kategori))
                     }}
                   >
                     <Plus className="h-3.5 w-3.5" /> Add option
@@ -1244,7 +1297,7 @@ export function AdminCatalogue() {
         open={Boolean(subDraft)}
         onClose={() => setSubDraft(null)}
         title={subDraft?.id_sub_kategori ? 'Edit sub category' : 'Add sub category'}
-        subtitle={activeKategori ? `Parent category · ${activeKategori.nama_kategori}` : undefined}
+        subtitle={subParent ? `Parent category · ${subParent.nama_kategori}` : undefined}
         icon={<Plus className="h-4 w-4" />}
         width="max-w-lg"
         footer={
@@ -1253,7 +1306,7 @@ export function AdminCatalogue() {
             <Button
               variant="primary"
               onClick={() => void submitSub()}
-              disabled={saving || !subDraft?.nama_sub_kategori.trim()}
+              disabled={saving || !subDraft?.nama_sub_kategori.trim() || !subParent}
             >
               {saving ? 'Saving…' : 'Save sub category'}
             </Button>
@@ -1282,7 +1335,7 @@ export function AdminCatalogue() {
         open={Boolean(kriteriaDraft)}
         onClose={() => setKriteriaDraft(null)}
         title={kriteriaDraft?.id_kriteria ? 'Edit criteria' : 'Add criteria'}
-        subtitle={activeSub ? `${activeSub.nama_sub_kategori} · public.criteria` : undefined}
+        subtitle={kriteriaParent ? `${kriteriaParent.nama_sub_kategori} · public.criteria` : undefined}
         icon={<ListChecks className="h-4 w-4" />}
         width="max-w-xl"
         footer={
@@ -1293,6 +1346,7 @@ export function AdminCatalogue() {
               onClick={() => void submitKriteria()}
               disabled={
                 saving ||
+                !kriteriaParent ||
                 !kriteriaDraft?.nama_kriteria.trim() ||
                 !kriteriaDraft?.atribut_key.trim()
               }
@@ -1384,7 +1438,7 @@ export function AdminCatalogue() {
         open={Boolean(pilihanDraft)}
         onClose={() => setPilihanDraft(null)}
         title={pilihanDraft?.id_pilihan_katalog ? 'Edit catalogue option' : 'Add catalogue option'}
-        subtitle={activeSub ? `${activeSub.nama_sub_kategori} · public.catalog_options` : undefined}
+        subtitle={pilihanParent ? `${pilihanParent.nama_sub_kategori} · public.catalog_options` : undefined}
         icon={<Database className="h-4 w-4" />}
         width="max-w-3xl"
         footer={
@@ -1393,7 +1447,7 @@ export function AdminCatalogue() {
             <Button
               variant="primary"
               onClick={() => void submitPilihan()}
-              disabled={saving || !pilihanDraft?.nama_pilihan.trim()}
+              disabled={saving || !pilihanDraft?.nama_pilihan.trim() || !pilihanParent}
             >
               {saving ? 'Saving…' : 'Save option'}
             </Button>

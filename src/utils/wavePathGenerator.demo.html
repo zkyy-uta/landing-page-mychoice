@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wave Path Generator Demo</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: white;
+    }
+    .demo-container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .wave-demo {
+      background: linear-gradient(to bottom, #1e293b, #0f172a);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 30px;
+      position: relative;
+      overflow: hidden;
+      min-height: 400px;
+    }
+    svg {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+    .controls {
+      position: relative;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 20px;
+      border-radius: 8px;
+      backdrop-filter: blur(10px);
+    }
+    label {
+      display: block;
+      margin-bottom: 10px;
+    }
+    input[type="range"] {
+      width: 100%;
+    }
+    .info {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .stat {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-container">
+    <h1>Wave Path Generator Demo</h1>
+    
+    <div class="wave-demo" id="waveDemo">
+      <svg id="waveSvg" viewBox="0 0 1920 400" preserveAspectRatio="none">
+        <path id="wavePath" fill="#8b5cf6" fill-opacity="0.3"/>
+      </svg>
+      
+      <div class="controls">
+        <h3>Controls</h3>
+        <label>
+          Amplitude: <span id="ampValue">60</span>px
+          <input type="range" id="amplitude" min="20" max="150" value="60">
+        </label>
+        <label>
+          Wavelength: <span id="waveValue">500</span>px
+          <input type="range" id="wavelength" min="200" max="1000" value="500">
+        </label>
+        <label>
+          Phase: <span id="phaseValue">0.00</span> rad
+          <input type="range" id="phase" min="0" max="628" value="0">
+        </label>
+        
+        <div class="info">
+          <div class="stat">Width: <span id="widthStat">1920</span>px</div>
+          <div class="stat">Height: <span id="heightStat">400</span>px</div>
+          <div class="stat">Cycles: 3</div>
+          <div class="stat">Points/Cycle: 60</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Wave path generation function (from wavePathGenerator.ts)
+    function generateWavePath(width, height, amplitude, wavelength, phase) {
+      const cycles = 3;
+      const pointsPerCycle = 60;
+      const totalPoints = cycles * pointsPerCycle;
+      
+      let path = `M 0 ${height}`;
+      
+      for (let i = 0; i <= totalPoints; i++) {
+        const x = (i / pointsPerCycle) * wavelength;
+        const y = height / 2 + Math.sin((i / pointsPerCycle) * Math.PI * 2 + phase) * amplitude;
+        
+        const controlPointOffset = wavelength / (pointsPerCycle * 3);
+        const cpX1 = x - controlPointOffset;
+        const cpY1 = y;
+        const cpX2 = x + controlPointOffset;
+        const cpY2 = y;
+        
+        path += ` C ${cpX1} ${cpY1}, ${cpX2} ${cpY2}, ${x} ${y}`;
+      }
+      
+      const totalWidth = cycles * wavelength;
+      path += ` L ${totalWidth} ${height} L 0 ${height} Z`;
+      
+      return path;
+    }
+
+    // Get elements
+    const wavePath = document.getElementById('wavePath');
+    const ampSlider = document.getElementById('amplitude');
+    const waveSlider = document.getElementById('wavelength');
+    const phaseSlider = document.getElementById('phase');
+    const ampValue = document.getElementById('ampValue');
+    const waveValue = document.getElementById('waveValue');
+    const phaseValue = document.getElementById('phaseValue');
+
+    // Update wave
+    function updateWave() {
+      const amplitude = parseInt(ampSlider.value);
+      const wavelength = parseInt(waveSlider.value);
+      const phase = parseFloat(phaseSlider.value) / 100; // Convert to radians
+      
+      const path = generateWavePath(1920, 400, amplitude, wavelength, phase);
+      wavePath.setAttribute('d', path);
+      
+      ampValue.textContent = amplitude;
+      waveValue.textContent = wavelength;
+      phaseValue.textContent = phase.toFixed(2);
+    }
+
+    // Event listeners
+    ampSlider.addEventListener('input', updateWave);
+    waveSlider.addEventListener('input', updateWave);
+    phaseSlider.addEventListener('input', updateWave);
+
+    // Initial render
+    updateWave();
+  </script>
+</body>
+</html>

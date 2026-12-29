@@ -18,6 +18,9 @@ import { AdminReports } from '@/admin/pages/AdminReports'
 import { AdminNotifications } from '@/admin/pages/AdminNotifications'
 import { AdminSettings } from '@/admin/pages/AdminSettings'
 import { usePageMotion } from '@/hooks/usePageMotion'
+import { WaveBackground } from '@/components/wave'
+import { WaveErrorBoundary } from '@/components/wave'
+import { WaveLayerTest } from '@/components/wave/WaveLayerTest'
 
 /** Every navigation starts at the top of the new page instead of keeping the previous scroll. */
 function ScrollToTop() {
@@ -48,34 +51,43 @@ function SupportWidget() {
 function App() {
   return (
     <BrowserRouter>
-      <ScrollToTop />
-      <RouteMotion />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/explore" element={<Explore />} />
-        <Route path="/features" element={<Features />} />
-        <Route path="/how-it-works" element={<HowItWorks />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/faq" element={<FAQContact />} />
-        <Route path="/login" element={<Login />} />
+      <WaveErrorBoundary>
+        <WaveBackground />
+      </WaveErrorBoundary>
+      {/* Content wrapper sits above the wave background. */}
+      <div className="relative z-[1]">
+        <ScrollToTop />
+        <RouteMotion />
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/explore" element={<Explore />} />
+          <Route path="/features" element={<Features />} />
+          <Route path="/how-it-works" element={<HowItWorks />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/faq" element={<FAQContact />} />
+          <Route path="/login" element={<Login />} />
+          
+          {/* Temporary test route for wave animation verification */}
+          <Route path="/wave-test" element={<WaveLayerTest />} />
 
-        {/* Old pages that now live inside Explore or the FAQ. */}
-        <Route path="/dashboard/*" element={<Navigate to="/explore" replace />} />
-        <Route path="/pricing" element={<Navigate to="/faq" replace />} />
+          {/* Old pages that now live inside Explore or the FAQ. */}
+          <Route path="/dashboard/*" element={<Navigate to="/explore" replace />} />
+          <Route path="/pricing" element={<Navigate to="/faq" replace />} />
 
-        <Route path="/admin" element={<AdminRoot />}>
-          <Route path="login" element={<AdminLogin />} />
-          <Route element={<RequireAdmin />}>
-            <Route index element={<AdminOverview />} />
-            <Route path="users" element={<AdminUsers />} />
-            <Route path="catalogue" element={<AdminCatalogue />} />
-            <Route path="reports" element={<AdminReports />} />
-            <Route path="notifications" element={<AdminNotifications />} />
-            <Route path="settings" element={<AdminSettings />} />
+          <Route path="/admin" element={<AdminRoot />}>
+            <Route path="login" element={<AdminLogin />} />
+            <Route element={<RequireAdmin />}>
+              <Route index element={<AdminOverview />} />
+              <Route path="users" element={<AdminUsers />} />
+              <Route path="catalogue" element={<AdminCatalogue />} />
+              <Route path="reports" element={<AdminReports />} />
+              <Route path="notifications" element={<AdminNotifications />} />
+              <Route path="settings" element={<AdminSettings />} />
+            </Route>
           </Route>
-        </Route>
-      </Routes>
-      <SupportWidget />
+        </Routes>
+        <SupportWidget />
+      </div>
     </BrowserRouter>
   )
 }

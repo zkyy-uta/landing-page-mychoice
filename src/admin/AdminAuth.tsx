@@ -5,6 +5,9 @@ import { DEFAULT_ENGINE_SETTINGS, type AdminProfile } from './types'
 
 const LAST_ACTIVE_KEY = 'mychoice:admin:last-active'
 
+/** Show the "session will end soon" warning this long before the idle timeout. */
+const IDLE_WARNING_MS = 60_000
+
 /** Reads "12 hours" style settings and returns milliseconds. */
 function timeoutMs(label: string | undefined): number {
   const hours = Number.parseInt(label ?? '', 10)
@@ -47,6 +50,10 @@ type AdminAuthValue = {
   deniedEmail: string | null
   /** True after the idle timeout ended the session. */
   sessionExpired: boolean
+  /** True when the idle timeout is close and the warning dialog is shown. */
+  idleWarning: boolean
+  /** Resets the idle timer and closes the warning dialog. */
+  staySignedIn: () => void
   clearDenied: () => void
   signIn: (email: string, password: string) => Promise<{ error: string | null }>
   signOut: () => Promise<void>
@@ -62,7 +69,14 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const [email, setEmail] = useState<string | null>(null)
   const [deniedEmail, setDeniedEmail] = useState<string | null>(null)
   const [sessionExpired, setSessionExpired] = useState(false)
+  const [idleWarning, setIdleWarning] = useState(false)
+  const idleWarningRef = useRef(false)
   const idleLimit = useRef(timeoutMs(DEFAULT_ENGINE_SETTINGS.session_timeout))
+
+  const showIdleWarning = useCallback((value: boolean) => {
+    idleWarningRef.current = value
+    setIdleWarning(value)
+  }, [])
 
   // The console is admin-only: any signed-in account whose profile role is not
   // "admin" is signed straight back out instead of receiving a session.
@@ -80,6 +94,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       setEmail(userEmail)
       setDeniedEmail(null)
       setSessionExpired(false)
+      showIdleWarning(false)
       writeLastActive()
       // The timeout is an admin setting; use it when the settings row is readable.
       void fetchSettings()
@@ -88,7 +103,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
         })
         .catch(() => {})
     },
-    [supabase]
+    [supabase, showIdleWarning]
   )
 
   useEffect(() => {
@@ -185,17 +200,20 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       // Offline sign-out still clears the local token below.
     }
     clearAuthStorage()
+    showIdleWarning(false)
     setProfile(null)
     setEmail(null)
-  }, [supabase])
+  }, [supabase, showIdleWarning])
 
-  // Idle timeout: an open console signs out when the configured time passes
-  // without mouse, key, touch or scroll activity.
+  // Idle timeout: an open console warns shortly before the configured time
+  // passes without mouse, key, touch or scroll activity, then signs out.
   useEffect(() => {
     if (profile?.role !== 'admin') return
 
     let lastWrite = 0
     const onActivity = () => {
+      // While the warning dialog is open, only its buttons decide what happens.
+      if (idleWarningRef.current) return
       const now = Date.now()
       if (now - lastWrite < 5000) return
       lastWrite = now
@@ -208,22 +226,31 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
         writeLastActive()
         return
       }
-      if (Date.now() - last > idleLimit.current) {
+      const remaining = idleLimit.current - (Date.now() - last)
+      if (remaining <= 0) {
+        showIdleWarning(false)
         setSessionExpired(true)
         void signOut()
+        return
       }
+      showIdleWarning(remaining <= IDLE_WARNING_MS)
     }
 
     const events = ['mousedown', 'keydown', 'touchstart', 'scroll'] as const
     events.forEach((event) => window.addEventListener(event, onActivity, { passive: true }))
-    const timer = window.setInterval(check, 60_000)
+    const timer = window.setInterval(check, 1000)
     check()
 
     return () => {
       events.forEach((event) => window.removeEventListener(event, onActivity))
       window.clearInterval(timer)
     }
-  }, [profile, signOut])
+  }, [profile, signOut, showIdleWarning])
+
+  const staySignedIn = useCallback(() => {
+    showIdleWarning(false)
+    writeLastActive()
+  }, [showIdleWarning])
 
   const clearDenied = useCallback(() => setDeniedEmail(null), [])
 
@@ -243,12 +270,26 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       isAdmin: profile?.role === 'admin',
       deniedEmail,
       sessionExpired,
+      idleWarning,
+      staySignedIn,
       clearDenied,
       signIn,
       signOut,
       refresh,
     }),
-    [loading, profile, email, deniedEmail, sessionExpired, clearDenied, signIn, signOut, refresh]
+    [
+      loading,
+      profile,
+      email,
+      deniedEmail,
+      sessionExpired,
+      idleWarning,
+      staySignedIn,
+      clearDenied,
+      signIn,
+      signOut,
+      refresh,
+    ]
   )
 
   return <AdminAuthContext.Provider value={value}>{children}</AdminAuthContext.Provider>

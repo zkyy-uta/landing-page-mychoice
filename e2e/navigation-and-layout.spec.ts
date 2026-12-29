@@ -24,7 +24,13 @@ test('footer links open the app download and the try page', async ({ page }) => 
   await footer.getByRole('link', { name: 'Try MyChoice' }).click()
   await expect(page).toHaveURL(/\/explore$/)
   await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
-  await expect(page.getByRole('contentinfo').getByRole('link', { name: /download apk/i })).toBeVisible()
+  // The footer shows a download link when VITE_APK_URL is set, and an
+  // "APK coming soon" label when no download link is configured.
+  const footerDownload = page
+    .getByRole('contentinfo')
+    .getByRole('link', { name: /download apk/i })
+    .or(page.getByRole('contentinfo').getByText('APK coming soon'))
+  await expect(footerDownload).toBeVisible()
 })
 
 test('responsive web: the hamburger menu opens and navigates on a narrow viewport', async ({ page }) => {

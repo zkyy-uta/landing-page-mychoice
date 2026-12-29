@@ -3,6 +3,7 @@ import { AlertTriangle, Database, Download, RotateCcw, Save, Server, Settings2, 
 import { fetchSettings, saveSettings } from '../api'
 import { downloadFile, formatDate } from '../format'
 import { useAsyncData } from '../useAsync'
+import { useFormDraft } from '../useFormDraft'
 import {
   DECIMAL_PRECISIONS,
   DEFAULT_ENGINE_SETTINGS,
@@ -44,16 +45,23 @@ function Row({
 
 export function AdminSettings() {
   const [tab, setTab] = useState<TabKey>('engine')
-  const [settings, setSettings] = useState<EngineSettings>(DEFAULT_ENGINE_SETTINGS)
+  const {
+    value: settings,
+    setValue: setSettings,
+    restored,
+    reset,
+  } = useFormDraft<EngineSettings>('settings', DEFAULT_ENGINE_SETTINGS)
+  const [keepDraft, setKeepDraft] = useState(restored)
   const [saved, setSaved] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
 
   const { data, error, loading, reload } = useAsyncData(() => fetchSettings(), [])
 
+  // Load server values unless a restored draft is still being edited.
   useEffect(() => {
-    if (data) setSettings(data)
-  }, [data])
+    if (data && !keepDraft) reset(data)
+  }, [data, keepDraft, reset])
 
   const dirty = Boolean(data) && JSON.stringify(data) !== JSON.stringify(settings)
 
@@ -67,6 +75,8 @@ export function AdminSettings() {
     setSaveError(null)
     try {
       await saveSettings(settings)
+      reset(settings)
+      setKeepDraft(false)
       setSaved(true)
       reload()
     } catch (cause) {
@@ -87,6 +97,8 @@ export function AdminSettings() {
     setSettings(next)
     try {
       await saveSettings(next)
+      reset(next)
+      setKeepDraft(false)
       setSaved(true)
       reload()
     } catch (cause) {
@@ -128,6 +140,21 @@ export function AdminSettings() {
       {saveError ? (
         <div className="mb-4">
           <ErrorNote>{saveError}</ErrorNote>
+        </div>
+      ) : null}
+      {keepDraft ? (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[11px] border border-[#e3d5fb] bg-[#f8f3ff] px-3.5 py-2.5 text-[11.5px] text-[#5b21b6]">
+          <span>Draft restored from your last session. Save changes to keep it.</span>
+          <button
+            type="button"
+            onClick={() => {
+              setKeepDraft(false)
+              reset(data ?? DEFAULT_ENGINE_SETTINGS)
+            }}
+            className="text-[11px] font-semibold text-[#6b28d9] hover:underline"
+          >
+            Discard draft
+          </button>
         </div>
       ) : null}
 

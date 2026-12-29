@@ -4,6 +4,7 @@ import { Download, Pencil, RefreshCw, Search, ShieldCheck, SlidersHorizontal, Us
 import { fetchProfiles, updateProfile } from '../api'
 import { downloadFile, formatDate, initials, toCsv } from '../format'
 import { useAsyncData } from '../useAsync'
+import { useFormDraft } from '../useFormDraft'
 import type { AdminProfile, UserPlan, UserRole, UserStatus } from '../types'
 import {
   Badge,
@@ -24,7 +25,13 @@ import {
 const PAGE_SIZE = 10
 const planTone = { basic: 'neutral', premium: 'violet' } as const
 
-type Draft = { full_name: string; role: UserRole; plan: UserPlan; status: UserStatus }
+type Draft = {
+  profileId: string
+  full_name: string
+  role: UserRole
+  plan: UserPlan
+  status: UserStatus
+}
 
 export function AdminUsers() {
   const [params] = useSearchParams()
@@ -33,13 +40,14 @@ export function AdminUsers() {
   const [plan, setPlan] = useState<'all' | UserPlan>('all')
   const [status, setStatus] = useState<'all' | UserStatus>('all')
   const [page, setPage] = useState(1)
-  const [editing, setEditing] = useState<AdminProfile | null>(null)
-  const [draft, setDraft] = useState<Draft | null>(null)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
 
   const { data, error, loading, reload } = useAsyncData(() => fetchProfiles(), [])
   const profiles = data ?? []
+  // Draft survives a session expiry; the modal reopens once profiles load.
+  const { value: draft, setValue: setDraft } = useFormDraft<Draft | null>('users:edit', null)
+  const editing = draft ? (profiles.find((profile) => profile.id === draft.profileId) ?? null) : null
 
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase()
@@ -73,8 +81,8 @@ export function AdminUsers() {
   const premiumShare = counts.total ? Math.round((counts.premium / counts.total) * 1000) / 10 : 0
 
   function openEditor(profile: AdminProfile) {
-    setEditing(profile)
     setDraft({
+      profileId: profile.id,
       full_name: profile.full_name ?? '',
       role: profile.role,
       plan: profile.plan,
@@ -94,7 +102,7 @@ export function AdminUsers() {
         plan: draft.plan,
         status: draft.status,
       })
-      setEditing(null)
+      setDraft(null)
       reload()
     } catch (cause) {
       setSaveError(cause instanceof Error ? cause.message : 'Could not save the user.')
@@ -353,15 +361,15 @@ export function AdminUsers() {
       </Card>
 
       <Modal
-        open={Boolean(editing && draft)}
-        onClose={() => setEditing(null)}
+        open={Boolean(draft)}
+        onClose={() => setDraft(null)}
         title="Edit account access"
         subtitle={editing?.email ?? undefined}
         icon={<Pencil className="h-4 w-4" />}
         width="max-w-lg"
         footer={
           <>
-            <Button onClick={() => setEditing(null)}>Cancel</Button>
+            <Button onClick={() => setDraft(null)}>Cancel</Button>
             <Button variant="primary" onClick={() => void saveEditor()} disabled={saving}>
               {saving ? 'Saving…' : 'Save changes'}
             </Button>

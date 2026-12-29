@@ -1,0 +1,57 @@
+/**
+ * Wave Background Animation Styles
+ *
+ * Provides styling for the animated SVG wave background and its static fallback.
+ * Ensures the wave renders behind all content with click-through behavior.
+ *
+ * **Validates: Requirements 3.1, 3.4, 4.2, 6.1**
+ */
+
+/* Main wave background container */
+.wave-background {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  will-change: transform;
+  transform: translateZ(0); /* Force GPU acceleration */
+}
+
+/* Hint the browser that GSAP animates the path transform.
+   Do not set CSS transform here: it would override the SVG transform attribute GSAP uses. */
+.wave-background path {
+  will-change: transform;
+}
+
+/* Static fallback gradient */
+.wave-static {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+/* Dark mode variant for static fallback */
+html.dark .wave-static {
+  /* Dark mode colors are applied inline via useThemeColors,
+     but this ensures proper layering in dark theme */
+  mix-blend-mode: soft-light;
+}
+
+/* Reduce motion: disable wave animation */
+@media (prefers-reduced-motion: reduce) {
+  .wave-background path {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -47,6 +47,36 @@ test('the navbar opens the mobile menu in this browser', async ({ page }) => {
   await expect(page).toHaveURL(/\/explore$/)
 })
 
+test('the wave background renders and moves in this browser', async ({ page }) => {
+  const errors = trackPageErrors(page)
+  await page.goto('/')
+
+  const wave = page.locator('svg.wave-background')
+  await expect(wave).toBeVisible()
+  await expect(page.locator('svg.wave-background path')).toHaveCount(4)
+
+  const firstLayer = page.locator('svg.wave-background path').first()
+  const before = await firstLayer.getAttribute('transform')
+  await expect.poll(async () => firstLayer.getAttribute('transform'), { timeout: 4000 }).not.toBe(before)
+
+  expect(errors).toEqual([])
+})
+
+test.describe('reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' })
+
+  test('the CSS gradient fallback replaces the animated wave', async ({ page }) => {
+    await page.goto('/')
+
+    await expect(page.locator('svg.wave-background')).toHaveCount(0)
+    const fallback = page.locator('.wave-static')
+    await expect(fallback).toBeVisible()
+
+    const background = await fallback.evaluate((element) => getComputedStyle(element).backgroundImage)
+    expect(background).toContain('gradient')
+  })
+})
+
 test('a published page has no horizontal overflow at 390px', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/faq')

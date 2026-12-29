@@ -18,6 +18,7 @@
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:no-env": "playwright test --config=playwright.no-env.config.ts",
+    "test:rls": "node scripts/check-rls.mjs",
     "test:regression": "npm run test && npm run test:e2e"
   },
   "dependencies": {
