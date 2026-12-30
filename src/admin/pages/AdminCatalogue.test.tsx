@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AdminCatalogue } from './AdminCatalogue'
-import { fetchCatalogue, saveKriteria, saveSubKategori } from '../api'
+import { fetchCatalogue, saveKriteria, savePilihan, saveSubKategori } from '../api'
 import type { KatalogBundle } from '../types'
 
 vi.mock('../api', () => ({
@@ -34,6 +34,7 @@ const catalogue: KatalogBundle = {
 const fetchCatalogueMock = vi.mocked(fetchCatalogue)
 const saveSubKategoriMock = vi.mocked(saveSubKategori)
 const saveKriteriaMock = vi.mocked(saveKriteria)
+const savePilihanMock = vi.mocked(savePilihan)
 
 describe('AdminCatalogue restored drafts', () => {
   beforeEach(() => {
@@ -131,6 +132,127 @@ describe('AdminCatalogue restored drafts', () => {
           id_sub_kategori: 20,
           nama_kriteria: 'Draft criteria',
           atribut_key: 'draft_key',
+        })
+      )
+    )
+  })
+})
+
+const incompleteCatalogue: KatalogBundle = {
+  kategori: [{ id_kategori: 1, nama_kategori: 'Tech', deskripsi: 'Tech category' }],
+  subKategori: [{ id_sub_kategori: 10, id_kategori: 1, nama_sub_kategori: 'Laptop' }],
+  kriteria: [
+    {
+      id_kriteria: 1,
+      id_sub_kategori: 10,
+      nama_kriteria: 'RAM',
+      jenis_kriteria: 'benefit',
+      satuan: 'GB',
+      atribut_key: 'ram',
+    },
+  ],
+  pilihan: [
+    {
+      id_pilihan_katalog: 'complete',
+      id_sub_kategori: 10,
+      nama_pilihan: 'Laptop Lengkap',
+      harga: 1000,
+      spesifikasi: null,
+      rating: 4,
+      atribut: { ram: '16 GB' },
+      mata_uang: 'IDR',
+      sumber_url: null,
+      lisensi_data: null,
+    },
+    {
+      id_pilihan_katalog: 'incomplete',
+      id_sub_kategori: 10,
+      nama_pilihan: 'Laptop Kurang',
+      harga: 2000,
+      spesifikasi: null,
+      rating: 4,
+      atribut: {},
+      mata_uang: 'IDR',
+      sumber_url: null,
+      lisensi_data: null,
+    },
+    {
+      id_pilihan_katalog: 'old-price',
+      id_sub_kategori: 10,
+      nama_pilihan: 'Laptop Harga Lama',
+      harga: 2000,
+      spesifikasi: null,
+      rating: null,
+      atribut: { ram: '8 GB', price: 'Rp 1.000' },
+      mata_uang: 'IDR',
+      sumber_url: null,
+      lisensi_data: null,
+    },
+  ],
+}
+
+describe('AdminCatalogue incomplete options', () => {
+  beforeEach(() => {
+    sessionStorage.clear()
+    vi.clearAllMocks()
+    fetchCatalogueMock.mockResolvedValue(incompleteCatalogue)
+    savePilihanMock.mockResolvedValue(undefined)
+  })
+
+  afterEach(() => {
+    sessionStorage.clear()
+  })
+
+  async function openDatasetTab() {
+    render(<AdminCatalogue />)
+    fireEvent.click(await screen.findByRole('button', { name: /Catalogue dataset/ }))
+    await screen.findAllByText('Laptop Lengkap')
+  }
+
+  it('shows only incomplete options after choosing the Incomplete chip', async () => {
+    await openDatasetTab()
+
+    const chip = screen.getByRole('button', { name: 'Incomplete · 1' })
+    expect(screen.getByRole('button', { name: 'All · 3' })).toBeInTheDocument()
+    fireEvent.click(chip)
+
+    expect(screen.queryByText('Laptop Lengkap')).not.toBeInTheDocument()
+    expect(screen.queryByText('Laptop Harga Lama')).not.toBeInTheDocument()
+    expect(screen.getAllByText('Laptop Kurang').length).toBeGreaterThan(0)
+  })
+
+  it('shows the Incomplete values text only for options that miss a criteria value', async () => {
+    await openDatasetTab()
+
+    // One label in the mobile card list and one in the desktop table.
+    expect(screen.getAllByText('Incomplete values')).toHaveLength(2)
+    const completeRow = screen.getAllByText('Laptop Lengkap')[0].closest('tr, div')?.parentElement
+    expect(completeRow?.textContent ?? '').not.toContain('Incomplete values')
+  })
+
+  it('shows one Price field and keeps the old price attribute on save', async () => {
+    await openDatasetTab()
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Edit Laptop Harga Lama' })[0])
+    expect(await screen.findByText('Edit catalogue option')).toBeInTheDocument()
+
+    const priceFields = screen.getAllByLabelText('Price (IDR)')
+    expect(priceFields).toHaveLength(1)
+    expect(priceFields[0]).toHaveValue(2000)
+    expect(screen.queryByText('Other attributes')).not.toBeInTheDocument()
+
+    fireEvent.change(priceFields[0], { target: { value: '2500' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save option' }))
+
+    await waitFor(() =>
+      expect(savePilihanMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id_pilihan_katalog: 'old-price',
+          harga: 2500,
+          atribut: {
+            ram: '8 GB',
+            price: expect.stringContaining('2,500'),
+          },
         })
       )
     )

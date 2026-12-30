@@ -5,7 +5,6 @@ import {
   Boxes,
   Database,
   FolderTree,
-  KeyRound,
   Layers,
   Lightbulb,
   ListChecks,
@@ -71,6 +70,18 @@ type KriteriaDraft = {
   atribut_key: string
 }
 type AtributRow = { key: string; value: string }
+
+/** Criteria attribute keys that have no stored value on this option. */
+function missingCriteriaKeys(atribut: KatalogAtribut | null, criteria: Kriteria[]): string[] {
+  const present = new Set(
+    Object.entries(atribut ?? {})
+      .filter(([, value]) => String(value ?? '').trim() !== '')
+      .map(([key]) => knownCriterionKey(key))
+  )
+  return criteria
+    .map((row) => row.atribut_key)
+    .filter((key) => !present.has(knownCriterionKey(key)))
+}
 type PilihanDraft = {
   id_sub_kategori: number
   id_pilihan_katalog?: string
@@ -110,7 +121,7 @@ function emptyPilihan(id_sub_kategori: number): PilihanDraft {
     mata_uang: 'IDR',
     sumber_url: '',
     lisensi_data: '',
-    atribut: [{ key: '', value: '' }],
+    atribut: [],
   }
 }
 
@@ -128,7 +139,7 @@ function toPilihanDraft(pilihan: PilihanKatalog): PilihanDraft {
     mata_uang: pilihan.mata_uang ?? 'IDR',
     sumber_url: pilihan.sumber_url ?? '',
     lisensi_data: pilihan.lisensi_data ?? '',
-    atribut: atribut.length ? atribut : [{ key: '', value: '' }],
+    atribut,
   }
 }
 
@@ -272,7 +283,7 @@ function KriteriaName({ row }: { row: Kriteria }) {
   )
 }
 
-function PilihanName({ row }: { row: PilihanKatalog }) {
+function PilihanName({ row, incomplete }: { row: PilihanKatalog; incomplete: boolean }) {
   return (
     <div className="flex min-w-0 flex-1 items-center gap-2">
       <IconTile>
@@ -284,6 +295,9 @@ function PilihanName({ row }: { row: PilihanKatalog }) {
           {row.mata_uang ?? 'IDR'}
           {row.rating !== null ? ` · ${row.rating}★` : ''}
         </p>
+        {incomplete ? (
+          <p className="text-[10.5px] font-semibold text-[#d97706]">Incomplete values</p>
+        ) : null}
       </div>
     </div>
   )
@@ -319,6 +333,7 @@ export function AdminCatalogue() {
   const [modalError, setModalError] = useState<string | null>(null)
   const [pageError, setPageError] = useState<string | null>(null)
   const [suggestTab, setSuggestTab] = useState<'new' | 'popular'>('new')
+  const [optionFilter, setOptionFilter] = useState<'all' | 'incomplete'>('all')
 
   const { data, error, loading, reload, refresh } = useAsyncData(() => fetchCatalogue(), [])
 
@@ -464,17 +479,30 @@ export function AdminCatalogue() {
 
   const shownSuggestions = suggestTab === 'new' ? newSuggestions : popularSuggestions
 
+  const incompleteIds = useMemo(
+    () =>
+      new Set(
+        subPilihan
+          .filter((row) => missingCriteriaKeys(row.atribut, subKriteria).length > 0)
+          .map((row) => row.id_pilihan_katalog)
+      ),
+    [subPilihan, subKriteria]
+  )
+
   const filteredPilihan = useMemo(() => {
     const term = query.trim().toLowerCase()
-    if (!term) return subPilihan
     return subPilihan.filter((row) => {
+      if (optionFilter === 'incomplete' && !incompleteIds.has(row.id_pilihan_katalog)) {
+        return false
+      }
+      if (!term) return true
       if (row.nama_pilihan.toLowerCase().includes(term)) return true
       return Object.entries(row.atribut ?? {}).some(
         ([key, value]) =>
           key.toLowerCase().includes(term) || String(value).toLowerCase().includes(term)
       )
     })
-  }, [subPilihan, query])
+  }, [subPilihan, incompleteIds, query, optionFilter])
 
   const shownPilihan = filteredPilihan.slice(0, visible)
   const attributeSuggestions = useMemo(
@@ -549,6 +577,7 @@ export function AdminCatalogue() {
 
   function resetFilters() {
     setQuery('')
+    setOptionFilter('all')
     setVisible(OPTION_PAGE)
     setPageError(null)
   }
@@ -632,11 +661,18 @@ export function AdminCatalogue() {
     try {
       const atribut = toAtributObject(pilihanDraft.atribut)
       const harga = pilihanDraft.harga.trim() === '' ? null : Number(pilihanDraft.harga)
+      const hargaText = harga === null ? '' : formatCurrency(harga)
       // Keep the old atribut.price text in step with catalog_options.harga.
-      for (const key of Object.keys(atribut)) {
-        if (knownCriterionKey(key) === 'harga') {
-          atribut[key] = harga === null ? '' : formatCurrency(harga)
-        }
+      const priceKeys = Object.keys(atribut).filter((key) => knownCriterionKey(key) === 'harga')
+      priceKeys.forEach((key) => {
+        atribut[key] = hargaText
+      })
+      // A price criterion needs its key in atribut too, so the option counts as complete.
+      const priceCriterion = pilihanParentKriteria.find(
+        (row) => knownCriterionKey(row.atribut_key) === 'harga'
+      )
+      if (priceCriterion && priceKeys.length === 0 && hargaText) {
+        atribut[priceCriterion.atribut_key] = hargaText
       }
       await savePilihan({
         id_pilihan_katalog: pilihanDraft.id_pilihan_katalog,
@@ -1124,6 +1160,36 @@ export function AdminCatalogue() {
                 )
               ) : (
                 <>
+                  <div className="flex flex-wrap items-center gap-1.5 px-4 pt-3 sm:px-5">
+                    {(
+                      [
+                        { key: 'all' as const, label: 'All', count: subPilihan.length },
+                        { key: 'incomplete' as const, label: 'Incomplete', count: incompleteIds.size },
+                      ]
+                    ).map((item) => {
+                      const active = optionFilter === item.key
+                      const amber = item.key === 'incomplete'
+                      return (
+                        <button
+                          key={item.key}
+                          type="button"
+                          onClick={() => {
+                            setOptionFilter(item.key)
+                            setVisible(OPTION_PAGE)
+                          }}
+                          className={
+                            active
+                              ? amber
+                                ? 'inline-flex items-center gap-1 rounded-full bg-[#fdf3e2] px-3.5 py-1.5 text-[11px] font-semibold text-[#9a6508] ring-1 ring-[#f5dcae]'
+                                : 'inline-flex items-center gap-1 rounded-full bg-[#f1e9fe] px-3.5 py-1.5 text-[11px] font-semibold text-[#6b28d9] ring-1 ring-[#d9c4fb]'
+                              : 'inline-flex items-center gap-1 rounded-full border border-[#ece4f8] bg-white px-3.5 py-1.5 text-[11px] font-medium text-[#6f677e] hover:bg-[#faf7ff]'
+                          }
+                        >
+                          {item.label} · {item.count}
+                        </button>
+                      )
+                    })}
+                  </div>
                   <div className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:px-5">
                     <div className="relative flex-1">
                       <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#a99fbb]" />
@@ -1147,16 +1213,20 @@ export function AdminCatalogue() {
                     <EmptyRow>
                       {subPilihan.length === 0
                         ? 'No catalogue options yet. Add one and fill its attribute dataset.'
-                        : 'No option matches this search.'}
+                        : optionFilter === 'incomplete'
+                          ? 'No incomplete options. All option values follow the criteria.'
+                          : 'No option matches this search.'}
                     </EmptyRow>
                   ) : (
                     <>
                       {/* Mobile: stacked cards instead of a wide table */}
                       <div className="divide-y divide-[#f5f0fb] md:hidden">
-                        {shownPilihan.map((row) => (
+                        {shownPilihan.map((row) => {
+                          const incomplete = incompleteIds.has(row.id_pilihan_katalog)
+                          return (
                           <div key={row.id_pilihan_katalog} className="px-4 py-3">
                             <div className="flex items-start justify-between gap-2">
-                              <PilihanName row={row} />
+                              <PilihanName row={row} incomplete={incomplete} />
                               <RowActions
                                 name={row.nama_pilihan}
                                 onEdit={() => editPilihan(row)}
@@ -1175,7 +1245,8 @@ export function AdminCatalogue() {
                               </p>
                             ) : null}
                           </div>
-                        ))}
+                          )
+                        })}
                       </div>
 
                       <div className="hidden overflow-x-auto md:block">
@@ -1190,10 +1261,12 @@ export function AdminCatalogue() {
                             </tr>
                           </thead>
                           <tbody>
-                            {shownPilihan.map((row) => (
+                            {shownPilihan.map((row) => {
+                              const incomplete = incompleteIds.has(row.id_pilihan_katalog)
+                              return (
                               <tr key={row.id_pilihan_katalog} className="border-t border-[#f5f0fb] hover:bg-[#fdfbff]">
                                 <td className="px-5 py-3">
-                                  <PilihanName row={row} />
+                                  <PilihanName row={row} incomplete={incomplete} />
                                 </td>
                                 <td className="px-3 py-3 text-[11.5px] text-[#79708a]">
                                   {formatCurrency(row.harga)}
@@ -1214,7 +1287,8 @@ export function AdminCatalogue() {
                                   />
                                 </td>
                               </tr>
-                            ))}
+                              )
+                            })}
                           </tbody>
                         </table>
                       </div>
@@ -1456,28 +1530,16 @@ export function AdminCatalogue() {
       >
         {pilihanDraft ? (
           <div className="space-y-4">
-            <div className="grid gap-3.5 sm:grid-cols-2">
-              <Field label="Option name">
-                <TextInput
-                  value={pilihanDraft.nama_pilihan}
-                  onChange={(event) =>
-                    setPilihanDraft({ ...pilihanDraft, nama_pilihan: event.target.value })
-                  }
-                  placeholder="e.g. Apple MacBook Pro 14"
-                  autoFocus
-                />
-              </Field>
-              <Field label="Price (numeric)" hint="This is the price source. It replaces any old price attribute.">
-                <TextInput
-                  type="number"
-                  value={pilihanDraft.harga}
-                  onChange={(event) =>
-                    setPilihanDraft({ ...pilihanDraft, harga: event.target.value })
-                  }
-                  placeholder="31984000"
-                />
-              </Field>
-            </div>
+            <Field label="Option name">
+              <TextInput
+                value={pilihanDraft.nama_pilihan}
+                onChange={(event) =>
+                  setPilihanDraft({ ...pilihanDraft, nama_pilihan: event.target.value })
+                }
+                placeholder="e.g. Apple MacBook Pro 14"
+                autoFocus
+              />
+            </Field>
 
             <div className="grid gap-3.5 sm:grid-cols-3">
               <Field label="Currency">
@@ -1523,117 +1585,212 @@ export function AdminCatalogue() {
               />
             </Field>
 
-            <div className="rounded-[12px] border border-[#f0eaf9] bg-[#fdfbff] p-3.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
+            {(() => {
+              const orderedCriteria = [...pilihanParentKriteria].sort(
+                (a, b) => a.id_kriteria - b.id_kriteria
+              )
+              const criteriaKeys = new Set(
+                orderedCriteria.map((row) => knownCriterionKey(row.atribut_key))
+              )
+              const hasPriceCriterion = criteriaKeys.has('harga')
+              // Price keys belong to the single Price field above, never to Other attributes.
+              const otherAtribut = pilihanDraft.atribut.filter(
+                (row) =>
+                  knownCriterionKey(row.key) !== 'harga' &&
+                  !criteriaKeys.has(knownCriterionKey(row.key))
+              )
+
+              function setCriterionValue(key: string, value: string) {
+                if (!pilihanDraft) return
+                if (knownCriterionKey(key) === 'harga') {
+                  setPilihanDraft({ ...pilihanDraft, harga: value })
+                  return
+                }
+                const rows = pilihanDraft.atribut.filter((row) => row.key.trim())
+                const index = rows.findIndex(
+                  (row) => knownCriterionKey(row.key) === knownCriterionKey(key)
+                )
+                const next =
+                  index >= 0
+                    ? rows.map((row, itemIndex) =>
+                        itemIndex === index ? { ...row, value } : row
+                      )
+                    : [...rows, { key, value }]
+                setPilihanDraft({ ...pilihanDraft, atribut: next })
+              }
+
+              function criterionValue(key: string): string {
+                if (!pilihanDraft) return ''
+                if (knownCriterionKey(key) === 'harga') return pilihanDraft.harga
+                return (
+                  pilihanDraft.atribut.find(
+                    (row) => knownCriterionKey(row.key) === knownCriterionKey(key)
+                  )?.value ?? ''
+                )
+              }
+
+              const fieldFor = (opts: {
+                key: string
+                label: string
+                placeholder: string
+                numeric?: boolean
+              }) => {
+                const value = criterionValue(opts.key)
+                const unavailable = value.trim() === ''
+                return (
+                  <div key={opts.key}>
+                    <div className="mb-1.5 flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold text-[#5c5368]">{opts.label}</span>
+                      <label className="inline-flex items-center gap-1.5 text-[10.5px] text-[#8d84a0]">
+                        <input
+                          type="checkbox"
+                          checked={unavailable}
+                          onChange={(event) =>
+                            setCriterionValue(opts.key, event.target.checked ? '' : value)
+                          }
+                          className="h-3.5 w-3.5 accent-[#6d34d9]"
+                        />
+                        Not Available
+                      </label>
+                    </div>
+                    <TextInput
+                      type={opts.numeric ? 'number' : undefined}
+                      value={value}
+                      disabled={unavailable}
+                      onChange={(event) => setCriterionValue(opts.key, event.target.value)}
+                      placeholder={opts.placeholder}
+                      aria-label={opts.label}
+                      className={unavailable ? 'opacity-60' : undefined}
+                    />
+                  </div>
+                )
+              }
+
+              return (
+                <div className="rounded-[12px] border border-[#f0eaf9] bg-[#fdfbff] p-3.5">
                   <p className="text-[12px] font-semibold text-[#2b2138]">Attribute dataset</p>
-                  <p className="text-[10.5px] text-[#9a90ac]">
-                    Stored in <code>atribut</code> (JSONB). Use the criteria keys above so the SAW
-                    engine can read the values.
+                  <p className="mt-0.5 text-[10.5px] text-[#9a90ac]">
+                    {pilihanParent
+                      ? `The values below follow the criteria of ${pilihanParent.nama_sub_kategori}. Fill each one, or mark it as Not Available.`
+                      : 'Fill each value, or mark it as Not Available.'}
                   </p>
-                </div>
-                <div className="flex items-center gap-1.5">
+
+                  <div className="mt-3 space-y-3.5">
+                    {orderedCriteria.map((row) => {
+                      const isPrice = knownCriterionKey(row.atribut_key) === 'harga'
+                      const label = isPrice
+                        ? `${row.nama_kriteria} (${pilihanDraft.mata_uang || 'IDR'})`
+                        : `${row.nama_kriteria}${row.satuan ? ` (${row.satuan})` : ''}`
+                      return fieldFor({
+                        key: row.atribut_key,
+                        label,
+                        placeholder: isPrice ? 'Enter Price' : `Enter ${row.nama_kriteria}`,
+                        numeric: isPrice,
+                      })
+                    })}
+                    {!hasPriceCriterion
+                      ? fieldFor({
+                          key: 'harga',
+                          label: `Price (${pilihanDraft.mata_uang || 'IDR'})`,
+                          placeholder: 'Enter Price',
+                          numeric: true,
+                        })
+                      : null}
+                  </div>
+
+                  {otherAtribut.length > 0 ? (
+                    <div className="mt-4 border-t border-[#f0eaf9] pt-3">
+                      <p className="text-[11px] font-semibold text-[#5c5368]">Other attributes</p>
+                      <div className="mt-2 space-y-2">
+                        {otherAtribut.map((row, index) => (
+                          <div key={index} className="flex items-center gap-2">
+                            <input
+                              value={row.key}
+                              onChange={(event) => {
+                                const atribut = pilihanDraft.atribut.map((item) =>
+                                  item === row ? { ...item, key: event.target.value } : item
+                                )
+                                setPilihanDraft({ ...pilihanDraft, atribut })
+                              }}
+                              list="catalogue-atribut-keys"
+                              placeholder="key"
+                              aria-label={`Attribute key ${index + 1}`}
+                              className={`${inputClass} h-9 min-w-0 flex-1 font-mono text-[11.5px]`}
+                            />
+                            <input
+                              value={row.value}
+                              onChange={(event) => {
+                                const atribut = pilihanDraft.atribut.map((item) =>
+                                  item === row ? { ...item, value: event.target.value } : item
+                                )
+                                setPilihanDraft({ ...pilihanDraft, atribut })
+                              }}
+                              placeholder="value"
+                              aria-label={`Attribute value ${index + 1}`}
+                              className={`${inputClass} h-9 min-w-0 flex-[2] text-[11.5px]`}
+                            />
+                            <IconButton
+                              label="Remove attribute"
+                              onClick={() =>
+                                setPilihanDraft({
+                                  ...pilihanDraft,
+                                  atribut: pilihanDraft.atribut.filter((item) => item !== row),
+                                })
+                              }
+                              className="hover:bg-[#fdeef0] hover:text-[#c02a3c]"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </IconButton>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
+                  <datalist id="catalogue-atribut-keys">
+                    {attributeSuggestions.map((key) => (
+                      <option key={key} value={key} />
+                    ))}
+                  </datalist>
                   <Button
                     size="sm"
+                    className="mt-3"
                     onClick={() =>
                       setPilihanDraft({
                         ...pilihanDraft,
-                        atribut: [...pilihanDraft.atribut, { key: '', value: '' }],
+                        atribut: [
+                          ...pilihanDraft.atribut.filter((row) => !otherAtribut.includes(row)),
+                          ...otherAtribut,
+                          { key: '', value: '' },
+                        ],
                       })
                     }
                   >
-                    <Plus className="h-3.5 w-3.5" /> Add field
+                    <Plus className="h-3.5 w-3.5" /> Add other attribute
                   </Button>
-                  <Button
-                    size="sm"
-                    onClick={() => {
-                      const rows = subKriteria.map((row) => ({ key: row.atribut_key, value: '' }))
-                      if (rows.length === 0) return
-                      setPilihanDraft({
-                        ...pilihanDraft,
-                        atribut: [...pilihanDraft.atribut.filter((row) => row.key || row.value), ...rows],
-                      })
-                    }}
-                    disabled={subKriteria.length === 0}
-                  >
-                    <KeyRound className="h-3.5 w-3.5" /> Use criteria keys
-                  </Button>
-                </div>
-              </div>
 
-              <div className="mt-3 space-y-2">
-                {pilihanDraft.atribut.map((row, index) => (
-                  <div key={index} className="flex items-center gap-2">
-                    <input
-                      value={row.key}
-                      onChange={(event) => {
-                        const atribut = pilihanDraft.atribut.map((item, itemIndex) =>
-                          itemIndex === index ? { ...item, key: event.target.value } : item
-                        )
-                        setPilihanDraft({ ...pilihanDraft, atribut })
-                      }}
-                      list="catalogue-atribut-keys"
-                      placeholder="key"
-                      aria-label={`Attribute key ${index + 1}`}
-                      className={`${inputClass} h-9 w-[38%] font-mono text-[11.5px]`}
-                    />
-                    <input
-                      value={row.value}
-                      onChange={(event) => {
-                        const atribut = pilihanDraft.atribut.map((item, itemIndex) =>
-                          itemIndex === index ? { ...item, value: event.target.value } : item
-                        )
-                        setPilihanDraft({ ...pilihanDraft, atribut })
-                      }}
-                      placeholder="value"
-                      aria-label={`Attribute value ${index + 1}`}
-                      className={`${inputClass} h-9 flex-1 text-[11.5px]`}
-                    />
-                    <IconButton
-                      label="Remove attribute"
-                      onClick={() =>
-                        setPilihanDraft({
-                          ...pilihanDraft,
-                          atribut:
-                            pilihanDraft.atribut.length === 1
-                              ? [{ key: '', value: '' }]
-                              : pilihanDraft.atribut.filter((_, itemIndex) => itemIndex !== index),
-                        })
-                      }
-                      className="hover:bg-[#fdeef0] hover:text-[#c02a3c]"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </IconButton>
+                  <div className="mt-3 rounded-[10px] bg-white px-3 py-2.5 ring-1 ring-[#f0eaf9]">
+                    <p className="text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#b3aac2]">
+                      Specification preview
+                    </p>
+                    <p className="mt-1 text-[11.5px] leading-relaxed text-[#5f5769]">
+                      {draftSpesifikasi || 'Fill a few attributes to generate the specification text.'}
+                    </p>
                   </div>
-                ))}
-              </div>
-              <datalist id="catalogue-atribut-keys">
-                {attributeSuggestions.map((key) => (
-                  <option key={key} value={key} />
-                ))}
-              </datalist>
 
-              <div className="mt-3 rounded-[10px] bg-white px-3 py-2.5 ring-1 ring-[#f0eaf9]">
-                <p className="text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#b3aac2]">
-                  Specification preview
-                </p>
-                <p className="mt-1 text-[11.5px] leading-relaxed text-[#5f5769]">
-                  {draftSpesifikasi || 'Fill a few attributes to generate the specification text.'}
-                </p>
-              </div>
-
-              <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px] text-[#a39aae]">
-                <span>{Object.keys(draftAtribut).length} stored fields</span>
-                {subKriteria.map((row) => (
-                  <Badge
-                    key={row.id_kriteria}
-                    tone={draftAtribut[row.atribut_key] ? 'green' : 'neutral'}
-                  >
-                    {row.nama_kriteria}
-                  </Badge>
-                ))}
-              </div>
-            </div>
+                  <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px] text-[#a39aae]">
+                    <span>{Object.keys(draftAtribut).length} stored fields</span>
+                    {orderedCriteria.map((row) => (
+                      <Badge
+                        key={row.id_kriteria}
+                        tone={draftAtribut[row.atribut_key] ? 'green' : 'neutral'}
+                      >
+                        {row.nama_kriteria}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )
+            })()}
 
             {modalError ? <ErrorNote>{modalError}</ErrorNote> : null}
           </div>
